@@ -8,3 +8,8 @@
 - 自动记录：进入学习/答题/复习自动计时（切后台暂停），答错进错题本并生成记忆卡，不需手动填写
 
 部署：Worker 绑定 D1 数据库 `DB` 与密钥 `SETUP_CODE`（初始化码，不入仓库）。
+
+## v2 双向同步（2026-12-24）
+- 内容基线与 Muse CPA学习空间一致：120 知识点、506 原创题、198 填空卡（src/data.json，部署时 gzip 分块存 D1 appdata 表，Worker 运行时解压加载）。
+- 同步文档 schema 与合并规则见 src/merge.js；`GET/PUT /api/sync` 需 Bearer SYNC_TOKEN（Worker Secret，不入仓库）；网页端登录后用 `/api/doc` 读写同一同步文档。
+- 部署：Worker 模块 worker.js/html.js/merge.js + D1 绑定 DB + Secret SYNC_TOKEN/SETUP_CODE。
