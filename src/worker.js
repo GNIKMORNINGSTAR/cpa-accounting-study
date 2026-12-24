@@ -70,8 +70,9 @@ export default {
       if (req.method === 'GET'){ const doc = await readDoc(db); return json({doc, counts: docCounts(doc)}); }
       if (req.method === 'PUT'){
         const body = await req.json().catch(()=>null);
-        if (!body || typeof body.doc !== 'object') return json({error:'数据格式错误'}, 400);
-        const merged = await writeDoc(db, mergeDoc(await readDoc(db), body.doc));
+        const incoming = body && typeof body.doc === 'object' ? body.doc : body;
+        if (!incoming || typeof incoming !== 'object' || !Array.isArray(incoming.attempts)) return json({error:'数据格式错误'}, 400);
+        const merged = await writeDoc(db, mergeDoc(await readDoc(db), incoming));
         return json({ok:true, doc: merged, counts: docCounts(merged)});
       }
       return json({error:'method not allowed'}, 405);
@@ -105,8 +106,9 @@ export default {
     }
     if (url.pathname === '/api/doc' && req.method==='PUT'){
       const body = await req.json().catch(()=>null);
-      if (!body || typeof body.doc !== 'object') return json({error:'数据格式错误'}, 400);
-      const merged = await writeDoc(db, mergeDoc(await readDoc(db), body.doc));
+      const incoming = body && typeof body.doc === 'object' ? body.doc : body;
+      if (!incoming || typeof incoming !== 'object' || !Array.isArray(incoming.attempts)) return json({error:'数据格式错误'}, 400);
+      const merged = await writeDoc(db, mergeDoc(await readDoc(db), incoming));
       return json({ok:true, doc: merged, counts: docCounts(merged)});
     }
     // 旧版兼容
