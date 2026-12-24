@@ -1,0 +1,8 @@
+name = "cpa-accounting-study"
+main = "src/worker.js"
+compatibility_date = "2026-12-24"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "cpa-accounting-study"
+database_id = "f5a16900-ab32-4ece-b7ee-7cbc2be37656"
