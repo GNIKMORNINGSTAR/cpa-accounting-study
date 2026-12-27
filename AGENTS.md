@@ -6,7 +6,7 @@
 
 CPA《会计》个人学习网站，与 Muse 里的「CPA学习空间」双向同步数据。
 - 线上地址：https://cpa-accounting-study.gnikmorningstar.workers.dev
-- 内容基线：120 个知识点、506 道原创题、198 张挖空填空卡 + 18 张预置卡，30 章。
+- 内容基线（v3，2026-12-27）：120 个知识点、556 道 CPA 原创题（含50道真题难度变式）、ACCA FR/FM 36 道、198 张挖空填空卡 + 18 张预置卡，30 章 + 开源笔记全文（CC BY-NC-SA 4.0）。双系统 CPA深绿/ACCA红色，断点续做 quizDraft。无计时器，禁止恢复。
 - 用户是单人使用（后续可能扩多用户账号、CPA 全科、ACCA，架构预留科目维度）。
 
 ## 架构
@@ -21,7 +21,7 @@ GitHub 本仓库 = 代码与题库源文件（src/data.json）的版本备份
 ```
 
 - 无构建步骤：Worker 模块直接部署 `src/worker.js`、`src/html.js`、`src/merge.js`。
-- `src/data.json` 是题库/知识点/卡片的源数据；`src/data.js` 是其 JS 包装（本地参考，部署不打包，数据走 D1 appdata）。
+- `src/data.json` 是题库/知识点/卡片源数据，`src/notes.json` 是开源笔记源数据（D1 appdata_notes 分块）；`src/data.js` 是其 JS 包装（本地参考，部署不打包，数据走 D1 appdata）。
 - `src/questions.js`、`gen_questions.py` 是 v1（60 题）遗留，仅作历史参考，不要再往里加题。
 
 ## 目录结构

@@ -13,3 +13,7 @@
 - 内容基线与 Muse CPA学习空间一致：120 知识点、506 原创题、198 填空卡（src/data.json，部署时 gzip 分块存 D1 appdata 表，Worker 运行时解压加载）。
 - 同步文档 schema 与合并规则见 src/merge.js；`GET/PUT /api/sync` 需 Bearer SYNC_TOKEN（Worker Secret，不入仓库）；网页端登录后用 `/api/doc` 读写同一同步文档。
 - 部署：Worker 模块 worker.js/html.js/merge.js + D1 绑定 DB + Secret SYNC_TOKEN/SETUP_CODE。
+
+## v3 双系统同步（2026-12-27）
+- 与 Muse CPA学习空间 2026-12-27 改动对齐：断点续做（每答一题即时落盘，续做卡/答题卡/跳题，同步文档新增 quizDraft 按 updatedAt 合并）、真题难度组卷 15 题 + 50 道原创变式（题库 556）、CPA 深绿 / ACCA 红色双系统（ACCA FR/FM 36 道英文题干中文解析，数据隔离）、开源笔记 CacinieP/CICPA-Learning 30 章全文（CC BY-NC-SA 4.0，src/notes.json，D1 appdata_notes 分块，/api/notes 登录后读取）、交互修复（计算题非数字不判错、简答未作答不能自评）。
+- 无计时器（2026-12-25 用户决定，历史 sessions 保留）。

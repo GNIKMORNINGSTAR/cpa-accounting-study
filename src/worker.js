@@ -1,4 +1,8 @@
-let DATA=null;
+let DATA=null,NOTES=null;
+async function loadNotes(db){ if(NOTES) return NOTES; const r=await db.prepare(`SELECT chunk FROM appdata_notes ORDER BY id`).all();
+  const b64=r.results.map(x=>x.chunk).join(''); const bytes=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));
+  const text=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+  NOTES=JSON.parse(text); return NOTES; }
 async function loadData(db){ if(DATA) return DATA; const r=await db.prepare(`SELECT chunk FROM appdata ORDER BY id`).all();
   const b64=r.results.map(x=>x.chunk).join(''); const bytes=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));
   const text=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
@@ -62,7 +66,7 @@ export default {
     await ensureSchema(db);
     if (url.pathname === '/api/status'){
       const a = await db.prepare(`SELECT id FROM auth WHERE id=1`).first();
-      return json({setup: !!a, authed: await authed(req, db), questions: (await loadData(db)).questions.length, knowledgePoints: DATA.knowledgePoints.length, clozeCards: DATA.clozeCards.length, version: 2});
+      const d=await loadData(db); return json({setup: !!a, authed: await authed(req, db), questions: d.questions.length, accaQuestions: (d.accaQuestions||[]).length, knowledgePoints: d.knowledgePoints.length, clozeCards: d.clozeCards.length, version: 3});
     }
     // 双向同步 API：Bearer 令牌鉴权（令牌只存 Worker Secret）
     if (url.pathname === '/api/sync'){
@@ -101,6 +105,7 @@ export default {
     }
     if (!(await authed(req, db))) return json({error:'未登录'}, 401);
     if (url.pathname === '/api/data') return json(await loadData(db));
+    if (url.pathname === '/api/notes') return json(await loadNotes(db));
     if (url.pathname === '/api/doc' && req.method==='GET'){
       const doc = await readDoc(db); return json({doc, counts: docCounts(doc)});
     }

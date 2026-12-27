@@ -11,12 +11,14 @@ const fixture={
   knowledgePoints:[{id:'kp-fixture',chapter:'测试章',title:'测试知识点'}],
   questions:[{id:'q-fixture',kpId:'kp-fixture',chapter:'测试章',topic:'测试',
     type:'single',stem:'模拟题',options:['正确','错误'],answerIndexes:[0],standardAnswer:'正确',explanation:'模拟解析'}],
+  accaQuestions:[{id:'acca-fixture',chapter:'ACCA FR',topic:'IAS 1',type:'single',stem:'Q?',options:['A','B'],answerIndexes:[0],standardAnswer:'A',explanation:'解析'}],
   presetCards:[],clozeCards:[{key:'card-fixture',front:'测试卡',back:'答案',topic:'测试章',kpId:'kp-fixture'}]
 };
 const tables={auth:null,sessions:new Map(),state:null,syncdoc:null};
 const packed=gzipSync(JSON.stringify(fixture)).toString('base64');
+const packedNotes=gzipSync(JSON.stringify({source:'fixture',license:'CC BY-NC-SA 4.0',chapters:[{chapter:'第1章 总论',layers:{basic:'商誉测试'}}]})).toString('base64');
 function stmt(sql){return {args:[],bind(...a){this.args=a;return this},
-  async all(){assert.match(sql,/FROM appdata/);return {results:[{chunk:packed}]}},
+  async all(){if(sql.includes('appdata_notes'))return {results:[{chunk:packedNotes}]};assert.match(sql,/FROM appdata/);return {results:[{chunk:packed}]}},
   async first(){
     if(sql.includes('FROM auth'))return tables.auth;
     if(sql.includes('FROM sessions')){const expires=tables.sessions.get(this.args[0]);return expires?{expires}:null}
@@ -39,7 +41,7 @@ const call=async(path,opts={})=>worker.fetch(new Request('https://mock.invalid'+
 const json=async(path,opts)=>{const r=await call(path,opts);return {status:r.status,body:await r.json(),cookie:r.headers.get('set-cookie')}};
 const post=(body,headers={})=>({method:'POST',headers,body:JSON.stringify(body)});
 const put=(body,headers={})=>({method:'PUT',headers,body:JSON.stringify(body)});
-assert.deepEqual((await json('/api/status')).body,{setup:false,authed:false,questions:1,knowledgePoints:1,clozeCards:1,version:2});
+assert.deepEqual((await json('/api/status')).body,{setup:false,authed:false,questions:1,accaQuestions:1,knowledgePoints:1,clozeCards:1,version:3});
 assert.equal((await json('/api/doc')).status,401);
 assert.equal((await json('/api/sync')).status,401);
 assert.equal((await json('/api/setup',post({code:'wrong',password}))).status,403);
