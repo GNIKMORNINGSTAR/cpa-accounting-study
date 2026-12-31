@@ -46,7 +46,10 @@ function sectionHTML(k,i,example,n,visualHTML,extra={}){
  if(extra.depthHTML)content+='<div class="lesson-deep-original">'+extra.depthHTML+'</div>';
  const question=explainCard(k,extra.bundle);
  if(question)content+=extra.depthHTML?'<details class="lesson-more-why"><summary>进一步追问与准则依据</summary>'+question+'</details>':question;
- if(example){
+ if(example?.lecture){
+  const l=example.lecture;
+  content+='<h3>'+escape(l.title)+'</h3>'+richNote(l.body)+'<ul>'+l.references.map(([name,url,date])=>'<li><a rel="noopener noreferrer" target="_blank" href="'+escape(url)+'">'+escape(name)+'</a> · '+escape(date)+'</li>').join('')+'</ul>';
+ }else if(example){
   content+='<div class="lesson-trap"><b>易错提醒</b><p>'+escape(example.trap)+'</p></div>';
   content+='<div class="lesson-case"><div class="lesson-case-label">原创案例 · 先思考，再看解析</div><p>'+escape(example.scenario)+'</p><details class="lesson-answer"><summary>展开解题过程与会计处理</summary><p>'+escape(example.solution)+'</p></details></div>';
  }

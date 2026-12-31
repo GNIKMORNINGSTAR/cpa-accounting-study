@@ -1,9 +1,10 @@
 /* CPA Pages offline app shell only. No learning records, token or private API caching. */
 'use strict';
 const CACHE_PREFIX='cpa-accounting-study-shell-';
-const CACHE=CACHE_PREFIX+'20270101-pwa-v22-muse-audit-batch1';
+const CACHE=CACHE_PREFIX+'20270101-pwa-v23-content-0';
+const CONTENT_SHA='89e3c5a4daa743f6418db5d10051bdcf73ed603a52710542144e6e34785f6a2d';
 const ROOT=new URL(self.registration.scope);
-const FILES=['index.html','data.json','fsrs-day.js','card-details.js','card-visuals.js','study-dock.js','tax-data.js','audit-muse-batch1.js','cpa-subjects.js','cpa-subject-ui.js','related-practice.js','tax-archive.js','pages-sync.js','question-bank.js','annotate.js',
+const FILES=['index.html','data.json','fsrs-day.js','card-details.js','card-visuals.js','study-dock.js','tax-data.js','content-batches.js','audit-muse-batch1.js','cpa-subjects.js','cpa-subject-ui.js','related-practice.js','tax-archive.js','pages-sync.js','question-bank.js','annotate.js',
   'annotate.css','followup-cards.js','followup-model.js','followup-rank.js','logo.svg','apple-touch-icon.png','manifest.webmanifest','icon-192.png','icon-512.png','pwa.js','language-learning.js','language-learning.css','course-lessons.js','course-ui.js','course-ui.css','study-stats.js','study-stats.css','acca-full.js','acca-bank-pack.js','mobile-compact.css','journal-entry.js','journal-entry.css','course-depth.js','course-depth.css'];
 const url=f=>new URL(f,ROOT).href;
 const key=f=>url(f);
@@ -23,6 +24,9 @@ async function install(){
  // Verify actual study dataset, not an HTML error document cached as HTTP 200.
  const data=await cache.match(key(DATA));
  if(!await validData(data))throw Error('invalid offline study data');
+ const batches=await cache.match(key('content-batches.js'));
+ const hash=await crypto.subtle.digest('SHA-256',await batches.arrayBuffer());
+ if(Array.from(new Uint8Array(hash),x=>x.toString(16).padStart(2,'0')).join('')!==CONTENT_SHA)throw Error('incomplete CPA batches');
  const accaPack=await cache.match(key('acca-bank-pack.js'));
  const packText=await accaPack?.text();if(typeof packText!=='string'||packText.length<300000||!/^\s*\/\*/.test(packText)||!packText.includes('window.CPAAccaPack='))throw Error('incomplete ACCA pack');
  if(!await verifyReady())throw Error('incomplete offline shell');

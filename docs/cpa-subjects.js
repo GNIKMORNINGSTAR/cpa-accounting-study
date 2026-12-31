@@ -186,11 +186,32 @@ unit('tax','ct-basic','消费税','从价、从量与复合税基',[
 ]);
 const byLabel=Object.fromEntries(Object.entries(labels).map(([k,v])=>[v,k]));
 const order=['audit','tax','fm','law','strategy'];
+function installAccounting(data,cases){
+ for(const pack of root.CPABatches||[]){
+  if(pack.subject!=='accounting')continue;
+  data.questions.push(...pack.questions);
+  data.knowledgePoints.push(...pack.knowledgePoints);
+  for(const card of pack.cards)(card.cardType==='cloze'?data.clozeCards:data.presetCards).push(card);
+  for(const lesson of pack.lessons)for(const concept of lesson.concepts)cases[concept.id]={lecture:lesson};
+ }
+}
 function bank(subject,legacyTax){
+ const base=baseBank(subject,legacyTax);
+ if(!base)return null;
+ const result={...base};
+ for(const pack of root.CPABatches||[]){
+  if(pack.subject!==byLabel[subject])continue;
+  for(const field of ['questions','knowledgePoints','cards','lessons','chapters'])
+   result[field]=[...result[field],...pack[field]];
+  result.chapters=[...new Set(result.chapters)];
+ }
+ return result;
+}
+function baseBank(subject,legacyTax){
  const code=byLabel[subject];if(!code)return null;const b=banks[code];
  if(code==='audit'&&root.CPAMuseAudit){const m=root.CPAMuseAudit;return {...b,questions:[...b.questions,...m.questions],cards:[...b.cards,...m.cards],lessons:[...m.lessons,...b.lessons],knowledgePoints:[...b.knowledgePoints,...m.knowledgePoints],chapters:[...new Set([...m.chapters,...b.chapters])],muse:{lessons:m.lessons.length,questions:m.questions.length,cards:m.cards.length,chapters:m.chapters}}}
  return code!=='tax'?b:{...b,questions:[...(legacyTax?.questions||[]),...b.questions],cards:[...(legacyTax?.cards||[]),...b.cards],chapters:[...new Set([...(legacyTax?.chapters||[]),...b.chapters])]}}
 
 function subjectForQuestion(id){if(/^aud\d{2}-q\d+$/.test(id))return '审计';if(id.startsWith('tax-new-'))return '税法';for(const k of order)if(id.startsWith('cpa-'+k+'-q-'))return labels[k];return '会计'}
-root.CPAExtra={labels,order,source,bank,supports:s=>!!byLabel[s],scope:s=>byLabel[s]?'cpa-'+byLabel[s]:s==='会计'?'cpa-accounting':'other',subjectForQuestion,allQuestions:tax=>order.flatMap(k=>bank(labels[k],tax).questions),groups:tax=>order.map(k=>({key:'cpa-'+k,label:'CPA '+labels[k],subject:labels[k],questions:bank(labels[k],tax).questions,cards:bank(labels[k],tax).cards}))};
+root.CPAExtra={installAccounting,labels,order,source,bank,supports:s=>!!byLabel[s],scope:s=>byLabel[s]?'cpa-'+byLabel[s]:s==='会计'?'cpa-accounting':'other',subjectForQuestion,allQuestions:tax=>order.flatMap(k=>bank(labels[k],tax).questions),groups:tax=>order.map(k=>({key:'cpa-'+k,label:'CPA '+labels[k],subject:labels[k],questions:bank(labels[k],tax).questions,cards:bank(labels[k],tax).cards}))};
 })(globalThis);
