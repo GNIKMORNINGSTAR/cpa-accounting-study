@@ -381,9 +381,9 @@ function renderTop(){
  const d=new Date(),wk=['日','一','二','三','四','五','六'][d.getDay()];
  $('#topbar').innerHTML=`
   <div class="brand-mark"><button class="brand-icon" onclick="go('home')" title="学无止境 · 首页" aria-label="学无止境 首页"><img src="logo.svg" alt=""></button><span class="brand-tag">学无止境</span></div>
-  <button class="capsule" onclick="toggleMenu('exam')">${EXAMS[exam].name}<span class="car">▾</span></button>
+  <button class="capsule" aria-expanded="${menuOpen==='exam'}" aria-haspopup="true" onclick="event.stopPropagation();toggleMenu('exam')">${EXAMS[exam].name}<span class="car">▾</span></button>
   <div class="top-date">${d.getMonth()+1}月${d.getDate()}日 · 星期${wk}${store.examDate?' · 距考试 '+Math.max(0,Math.round((new Date(store.examDate)-new Date(today()))/864e5))+' 天':''}</div>
-  <button class="capsule" onclick="toggleMenu('subject')">${esc(subject)}<span class="car">▾</span></button>
+  <button class="capsule" aria-expanded="${menuOpen==='subject'}" aria-haspopup="true" onclick="event.stopPropagation();toggleMenu('subject')">${esc(subject)}<span class="car">▾</span></button>
   <button class="sync-pill" id="sync-pill" onclick="openSync()" title="学习数据同步">${syncPill(syncEngine?.status())}</button>
   ${menuOpen==='exam'?`<div class="menu left">${Object.keys(EXAMS).map(k=>
     `<button class="${exam===k?'on':''}" onclick="setExam('${k}')">${EXAMS[k].name}
@@ -396,8 +396,15 @@ function renderTop(){
   .map(([k,n])=>`<button class="${tab===k?'on':''}" onclick="go('${k}')">${n}${k==='review'&&rq?`<span class="bdg">${rq}</span>`:''}</button>`).join('');
 }
 function toggleMenu(m){menuOpen=menuOpen===m?null:m;renderTop()}
+// renderTop replaces the clicked button before this document-level listener runs.
+// Inspect the stable header in the original event path, rather than the detached target.
 document.addEventListener('click',e=>{
- if(menuOpen&&!e.target.closest('.topbar')){menuOpen=null;renderTop()}
+ const header=$('#topbar');
+ const inside=typeof e.composedPath==='function'?e.composedPath().includes(header):!!e.target?.closest?.('.topbar');
+ if(menuOpen&&!inside){menuOpen=null;renderTop()}
+});
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&menuOpen){menuOpen=null;renderTop()}
 });
 function setExam(e){
  exam=e;subject=EXAMS[e].subjects[0][0];menuOpen=null;
