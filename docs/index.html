@@ -7,7 +7,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#7F1D2D">
-<meta name="study-build" content="v21">
+<meta name="study-build" content="v22">
 <meta name="description" content="学习空间：CPA《会计》今日队列、学习队列、复习队列、课程、错题本、记忆卡、知识点、笔记、ACCA">
 <style>
 :root{
@@ -268,7 +268,7 @@ pre.note{white-space:pre-wrap;overflow-wrap:anywhere;font-family:inherit;line-he
 @media(max-width:480px){#studyDock{width:calc(100% - 16px);padding:6px 8px;border-radius:12px}#studyDock .rate button,#studyDock .cloze-rate button{border-radius:10px}}
 </style><link rel="stylesheet" href="annotate.css"><link rel="stylesheet" href="language-learning.css"><link rel="stylesheet" href="course-ui.css"><link rel="stylesheet" href="course-depth.css"><link rel="stylesheet" href="study-stats.css"><link rel="stylesheet" href="mobile-compact.css"><link rel="stylesheet" href="journal-entry.css"></head><body>
 <header class="topbar"><div class="topbar-in" id="topbar"></div></header>
-<div class="offline-banner" aria-live="polite"><div class="offline-line"><span class="offline-label" id="offline-label">正在检查离线包…</span><span class="muted small" style="font-size:10px">v21</span><button class="offline-action" id="offline-action" type="button">准备离线</button></div><div class="offline-help" id="offline-help" hidden><span id="offline-detail"></span></div></div>
+<div class="offline-banner" aria-live="polite"><div class="offline-line"><span class="offline-label" id="offline-label">正在检查离线包…</span><span class="muted small" style="font-size:10px">v22</span><button class="offline-action" id="offline-action" type="button">准备离线</button></div><div class="offline-help" id="offline-help" hidden><span id="offline-detail"></span></div></div>
 <div class="wrap" id="view"><div class="empty">加载题库中…</div></div>
 <div id="studyDock" role="region" aria-label="固定学习操作" hidden></div>
 <nav class="bottomnav" id="bottomNav"></nav>
@@ -279,6 +279,7 @@ pre.note{white-space:pre-wrap;overflow-wrap:anywhere;font-family:inherit;line-he
 <script src="card-visuals.js"></script>
 <script src="study-dock.js"></script>
 <script src="tax-data.js"></script>
+<script src="audit-muse-batch1.js"></script>
 <script src="cpa-subjects.js"></script>
 <script src="cpa-subject-ui.js"></script>
 <script src="related-practice.js"></script>
@@ -374,6 +375,7 @@ const isTax=()=>studyScope()==='cpa-tax';
 const taxData=()=>window.CPATaxData||{questions:[],cards:[],chapters:[]};
 const extraData=()=>exam==='cpa'&&CPAExtra.supports(subject)?CPAExtra.bank(subject,taxData()):null;
 const scopeQs=()=>extraData()?.questions||D.questions;
+const scopeKnowledge=()=>extraData()?.knowledgePoints||D.knowledgePoints;
 const scopeChapters=()=>extraData()?.chapters||D.chapters;
 const allCards=()=>(extraData()?.cards||[...D.presetCards,...D.clozeCards]).map(c=>({...c,_id:c.key}));
 const pool=()=>[...D.questions,...D.accaQuestions,...CPAExtra.allQuestions(taxData())];
@@ -816,7 +818,7 @@ function renderReviewRun(){
  }
  const it=reviewItems[reviewIdx];
  const isWrong=it.kind==='wrong';
- const pa=window.CPAAnnot,paNotes=isWrong&&reviewRevealed&&pa?pa.build(it.q,D.knowledgePoints.find(k=>k.id===it.q.kpId),null):[];
+ const pa=window.CPAAnnot,paNotes=isWrong&&reviewRevealed&&pa?pa.build(it.q,scopeKnowledge().find(k=>k.id===it.q.kpId),null):[];
  const paText=(txt,target,opt)=>isWrong&&reviewRevealed&&pa?.enabled?pa.mark(txt,paNotes,target,opt):esc(txt);
  $('#view').innerHTML=`<div class="card">
   <div class="qhead">
@@ -921,7 +923,7 @@ function renderWrong(){
   :'<div class="card empty"><b>暂无错题</b>答错的题会自动收录到这里。</div>'}`;
 }
 function masterWrong(id){delete store.wrong[id];save();toast('已标记掌握，移出错题本');render()}
-const cardType=c=>c.key.startsWith('cloze-')?'挖空卡':c.key.startsWith('study-compare-')?'对比卡':c.key.startsWith('study-case-')?'案例卡':'知识卡';
+const cardType=c=>({knowledge:'知识卡',cloze:'挖空卡',compare:'对比卡',case:'案例卡'}[c.cardType])|| (c.key.startsWith('cloze-')?'挖空卡':c.key.startsWith('study-compare-')?'对比卡':c.key.startsWith('study-case-')?'案例卡':'知识卡');
 function filteredCards(){return allCards().filter(c=>(!cardKind||cardType(c)===cardKind)&&(!cardChapter||c.topic===cardChapter)&&(!cardDueOnly||!store.cards[c.key]||store.cards[c.key].due<=today())&&(!cardKw||[c.front,c.back,c.topic,...(c.detail||window.CPACardDetails?.[c.key]||[])].join(' ').includes(cardKw)))}
 function resetCardFilter(){cardList=[];cardIdx=0;cardFlipped=false;renderCards()}
 function cardVisualHTML(c){
@@ -936,7 +938,7 @@ function practiceRelated(id){
  startQueue([q],'卡片相关例题');
 }
 function cardDetailHTML(c){
- const detail=c.detail||window.CPACardDetails?.[c.key],kp=D.knowledgePoints.find(k=>k.id===c.kpId);
+ const detail=c.detail||window.CPACardDetails?.[c.key],kp=scopeKnowledge().find(k=>k.id===c.kpId);
  const related=scopeQs().filter(q=>q.kpId===c.kpId).sort((a,b)=>Number(['calc','entry','comprehensive'].includes(b.type))-Number(['calc','entry','comprehensive'].includes(a.type))).slice(0,2);
  const section=(title,body)=>body?'<h4>'+title+'</h4><p>'+esc(body)+'</p>':'';
  const core=detail?section('为什么这样处理',detail[0])+section('具体案例',detail[1])+section('易错与边界',detail[2])+(detail[3]?'<p><a href="'+esc(detail[3])+'" target="_blank" rel="noopener noreferrer">官方法规依据</a></p>':''):'';
@@ -945,7 +947,9 @@ function cardDetailHTML(c){
  const visual=cardVisualHTML(c);return core||context||examples||visual?'<div class="card-detail">'+visual+core+context+examples+'</div>':'';
 }
 let cardCatalog=false;
-function jumpCard(index){cardIdx=index;cardFlipped=false;cardCatalog=false;renderCards()}
+let clozeCardDraft=null;
+function revealStudyCard(key){const el=$('#muse-cloze-input');clozeCardDraft=el?{key,text:el.value.slice(0,500)}:null;cardFlipped=true;renderCards()}
+function jumpCard(index){cardIdx=index;cardFlipped=false;clozeCardDraft=null;cardCatalog=false;renderCards()}
 function renderCards(){
  clearStudyDock();
  if(!cardList.length||cardIdx>=cardList.length){cardList=filteredCards();cardIdx=0;}
@@ -962,10 +966,12 @@ function renderCards(){
   <div class="row" style="margin:12px 0"><button class="btn outline" onclick="cardCatalog=!cardCatalog;renderCards()">${cardCatalog?'返回单张复习':'卡片目录 / 考点总览'}</button><span class="muted small">筛选 ${cardList.length} 张 · 已复习 ${cardList.filter(c=>store.cards[c.key]).length} 张</span></div>
   ${cardCatalog?'<div class="card">'+cardList.map((item,i)=>'<button class="opt" onclick="jumpCard('+i+')"><span>'+esc(item.front)+'</span><span class="muted small">'+esc(item.topic||'')+' · '+(store.cards[item.key]?'下次 '+esc(store.cards[item.key].due):'未复习')+'</span></button>').join('')+'</div>':c?`<div class="bar" style="margin:12px 0"><i style="width:${cardIdx/cardList.length*100}%"></i></div>
    <p class="muted small">${cardIdx+1} / ${cardList.length} · ${esc(c.topic||'')}</p>
-   <article class="study-card"><div class="qhead"><span class="badge">${cardType(c)}</span><span class="muted small">${esc(D.knowledgePoints.find(k=>k.id===c.kpId)?.title||c.topic)}</span></div>
+   <article class="study-card"><div class="qhead"><span class="badge">${cardType(c)}</span><span class="muted small">${esc(scopeKnowledge().find(k=>k.id===c.kpId)?.title||c.topic)}</span></div>
    <div class="card-front">${esc(c.front)}</div>
+   ${!cardFlipped&&c.cardType==='cloze'?'<label class="muted small" for="muse-cloze-input">填空（多个答案可按顺序填写）</label><input type="text" id="muse-cloze-input" autocomplete="off" placeholder="回忆后填入答案"><p class="muted small">仅供自测，不自动判错或保存输入。</p>':''}
+   ${cardFlipped&&clozeCardDraft?.key===c.key&&clozeCardDraft.text?'<p class="small muted">你的作答：'+esc(clozeCardDraft.text)+'</p>':''}
    ${cardFlipped?`<div class="card-back"><h3>答案与记忆要点</h3>${explainHTML(c.back)}</div>${cardDetailHTML(c)}`:'<p class="muted small">先主动回忆，再展开答案。</p>'}
-   ${cardFlipped?`<div class="rate study-actions" data-study-actions>${cardRatingButtons(c.key,'rateCard')}</div>`:`<div class="row study-actions" data-study-actions><button class="btn" onclick="cardFlipped=true;renderCards()">显示答案</button><button class="btn ghost" onclick="cardIdx++;cardFlipped=false;renderCards()">跳过</button></div>`}
+   ${cardFlipped?`<div class="rate study-actions" data-study-actions>${cardRatingButtons(c.key,'rateCard')}</div>`:`<div class="row study-actions" data-study-actions><button class="btn" onclick="revealStudyCard('${esc(c.key)}')">显示答案</button><button class="btn ghost" onclick="cardIdx++;cardFlipped=false;renderCards()">跳过</button></div>`}
    </article>`:'<div class="card empty"><b>当前筛选无待复习卡片</b><p>可取消「仅到期」继续浏览，或更换章节与卡型。</p></div>'}`;
  mountStudyDock();
 }
@@ -973,7 +979,7 @@ function rateCard(id,days){
  if(!cardFlipped||cardList[cardIdx]?.key!==id)return;
  if(reviewLeft()<=0){toast('今日复习额度已用完');return}
  if(!commitCardReview(id,days))return;
- cardIdx++;cardFlipped=false;
+ cardIdx++;cardFlipped=false;clozeCardDraft=null;
  if(cardIdx>=cardList.length){toast('本轮卡片复习完成');cardList=[];cardIdx=0}
  renderTop();renderCards();
 }
@@ -1318,7 +1324,7 @@ function refreshStudyApp(){
 function renderSettings(){
  $('#mineBody').innerHTML=`
   <div class="card">
-   <h3>应用更新 <span class="muted small">v21</span></h3>
+   <h3>应用更新 <span class="muted small">v22</span></h3>
    <p class="muted small">iPhone 主屏幕和电脑均可从这里检查、刷新到最新版。已保存的学习记录及已记住的同步配置不受影响；英日课程尚未保存的本次会话进度会在刷新后重置。</p>
    <button class="btn" type="button" onclick="refreshStudyApp()">刷新／检查更新</button>
   </div>
@@ -1474,7 +1480,7 @@ function rateCloze(days){
 }
 // Keyword / stable knowledge-point ranking plus curated confusable cases.
 function relationPool(q){return q.chapter?.startsWith('ACCA')?D.accaQuestions.filter(x=>x.chapter===q.chapter):scopeQs().filter(x=>CPAExtra.subjectForQuestion(x.id)===CPAExtra.subjectForQuestion(q.id))}
-function relatedPlan(q,ignore=[]){return window.CPARelated?.related(q,relationPool(q),D.knowledgePoints,ignore,4)||{items:[],group:null}}
+function relatedPlan(q,ignore=[]){return window.CPARelated?.related(q,relationPool(q),scopeKnowledge(),ignore,4)||{items:[],group:null}}
 function relatedPending(){const past=new Set(queue.slice(0,qi+1).map(q=>q.id));return queue.slice(qi+1).some(q=>past.has(q.id))}
 function canInsertRelated(q){return q===cur&&revealed&&recorded&&q.options?.length&&!isCorrect()&&!relatedPending()&&!queue.slice(0,qi).some(x=>x.id===q.id)&&queue.length<995}
 function relatedPracticeHTML(q){
@@ -1504,7 +1510,7 @@ function isCorrect(){return sel.size===cur.answerIndexes.length&&[...sel].every(
 function renderQ(){
  clearStudyDock();
  const q=cur,opts=q.options||[],isAcca=q.chapter.startsWith('ACCA');
- const pa=window.CPAAnnot,paNotes=revealed&&pa?pa.build(q,D.knowledgePoints.find(k=>k.id===q.kpId),opts.length?sel:null):[];
+ const pa=window.CPAAnnot,paNotes=revealed&&pa?pa.build(q,scopeKnowledge().find(k=>k.id===q.kpId),opts.length?sel:null):[];
  const paText=(txt,target,opt)=>revealed&&pa?.enabled?pa.mark(txt,paNotes,target,opt):esc(txt);
  $('#view').innerHTML=`<div class="card quiz-card" style="margin-top:18px">
   <div class="qhead">
@@ -1526,7 +1532,7 @@ function renderQ(){
     else if(revealed&&sel.has(i))cls='wrong';
     else if(sel.has(i))cls='sel';
     return `<button class="opt ${cls}" onclick="pick(${i})"><span class="letter">${'ABCDEFGH'[i]}</span><span>${paText(o,'option',i)}</span></button>`}).join('')}
-  ${!opts.length&&!revealed?'<p class="muted">先在纸上写出分录 / 计算过程，再提交看标准答案自评。</p>':''}
+  ${!opts.length&&!revealed?'<p class="muted">先独立写出作答要点或计算过程，再提交看标准答案自评。</p>':''}
   </section>
   ${revealed?`
    <section class="pa-analysis">${opts.length?`<div class="verdict ${isCorrect()?'ok':'bad'}">${isCorrect()?'✓ 回答正确':'✗ 回答错误，已加入错题本并排明天复习'}</div>`:''}
@@ -1613,7 +1619,7 @@ function renderExtraSubject(){
  if(tab==='review')return renderReview();
  if(tab==='course'&&courseSub==='archive'&&isTax())return renderTax();
  if(tab==='course'&&courseSub==='questionBank')return window.CPAQuestionBank.mount($('#view'),{title:'CPA《'+subject+'》',questions:b.questions,chapters:b.chapters},{exam:'cpa',onBack:()=>goCourse(null),onNotice:toast});
- CPAExtraUI.mount($('#view'),{bank:b,subject,courseSub,store},{open:goCourse,practice:startQueue,cards:()=>goReview('cards'),review:()=>goReview('queue'),resume:resumeDraft});
+ CPAExtraUI.mount($('#view'),{bank:b,subject,courseSub,store},{open:goCourse,practice:(qs,m)=>{if(store.draft){toast('已有未完成题组，请先继续原题组，避免覆盖断点');return}startQueue(qs,m)},cards:ch=>{cardChapter=ch||'';cardList=[];cardIdx=0;cardFlipped=false;goReview('cards')},review:()=>goReview('queue'),resume:resumeDraft});
 }
 /* ============ router ============ */
 function render(){

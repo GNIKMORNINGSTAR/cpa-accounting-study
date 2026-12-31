@@ -13,7 +13,7 @@ function makeEnv(){
  const context={console,document,localStorage:storage,crypto:webcrypto,TextEncoder,TextDecoder,btoa,atob,JSON,Date,fetch:async()=>{throw Error('fixture blocks network')},setTimeout:()=>1,clearTimeout(){},setInterval:()=>1,clearInterval(){},navigator:{clipboard:{writeText:async()=>{}}},scrollTo(){},addEventListener(){},removeEventListener(){},testData:data,testPack:fullPack};
  context.window=context;
  vm.createContext(context);
- for(const file of ['fsrs-day.js','card-details.js','card-visuals.js','study-dock.js','tax-data.js','cpa-subjects.js','cpa-subject-ui.js','related-practice.js','tax-archive.js','pages-sync.js','question-bank.js','annotate.js','followup-cards.js','followup-model.js','followup-rank.js','language-learning.js','course-lessons.js','course-depth.js','course-ui.js','study-stats.js','acca-full.js','journal-entry.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),context);
+ for(const file of ['fsrs-day.js','card-details.js','card-visuals.js','study-dock.js','tax-data.js','audit-muse-batch1.js','cpa-subjects.js','cpa-subject-ui.js','related-practice.js','tax-archive.js','pages-sync.js','question-bank.js','annotate.js','followup-cards.js','followup-model.js','followup-rank.js','language-learning.js','course-lessons.js','course-depth.js','course-ui.js','study-stats.js','acca-full.js','journal-entry.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),context);
  vm.runInContext(source,context);vm.runInContext('D=testData;initSync();render()',context);
  return {run:s=>vm.runInContext(s,context),html:()=>document.querySelector('#view').innerHTML,header:()=>document.querySelector('#topbar'),event:(name,e)=>(listeners[name]||[]).forEach(fn=>fn(e))};
 }
@@ -293,20 +293,20 @@ a.run("setDomain('finance');go('course')");assert.equal(a.run('exam'),'cpa');
 console.log('PASS crown → English/Japanese/German → language level menus, original sample content, shared My and no ledger mutation.');
 // First-batch courses and new scopes: use isolated fixtures, never actual learning records.
 values.clear();values.set('ls-v2',legacy);a=makeEnv();
-for(const [label,scope,n,c,l] of [['审计','cpa-audit',24,16,8],['财务成本管理','cpa-fm',10,10,5],['经济法','cpa-law',8,8,4],['公司战略与风险管理','cpa-strategy',8,8,4],['税法','cpa-tax',18,18,4]]){
+for(const [label,scope,n,c,l] of [['审计','cpa-audit',124,80,40],['财务成本管理','cpa-fm',10,10,5],['经济法','cpa-law',8,8,4],['公司战略与风险管理','cpa-strategy',8,8,4],['税法','cpa-tax',18,18,4]]){
  a.run('setExam("cpa");setSubject('+JSON.stringify(label)+')');
  assert.equal(a.run('studyScope()'),scope);assert.equal(a.run('scopeQs().length'),n);assert.equal(a.run('allCards().length'),c);assert.equal(a.run('extraData().lessons.length'),l);
  assert(a.html().includes('首批实质课程'));
- a.run('goCourse("lesson:"+extraData().lessons[0].id)');assert(a.html().includes('例题推导'));assert(a.html().includes('参考依据'));
+ a.run('goCourse("lesson:"+extraData().lessons[0].id)');assert(a.html().includes(label==='审计'?'本节重点':'例题推导'));assert(a.html().includes('参考依据'));
  a.run('goCourse("questionBank")');assert(a.html().includes('题库总览'));
 }
 a.run('setSubject("审计");startQueue([scopeQs()[0]],"fixture audit");pick(1);submitQ()');
 assert(a.run("store.done['cpa-audit-q-assurance-1']"));assert.equal(a.run('studyScope()'),'cpa-audit');
-a.run('goReview("cards");cardDueOnly=false;resetCardFilter()');assert(a.run('cardList.every(c=>c.key.startsWith("cpa-audit-card-"))'));
+a.run('goReview("cards");cardDueOnly=false;resetCardFilter()');assert(a.run('cardList.every(c=>c.key.startsWith("cpa-audit-card-")||c.key.startsWith("aud-card-"))'));
 a.run('cardFlipped=true;rateCard(cardList[0].key,7)');assert(a.run('!!store.cardMemory["cpa-audit-card-assurance-1"]'));
 a.run('setSubject("财务成本管理")');assert.equal(a.run('store.draft'),null);assert.equal(a.run('dueWrong().length'),0);
-a.run('go("mine");setMyScope("cpa-audit")');assert.equal(a.run('statsContent().questions.length'),24);
-a.run('setMyScope("all")');assert.equal(a.run('statsContent().questions.length'),5754);
+a.run('go("mine");setMyScope("cpa-audit")');assert.equal(a.run('statsContent().questions.length'),124);
+a.run('setMyScope("all")');assert.equal(a.run('statsContent().questions.length'),5854);
 console.log('PASS: CPA five new curricula, all six scopes, question bank, answer and FSRS persistence, isolated drafts and stats');
 
 // Related wrong-answer practice inserts verified contrasting items and one original retry, without losing pending items.
@@ -324,3 +324,20 @@ assert(!a.html().includes('先查看易混条件对照'));
 a.run('insertRelatedPractice()');assert.equal(a.run('JSON.stringify(store.draft.ids)'),queued);
 assert.equal(a.run('store.attemptCount'),1);
 console.log('PASS related practice moves pending related IDs forward, preserves original draft, hides answers before reveal, records only actual answer, resumes after refresh.');
+
+// Muse source IDs route to audit, retain old scope, actual answer and typed cloze use existing event types.
+values.clear();values.set('ls-v2',legacy);a=makeEnv();
+a.run("setExam('cpa');setSubject('审计');goCourse('lesson:aud-lesson-01-1')");
+assert(a.html().includes('三方关系判断流程'));assert(a.html().includes('lesson-table-wrap'));assert(a.html().includes('本节重点'));
+a.run("startQueue([qById('aud03-q7')],'Muse审计');pick(0);pick(1);submitQ()");
+assert.equal(a.run('studyScope()'),'cpa-audit');assert(a.run("store.done['aud03-q7']"));assert.equal(a.run('store.attemptCount'),1);
+a.run("nextQ();goReview('cards');cardKind='挖空卡';cardChapter='第1章 审计概述';cardDueOnly=false;resetCardFilter()");
+assert.equal(a.run('cardList.length'),2);assert(a.run("cardList.every(c=>c.cardType==='cloze')"));assert(a.run("document.querySelector('#reviewBody').innerHTML").includes('muse-cloze-input'));
+a.run("document.querySelector('#muse-cloze-input').value='审计程序';revealStudyCard(cardList[0].key)");
+assert(a.run("document.querySelector('#reviewBody').innerHTML").includes('你的作答：审计程序'));assert.equal(a.run('store.reviewCount'),0);
+a.run("rateCard(cardList[0].key,7)");assert(a.run("!!store.cardMemory['aud-card-01-03']"));assert.equal(a.run('store.reviewCount'),1);
+a=makeEnv();a.run("setExam('cpa');setSubject('审计')");
+assert(a.run("store.done['aud03-q7']&&!!store.cardMemory['aud-card-01-03']"));
+a.run("go('mine');setMyScope('cpa-audit')");assert.equal(a.run('statsContent().questions.length'),124);assert.equal(a.run('statsContent().cardList.length'),80);
+assert.equal(a.run("CPAExtra.subjectForQuestion('cpa-audit-q-assurance-1')"),'审计');
+console.log('PASS Muse 32 lessons integrate rich text, 100 stable audit IDs, multiple choice, typed cloze, FSRS persistence/refresh and audit stats; legacy audit retained.');

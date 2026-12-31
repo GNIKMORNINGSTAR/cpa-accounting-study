@@ -11,12 +11,13 @@ const GROUPS=[
  {id:'revenue-timing',title:'收入：在时段还是时点确认',keywords:['时段履约','时点控制权','控制权转移'],ids:['n17-m1','q2-17-m1','q2-17-s3','x17-m1','q4-17-j1'],rows:[['在某一时段履约','先逐项判断是否符合三个法定条件之一；再确定履约进度。'],['在某一时点履约','不符合时段条件时，判断客户取得控制权的时点。'],['委托代销','不能只看货物已发出，要判断控制权是否已转移。']],refs:[['收入 CAS 14','https://kjs.mof.gov.cn/zt/kjzzss/kuaijizhunzeshishi/201709/t20170907_2694006.htm']]},
  {id:'share-payments',title:'股份支付：权益结算与现金结算',keywords:['权益结算','现金结算'],ids:['p10-s1','q3-10-j2','q4-10-s1','q3-10-s2','q4-10-j1'],rows:[['权益结算','以授予日公允价值为基础计算；满足服务/非市场条件时根据预计可行权数量调整。'],['现金结算','确认为负债；结算前各资产负债表日及结算日重新计量公允价值。']],refs:[['股份支付 CAS 11','https://kjs.mof.gov.cn/zt/kjzzss/kuaijizhunzeshishi/200806/t20080618_46237.htm']]},
  {id:'annual-impairment',title:'减值测试：每年必测与减值迹象',keywords:['每年必测','减值迹象','测试时点'],ids:['acc06-q2','q3-07-m1','q3-07-j1','n07-m1','q3-07-s1','acc06-q1'],rows:[['商誉、使用寿命不确定的无形资产、尚未达到预定用途的无形资产','按适用准则每年进行减值测试。'],['一般资产','资产负债表日先判断是否存在减值迹象，再估计可收回金额。']],refs:[['资产减值 CAS 8','https://kjs.mof.gov.cn/zt/kjzzss/kuaijizhunzeshishi/200806/t20080618_46240.htm'],['无形资产 CAS 6','https://kjs.mof.gov.cn/zt/kjzzss/kuaijizhunzeshishi/200806/t20080618_46242.htm']]},
- {id:'audit-assertions',title:'审计认定：发生、完整性与截止',keywords:['发生','完整性','截止'],ids:['cpa-audit-q-assertions-1','cpa-audit-q-assertions-2','cpa-audit-q-assertions-3'],rows:[['发生','从已入账记录追查原始凭证，重点识别虚构交易。'],['完整性','从原始凭证或期后付款追到记录，重点识别遗漏。'],['截止','将期末前后交易与实际归属期间比较。']],refs:[['审计准则体系','https://www.cicpa.org.cn/ztzl1/Professional_standards/xxzztx/zyzz/sjzz/']]}
+ {id:'audit-assertions',title:'审计认定：发生、完整性与截止',keywords:['发生','完整性','截止'],ids:['cpa-audit-q-assertions-1','cpa-audit-q-assertions-2','cpa-audit-q-assertions-3','aud03-q3','aud07-q5','aud08-q5'],rows:[['发生','从已入账记录追查原始凭证，重点识别虚构交易。'],['完整性','从原始凭证或期后付款追到记录，重点识别遗漏。'],['截止','将期末前后交易与实际归属期间比较。']],refs:[['审计准则体系','https://www.cicpa.org.cn/ztzl1/Professional_standards/xxzztx/zyzz/sjzz/']]}
 ];
 const norm=s=>String(s||'').toLowerCase().replace(/[\s·：，。:,.、（）()]/g,'');
 const valid=q=>q&&q.id&&Array.isArray(q.options)&&q.options.length>0&&Array.isArray(q.answerIndexes)&&q.answerIndexes.length>0;
 function scope(q){
  if(q.chapter?.startsWith('ACCA'))return q.chapter;
+ if(/^aud\d{2}-q\d+$/.test(q.id||''))return 'cpa-audit';
  if(q.id?.startsWith('tax-new-'))return 'cpa-tax';
  const m=q.id?.match(/^cpa-(audit|tax|fm|law|strategy)-q-/);return m?'cpa-'+m[1]:'cpa-accounting';
 }
