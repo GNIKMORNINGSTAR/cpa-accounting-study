@@ -239,6 +239,19 @@ pre.note{white-space:pre-wrap;font-family:inherit;line-height:1.85;background:va
 @media(min-width:900px){.quiz-card .pa-layout.pa-revealed .pa-question{position:sticky;top:78px;max-height:calc(100dvh - 190px);overflow-y:auto;scrollbar-width:thin;padding:0 4px 10px}}
 @media(max-width:620px){.quiz-actions{padding:7px 10px;gap:6px}.quiz-actions .quiz-progress{flex-basis:100%;margin-right:0;font-size:11px;line-height:1.35}.quiz-actions .quiz-exit{margin-right:auto;font-size:12px;padding:8px 12px}.quiz-actions .quiz-next{flex:1;min-width:92px}.quiz-actions .btn{min-height:44px;padding:8px 12px;font-size:14px}.quiz-actions .quiz-self{display:none}.quiz-card{padding-bottom:126px}}
  .card-detail{margin:16px 0;padding:14px 18px;border:1px solid var(--line,#36423b);border-radius:14px;line-height:1.7}.card-detail h4{margin:10px 0 4px;font-size:15px;color:var(--accent,#54b58f)}.card-detail p{margin:4px 0 12px;white-space:pre-line}.card-detail details{padding:10px 0;border-top:1px solid var(--line,#36423b)}.card-detail summary{cursor:pointer;font-weight:600}
+
+.card-visual{margin:0 0 18px;padding:14px;border-radius:14px;background:rgba(120,140,130,.07);border:1px solid var(--line,#37443e);min-width:0}
+.card-visual figcaption{font-weight:700;font-size:15px;margin:0 0 12px;color:var(--accent,#54b58f)}
+.cv-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:12px;align-items:stretch}
+.cv-node{position:relative;display:flex;flex-direction:column;gap:6px;border:1px solid rgba(150,170,165,.28);border-radius:10px;padding:13px 12px;min-width:0;line-height:1.55;overflow-wrap:anywhere}
+.cv-number{font-size:11px;border-radius:12px;align-self:flex-start;padding:2px 7px;background:rgba(140,160,152,.14);font-weight:700}
+.cv-node b{font-size:14px}.cv-node div{opacity:.87;font-size:12px}.cv-node strong{font-size:14px;margin-top:auto;padding-top:5px}
+.cv-good{background:rgba(62,160,114,.12);border-color:rgba(62,160,114,.36)}.cv-good strong{color:#65c49c}
+.cv-warn{background:rgba(226,145,64,.1);border-color:rgba(226,145,64,.4)}.cv-warn strong{color:#d99b56}
+.cv-neutral{background:rgba(128,146,160,.1)}
+.cv-practice{margin:8px 0 4px}.cv-note{font-size:12px;opacity:.85;margin:10px 0 0!important}
+@media(min-width:700px){.cv-flow .cv-node:not(:last-child):after{content:'→';position:absolute;right:-12px;top:44%;z-index:1;font-size:14px;color:var(--accent,#54b58f)}}
+@media(max-width:480px){.cv-grid{grid-template-columns:1fr}.cv-node{padding:10px 12px;gap:3px}.cv-flow .cv-node:not(:last-child):after{content:'↓';position:absolute;bottom:-14px;left:50%;font-size:13px;color:var(--accent,#54b58f);z-index:1}}
 </style><link rel="stylesheet" href="annotate.css"></head><body>
 <header class="topbar"><div class="topbar-in" id="topbar"></div></header>
 <div class="offline-banner" aria-live="polite"><div class="offline-line"><span class="offline-label" id="offline-label">正在检查离线包…</span><button class="offline-action" id="offline-action" type="button">准备离线</button></div><div class="offline-help" id="offline-help" hidden><span id="offline-detail"></span></div></div>
@@ -248,6 +261,7 @@ pre.note{white-space:pre-wrap;font-family:inherit;line-height:1.85;background:va
 
 <script src="fsrs-day.js"></script>
 <script src="card-details.js"></script>
+<script src="card-visuals.js"></script>
 <script src="tax-data.js"></script>
 <script src="tax-archive.js"></script>
 <script src="pages-sync.js"></script>
@@ -848,14 +862,25 @@ function masterWrong(id){delete store.wrong[id];save();toast('已标记掌握，
 const cardType=c=>c.key.startsWith('cloze-')?'挖空卡':c.key.startsWith('study-compare-')?'对比卡':c.key.startsWith('study-case-')?'案例卡':'知识卡';
 function filteredCards(){return allCards().filter(c=>(!cardKind||cardType(c)===cardKind)&&(!cardChapter||c.topic===cardChapter)&&(!cardDueOnly||!store.cards[c.key]||store.cards[c.key].due<=today())&&(!cardKw||[c.front,c.back,c.topic,...(c.detail||window.CPACardDetails?.[c.key]||[])].join(' ').includes(cardKw)))}
 function resetCardFilter(){cardList=[];cardIdx=0;cardFlipped=false;renderCards()}
+function cardVisualHTML(c){
+ const visual=window.CPACardVisuals?.[c.key];
+ if(!visual)return '';
+ return '<figure class="card-visual" aria-label="'+esc(visual.title)+'"><figcaption>图解 · '+esc(visual.title)+'</figcaption><div class="cv-grid '+(visual.mode==='flow'?'cv-flow':'cv-branch')+'">'+visual.nodes.map((n,i)=>'<div class="cv-node cv-'+(n[3]==='good'?'good':n[3]==='warn'?'warn':'neutral')+'"><span class="cv-number">'+(i+1)+'</span><b>'+esc(n[0])+'</b><div>'+esc(n[1])+'</div><strong>'+esc(n[2])+'</strong></div>').join('')+'</div><p class="cv-note">'+esc(visual.note)+'</p></figure>';
+}
+function practiceRelated(id){
+ const q=qById(id);
+ if(!q||!scopeQs().some(x=>x.id===q.id))return;
+ if(store.draft){toast('已有未完成题组；本卡可直接展开题解自测，原断点已保留');return;}
+ startQueue([q],'卡片相关例题');
+}
 function cardDetailHTML(c){
  const detail=c.detail||window.CPACardDetails?.[c.key],kp=D.knowledgePoints.find(k=>k.id===c.kpId);
  const related=scopeQs().filter(q=>q.kpId===c.kpId).sort((a,b)=>Number(['calc','entry','comprehensive'].includes(b.type))-Number(['calc','entry','comprehensive'].includes(a.type))).slice(0,2);
  const section=(title,body)=>body?'<h4>'+title+'</h4><p>'+esc(body)+'</p>':'';
  const core=detail?section('为什么这样处理',detail[0])+section('具体案例',detail[1])+section('易错与边界',detail[2])+(detail[3]?'<p><a href="'+esc(detail[3])+'" target="_blank" rel="noopener noreferrer">官方法规依据</a></p>':''):'';
  const context=kp?'<details><summary>关联知识点与理解</summary>'+section(kp.title,kp.summary)+section('延伸理解',kp.extension)+'</details>':'';
- const examples=related.length?'<details><summary>相关例题 · 先自测再看解析（'+related.length+'）</summary>'+related.map(q=>'<div style="margin:12px 0"><b>'+esc(q.stem)+'</b>'+((q.options||[]).length?'<ol type="A">'+q.options.map(o=>'<li>'+esc(o)+'</li>').join('')+'</ol>':'')+'<details><summary>查看题解</summary>'+section('答案',q.standardAnswer)+explainHTML(q.explanation)+'</details></div>').join('')+'</details>':'';
- return core||context||examples?'<div class="card-detail">'+core+context+examples+'</div>':'';
+ const examples=related.length?'<details><summary>相关例题 · 先自测再看解析（'+related.length+'）</summary>'+related.map(q=>'<div style="margin:12px 0"><b>'+esc(q.stem)+'</b>'+((q.options||[]).length?'<ol type="A">'+q.options.map(o=>'<li>'+esc(o)+'</li>').join('')+'</ol>':'')+'<details><summary>查看题解</summary>'+section('答案',q.standardAnswer)+explainHTML(q.explanation)+'</details><button class="btn ghost cv-practice" onclick="practiceRelated(&quot;'+esc(q.id)+'&quot;)">进入正式练习 · 自动记录</button></div>').join('')+'</details>':'';
+ const visual=cardVisualHTML(c);return core||context||examples||visual?'<div class="card-detail">'+visual+core+context+examples+'</div>':'';
 }
 let cardCatalog=false;
 function jumpCard(index){cardIdx=index;cardFlipped=false;cardCatalog=false;renderCards()}

@@ -11,7 +11,7 @@ function makeEnv(){
  const context={console,document,localStorage:storage,crypto:webcrypto,TextEncoder,TextDecoder,btoa,atob,JSON,Date,fetch:async()=>{throw Error('fixture blocks network')},setTimeout:()=>1,clearTimeout(){},setInterval:()=>1,clearInterval(){},navigator:{clipboard:{writeText:async()=>{}}},scrollTo(){},addEventListener(){},removeEventListener(){},testData:data};
  context.window=context;
  vm.createContext(context);
- for(const file of ['fsrs-day.js','card-details.js','tax-data.js','tax-archive.js','pages-sync.js','question-bank.js','annotate.js','followup-cards.js','followup-model.js','followup-rank.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),context);
+ for(const file of ['fsrs-day.js','card-details.js','card-visuals.js','tax-data.js','tax-archive.js','pages-sync.js','question-bank.js','annotate.js','followup-cards.js','followup-model.js','followup-rank.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),context);
  vm.runInContext(source,context);vm.runInContext('D=testData;initSync();render()',context);
  return {run:s=>vm.runInContext(s,context),html:()=>document.querySelector('#view').innerHTML,header:()=>document.querySelector('#topbar'),event:(name,e)=>(listeners[name]||[]).forEach(fn=>fn(e))};
 }
@@ -102,3 +102,10 @@ a.run("setSubject('税法');goCourse('archive')");assert(a.html().includes('历�
 const fixture={format:'cpa-tax-archive-v1',questions:[{id:'tax-hist-fixture-single-01',stem:'<script>unsafe</script>',type:'single',options:['a','b'],standardAnswer:'A',explanation:'历史',chapter:'增值税',policyNote:'待复核',policyStatus:'review',gradable:false}]};
 assert.equal(a.run('CPATaxArchive.importPack('+JSON.stringify(JSON.stringify(fixture))+').added'),1);assert.equal(a.run('CPATaxArchive.importPack('+JSON.stringify(JSON.stringify(fixture))+').added'),0);a.run('renderTax()');assert(a.html().includes('&lt;script&gt;'));assert(!a.html().includes('<script>unsafe</script>'));assert.equal(a.run('store.attemptCount'),1);
 console.log('PASS: scope-isolated tax practice and FSRS, repaired accounting answer/card, archived imported fixture idempotent and escaped, no historical scoring.');
+
+// All original visual cases are static, accessible and shown only after revealing a memory card.
+a.run("setSubject('会计');goReview('cards');cardDueOnly=false;cardKind='';cardChapter='';cardKw='公允模式下非投房转投房';resetCardFilter()");
+assert(!a.run("document.querySelector('#reviewBody').innerHTML.includes('公允模式投房 · 三种路径')"));
+a.run('cardFlipped=true;renderCards()');assert(a.run("document.querySelector('#reviewBody').innerHTML.includes('公允模式投房 · 三种路径')"));
+assert(a.run("document.querySelector('#reviewBody').innerHTML.includes('其他综合收益）100万')"));assert(a.run("Object.keys(CPACardVisuals).length>=30"));
+console.log('PASS: Original visual diagrams hidden before reveal and displayed after reveal, with source case and related questions.');
