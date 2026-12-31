@@ -1,0 +1,18 @@
+{
+  "id": "./",
+  "name": "学无止境 · 学习空间",
+  "short_name": "学无止境",
+  "description": "离线学习、原创题库、记忆卡与多设备同步",
+  "lang": "zh-CN",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#F3F5F3",
+  "theme_color": "#7F1D2D",
+  "icons": [
+    {"src":"icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},
+    {"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"},
+    {"src":"logo.svg","sizes":"any","type":"image/svg+xml","purpose":"any"}
+  ]
+}

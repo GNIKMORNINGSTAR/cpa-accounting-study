@@ -5,6 +5,7 @@
 <title>学习空间 · 学无止境</title>
 <link rel="icon" type="image/svg+xml" href="logo.svg">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#7F1D2D">
 <meta name="description" content="学习空间：CPA《会计》今日队列、学习队列、复习队列、课程、错题本、记忆卡、知识点、笔记、ACCA">
 <style>
@@ -220,8 +221,19 @@ pre.note{white-space:pre-wrap;font-family:inherit;line-height:1.85;background:va
 [data-qb-results]{scroll-margin-top:85px}.qb-pager{justify-content:space-between;gap:8px}
 @media(max-width:720px){.qb-filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.qb-filter-grid label:first-child{grid-column:1/-1}.qb-controls,.qb-question{padding:16px}.qb-export .row button{flex:1;min-width:134px;padding:12px 10px}.qb-pager button{padding:10px 16px}}
 .sync-pill{font-size:12px;color:var(--main);border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 11px;white-space:nowrap;font-weight:650}.sync-fields{display:grid;gap:10px;margin:12px 0}.sync-fields input[type=password]{width:100%;min-width:0}.sync-fields label{display:flex;gap:8px;align-items:center}.sync-fields details{border-top:1px solid var(--line);padding-top:12px}.sync-fields summary{cursor:pointer;font-weight:650;color:var(--main)}
+
+/* Compact readiness banner independent of learning record state. */
+.offline-banner{max-width:1080px;margin:0 auto;padding:0 20px 5px;color:var(--muted);font-size:12px}
+.offline-line{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.offline-label{display:flex;align-items:center;gap:6px}.offline-label::before{content:'';width:7px;height:7px;border-radius:50%;background:#C68A3E}
+.offline-label.ready::before{background:#3A9A6A}
+.offline-action{border:0;background:transparent;color:var(--main);font:inherit;line-height:2.1;text-decoration:underline;cursor:pointer}
+.offline-help{margin:4px 0 6px;padding:9px 11px;background:var(--surface);border:1px solid var(--line);border-radius:10px;line-height:1.6}
+@media(max-width:860px){.offline-banner{padding:0 14px 4px}}
+
 </style><link rel="stylesheet" href="annotate.css"></head><body>
 <header class="topbar"><div class="topbar-in" id="topbar"></div></header>
+<div class="offline-banner" aria-live="polite"><div class="offline-line"><span class="offline-label" id="offline-label">正在检查离线包…</span><button class="offline-action" id="offline-action" type="button">准备离线</button></div><div class="offline-help" id="offline-help" hidden><span id="offline-detail"></span></div></div>
 <div class="wrap" id="view"><div class="empty">加载题库中…</div></div>
 <nav class="bottomnav" id="bottomNav"></nav>
 <div class="toast" id="toast"></div>
@@ -229,6 +241,7 @@ pre.note{white-space:pre-wrap;font-family:inherit;line-height:1.85;background:va
 <script src="pages-sync.js"></script>
 <script src="question-bank.js"></script>
 <script src="annotate.js"></script>
+<script src="pwa.js" defer></script>
 <script>
 /* ============ state ============ */
 let D=null;
@@ -1103,7 +1116,7 @@ function renderSettings(){
   <div class="card" style="margin-top:16px">
    <h3>学习同步</h3>
    <p class="muted" id="sync-status" role="status" aria-live="polite">${esc(syncEngine.status().status+(syncEngine.status().warning?' · '+syncEngine.status().warning:''))}</p>
-   <p class="muted small">手机和电脑使用同一个同步码，学习记录自动合并到专用 GitHub 私有库。已加载页面断网仍可做题，联网后补传；离线重启或首次加载需网络（尚未安装离线网页缓存）。登录码仅在你选择记住设备时留在浏览器。与原 Cloudflare 及 Muse 独立，不写入旧站。同步码含访问令牌，请勿分享、截图或发到聊天。</p>
+   <p class="muted small">手机和电脑使用同一个同步码，学习记录自动合并到专用 GitHub 私有库。首次联网等待顶部显示「离线包已就绪」，之后断网仍可重新打开、刷题与复习，联网后补传；每个新设备需独立准备离线包。登录码仅在你选择记住设备时留在浏览器。与原 Cloudflare 及 Muse 独立，不写入旧站。同步码含访问令牌，请勿分享、截图或发到聊天。</p>
    <div class="sync-fields">
     <input id="sync-code" type="password" autocomplete="off" spellcheck="false" placeholder="粘贴 CPS1 同步码" aria-label="同步码">
     <label><input id="remember-sync" type="checkbox" checked> 记住本机设备（仅限可信设备）</label>

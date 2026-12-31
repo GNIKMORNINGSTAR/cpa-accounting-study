@@ -96,3 +96,5 @@ GitHub 本仓库 = 代码与题库源文件（src/data.json）的版本备份
 - 旧网页 `ls-v1`/`ls-v2` 本地记录保留原样并作为带来源的快照合并；旧记录没有事件 ID，不能伪造逐题历史；新答题和复习以独立 UID 追加合并。冲突重读 SHA、幂等、禁止覆盖未知或解密失败的云端文档。
 - Cards 按原始稳定 key，题库 ID、知识点 ID 不动；不恢复计时。改动结构时仍按用户确认的迁移方案执行。
 - 网页发布前至少执行 `node test/mock.mjs`、`node test/pages-sync.test.cjs`、`node test/pages-integration.cjs`、`node test/question-bank.test.mjs`、`node test/test-annotate.cjs` 和脚本语法检查。详见 README-web.md、README-pages-sync.md。
+
+- GitHub Pages PWA（2026-12-31）：离线缓存限制于 /cpa-accounting-study/ 下明确列出的公开静态资源，禁止缓存 GitHub API、令牌、学习数据或同域其他站点资源。修改网页壳或静态脚本/样式/图标时同步递增 docs/sw.js 的 CACHE 版本；数据兼容更新可由 data.json 网络优先与缓存回退处理。部署前追加 node test/pwa-offline.test.cjs。首次联网离线包就绪才支持断网冷启动。

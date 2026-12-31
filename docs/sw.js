@@ -1,0 +1,76 @@
+/* CPA Pages offline app shell only. No learning records, token or private API caching. */
+'use strict';
+const CACHE_PREFIX='cpa-accounting-study-shell-';
+const CACHE=CACHE_PREFIX+'20261231-pwa-v1';
+const ROOT=new URL(self.registration.scope);
+const FILES=['index.html','data.json','pages-sync.js','question-bank.js','annotate.js',
+  'annotate.css','logo.svg','apple-touch-icon.png','manifest.webmanifest','icon-192.png','icon-512.png','pwa.js'];
+const url=f=>new URL(f,ROOT).href;
+const key=f=>url(f);
+const DATA='data.json';
+const VERSION=CACHE.slice(CACHE_PREFIX.length);
+const requestFor=f=>new Request(url(f),{cache:'reload',credentials:'omit',redirect:'error'});
+const fallback=()=>new Response('离线资源尚未准备完整，请联网后重新打开。',{status:503,headers:{'Content-Type':'text/plain; charset=utf-8'}});
+async function verifyReady(){
+ const cache=await caches.open(CACHE);
+ const results=await Promise.all(FILES.map(f=>cache.match(key(f))));
+ return results.every(r=>r&&r.ok);
+}
+async function install(){
+ const cache=await caches.open(CACHE);
+ // addAll is an atomic batch: no partial release is marked installed.
+ await cache.addAll(FILES.map(requestFor));
+ // Verify actual study dataset, not an HTML error document cached as HTTP 200.
+ const data=await cache.match(key(DATA));
+ if(!await validData(data))throw Error('invalid offline study data');
+ if(!await verifyReady())throw Error('incomplete offline shell');
+}
+async function validData(response){
+ if(!response?.ok || response.type==='opaque')return false;
+ try{const d=await response.clone().json();return Array.isArray(d.questions)&&d.questions.length>0&&Array.isArray(d.knowledgePoints)&&Array.isArray(d.chapters)&&Array.isArray(d.presetCards)&&Array.isArray(d.clozeCards)&&Array.isArray(d.accaQuestions)}catch{return false}
+}
+self.addEventListener('install',e=>e.waitUntil(install()));
+self.addEventListener('activate',e=>e.waitUntil((async()=>{
+ // Only this site's versioned shell; never remove localStorage or other projects' caches.
+ for(const k of await caches.keys())if(k.startsWith(CACHE_PREFIX)&&k!==CACHE)await caches.delete(k);
+ await self.clients.claim();
+})()));
+function fileFor(req){
+ if(req.method!=='GET')return null;
+ if(req.headers?.has('Authorization'))return null;
+ const u=new URL(req.url);
+ if(u.origin!==ROOT.origin || !u.pathname.startsWith(ROOT.pathname))return null;
+ const leaf=u.pathname.slice(ROOT.pathname.length);
+ if(leaf===''||leaf==='index.html')return 'index.html';
+ return FILES.includes(leaf)?leaf:null;
+}
+async function shell(f){
+ const cache=await caches.open(CACHE);
+ const cached=await cache.match(key(f));
+ if(cached?.ok)return cached;
+ try{
+  const response=await fetch(requestFor(f));
+  if(response.ok&&response.type!=='opaque'){await cache.put(key(f),response.clone());return response;}
+ }catch{}
+ return fallback();
+}
+async function dataFile(){
+ const cache=await caches.open(CACHE);
+ const cached=await cache.match(key(DATA));
+ const abort=new AbortController();const t=setTimeout(()=>abort.abort(),4000);
+ try{
+  const response=await fetch(requestFor(DATA),{signal:abort.signal});
+  if(await validData(response)){await cache.put(key(DATA),response.clone());return response;}
+ }catch{}finally{clearTimeout(t)}
+ return cached?.ok?cached:fallback();
+}
+self.addEventListener('fetch',e=>{
+ const f=fileFor(e.request);
+ if(f===null)return; // Never intercept GitHub API, Chundai or authenticated/private requests.
+ e.respondWith(f===DATA?dataFile():shell(f));
+});
+self.addEventListener('message',e=>{
+ if(e.data?.type!=='CPA_OFFLINE_STATUS'||!e.ports?.[0])return;
+ const port=e.ports[0];
+ e.waitUntil(verifyReady().then(ready=>port.postMessage({ready,version:VERSION})).catch(()=>port.postMessage({ready:false,version:VERSION})));
+});
