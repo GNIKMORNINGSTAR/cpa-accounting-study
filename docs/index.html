@@ -1,176 +1,737 @@
-<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><title>学习空间</title>
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>学习空间</title>
+<meta name="description" content="CPA《会计》· ACCA · 语言学习空间：今日队列、统一学习队列、复习队列、章节刷题、错题本、记忆卡、知识点、笔记">
 <style>
-:root{--main:#1e3a5f;--acc:#2563eb;--soft:#eff6ff;--line:#bfdbfe;--red:#b91c1c}
-*{box-sizing:border-box}body{margin:0;font-family:"Microsoft YaHei","PingFang SC",sans-serif;background:#f7f8fa;color:#1f2937}
-header{background:var(--main);color:#fff;padding:14px 20px;display:flex;justify-content:space-between;align-items:center}
-header h1{font-size:20px;margin:0}header span{font-size:13px;opacity:.85}
-main{max-width:960px;margin:0 auto;padding:16px}
-nav{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
-button{background:var(--acc);color:#fff;border:0;border-radius:8px;padding:9px 16px;font-size:15px;cursor:pointer}
-button.ghost{background:#fff;color:var(--main);border:1px solid var(--line)}
-button.on{background:var(--main)}button.red{background:var(--red)}
-.card{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:16px;margin:12px 0}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
-.kpi{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:12px;text-align:center}
-.kpi b{font-size:22px;color:var(--main);display:block}
-.opt{display:block;width:100%;text-align:left;background:#fff;color:#1f2937;border:1px solid #d1d5db;margin:8px 0;line-height:1.6}
-.opt.sel{border-color:var(--acc);background:var(--soft)}
-.opt.right{border-color:#16a34a;background:#dcfce7}.opt.wrong{border-color:#dc2626;background:#fee2e2}
-.muted{color:#6b7280;font-size:13px}.ok{color:#16a34a;font-weight:700}.bad{color:#dc2626;font-weight:700}
-pre{white-space:pre-wrap;font-family:inherit;line-height:1.75;background:#fafafa;border:1px solid #eee;border-radius:8px;padding:12px}
-.ch{display:flex;justify-content:space-between;gap:12px;padding:10px 4px;border-bottom:1px solid #f0f0f0;cursor:pointer;align-items:center}
-.ch:hover{background:var(--soft)}
-.bar{height:10px;background:#e5e7eb;border-radius:5px;margin-top:6px;flex:1}.bar i{display:block;height:10px;background:var(--acc);border-radius:5px}
-input[type=search]{width:100%;padding:10px;border:1px solid #d1d5db;border-radius:8px;font-size:15px}
-.badge{background:#dbeafe;color:var(--main);border-radius:6px;padding:1px 7px;font-size:12px}
-.row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+:root{
+ --bg:#f6f7f5;--surface:#fff;--surface2:#eef1ee;--ink:#232a30;--muted:#7a848c;--faint:#a7b0b6;
+ --line:#e3e8e4;--navy:#274b63;--navy2:#3d6a86;--soft:#e8eff2;--accent:#4a7d96;
+ --green:#5b8a72;--green-soft:#e6efe9;--amber:#b07d3c;--amber-soft:#f5ecdd;
+ --red:#a83a32;--red-soft:#f6e8e6;--radius:18px;
+ --shadow:0 1px 2px rgba(35,42,48,.04),0 8px 24px rgba(35,42,48,.05);
+}
+body.acca{--navy:#8c2f28;--navy2:#a83a32;--soft:#f6e8e6;--accent:#a83a32}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.6}
+button{font-family:inherit;cursor:pointer}
+a{color:var(--accent)}
+/* ---------- top bar: exam switch left, subject right ---------- */
+.topbar{position:sticky;top:0;z-index:30;background:rgba(246,247,245,.88);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.topbar-in{max-width:1080px;margin:0 auto;padding:10px 18px;display:flex;align-items:center;gap:14px}
+.seg{display:flex;background:var(--surface2);border-radius:999px;padding:3px;gap:2px}
+.seg button{border:0;background:transparent;padding:6px 16px;border-radius:999px;font-size:14px;color:var(--muted);font-weight:600;transition:.15s}
+.seg button.on{background:var(--surface);color:var(--navy);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.brand{font-weight:700;font-size:16px;color:var(--navy);letter-spacing:.02em;white-space:nowrap}
+.top-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+.subject{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 14px;font-size:14px;color:var(--ink);font-weight:600}
+.streak{font-size:13px;color:var(--muted);white-space:nowrap}
+.streak b{color:var(--amber)}
+/* ---------- layout ---------- */
+.wrap{max-width:1080px;margin:0 auto;padding:18px 18px 96px}
+.layout{display:grid;grid-template-columns:196px 1fr;gap:22px;align-items:start}
+.side{position:sticky;top:70px;display:flex;flex-direction:column;gap:2px}
+.side button{display:flex;align-items:center;gap:10px;border:0;background:transparent;text-align:left;padding:10px 14px;border-radius:12px;font-size:15px;color:var(--ink)}
+.side button:hover{background:var(--surface2)}
+.side button.on{background:var(--soft);color:var(--navy);font-weight:700}
+.side .dot{width:7px;height:7px;border-radius:50%;background:var(--faint);flex:none}
+.side button.on .dot{background:var(--navy)}
+.side .cnt{margin-left:auto;font-size:12px;color:var(--muted);background:var(--surface2);border-radius:999px;padding:1px 8px}
+.side button.on .cnt{background:var(--surface)}
+.side .sep{height:1px;background:var(--line);margin:8px 12px}
+.side .foot{font-size:12px;color:var(--faint);padding:8px 14px;line-height:1.7}
+.bottomnav{display:none}
+/* ---------- cards & common ---------- */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}
+.muted{color:var(--muted);font-size:13px}
+.small{font-size:13px}
+h2{font-size:20px;margin:0 0 4px}h3{font-size:16px;margin:0 0 6px}
+.btn{border:0;background:var(--navy);color:#fff;border-radius:12px;padding:11px 22px;font-size:15px;font-weight:600;transition:.15s}
+.btn:hover{background:var(--navy2)}
+.btn:active{transform:scale(.98)}
+.btn.ghost{background:var(--surface);color:var(--navy);border:1px solid var(--line)}
+.btn.ghost:hover{background:var(--soft)}
+.btn.soft{background:var(--soft);color:var(--navy)}
+.btn.red{background:var(--red)}
+.btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.badge{display:inline-block;background:var(--soft);color:var(--navy);border-radius:6px;padding:1px 8px;font-size:12px;font-weight:600}
+.badge.amber{background:var(--amber-soft);color:var(--amber)}
+.badge.green{background:var(--green-soft);color:var(--green)}
+.badge.red{background:var(--red-soft);color:var(--red)}
+.bar{height:8px;background:var(--surface2);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .4s}
+.bar.green i{background:var(--green)}
+input[type=search]{width:100%;padding:12px 16px;border:1px solid var(--line);border-radius:12px;font-size:15px;background:var(--surface);outline:none}
+input[type=search]:focus{border-color:var(--accent)}
+select{padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);font-size:14px}
+/* ---------- home one screen ---------- */
+.home{display:flex;flex-direction:column;gap:16px}
+.hello{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.hello h2{font-size:24px}
+.hero{display:grid;grid-template-columns:1fr 210px;gap:20px;align-items:center}
+.hero .kicker{font-size:13px;color:var(--muted);font-weight:600;letter-spacing:.06em}
+.hero .next{font-size:21px;font-weight:700;line-height:1.45;margin:6px 0 4px}
+.hero .sub{color:var(--muted);font-size:14px;margin-bottom:16px}
+.ring{position:relative;width:170px;height:170px;margin:0 auto}
+.ring svg{transform:rotate(-90deg)}
+.ring .mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring .mid b{font-size:30px;color:var(--navy);line-height:1.1}
+.ring .mid span{font-size:12px;color:var(--muted)}
+.queue-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.qcard{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:4px}
+.qcard .t{font-weight:700;font-size:16px;display:flex;align-items:center;gap:8px}
+.qcard .n{font-size:30px;font-weight:700;color:var(--navy);line-height:1.2}
+.qcard .n small{font-size:13px;color:var(--muted);font-weight:500}
+.qcard p{margin:0;color:var(--muted);font-size:13px;flex:1}
+.qcard .btn{margin-top:10px;align-self:flex-start;padding:9px 18px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px}
+.stat b{font-size:22px;color:var(--ink);display:block;line-height:1.25}
+.stat span{font-size:12px;color:var(--muted)}
+.entries{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.entry{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;text-align:left;box-shadow:var(--shadow);transition:.15s}
+.entry:hover{border-color:var(--accent);transform:translateY(-1px)}
+.entry b{font-size:15px;display:block;color:var(--ink)}
+.entry span{font-size:12px;color:var(--muted)}
+.curve{display:flex;align-items:flex-end;gap:8px;height:74px;margin-top:10px}
+.curve .col{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;height:100%;justify-content:flex-end}
+.curve .col i{display:block;width:100%;max-width:34px;background:var(--soft);border:1px solid var(--line);border-bottom:0;border-radius:6px 6px 0 0;min-height:3px}
+.curve .col.today i{background:var(--accent);border-color:var(--accent)}
+.curve .col span{font-size:11px;color:var(--muted)}
+.curve .col em{font-style:normal;font-size:11px;color:var(--muted)}
+/* ---------- lists ---------- */
+.chrow{display:flex;align-items:center;gap:14px;padding:13px 6px;border-bottom:1px solid var(--line);cursor:pointer;border-radius:8px}
+.chrow:last-child{border-bottom:0}
+.chrow:hover{background:var(--bg)}
+.chrow .name{flex:1;min-width:0}
+.chrow .name b{font-weight:600}
+.chrow .meta{font-size:12px;color:var(--muted)}
+.chrow .prog{width:150px;flex:none}
+.chrow .num{width:86px;text-align:right;font-size:13px;color:var(--muted);flex:none}
+.status{font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;flex:none}
+.status.none{background:var(--surface2);color:var(--muted)}
+.status.doing{background:var(--amber-soft);color:var(--amber)}
+.status.done{background:var(--green-soft);color:var(--green)}
+/* ---------- question ---------- */
+.qhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.qstem{font-size:17px;line-height:1.75;margin:14px 0 6px;white-space:pre-wrap}
+.opt{display:flex;gap:12px;width:100%;text-align:left;background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:13px 16px;margin:10px 0;font-size:15px;line-height:1.65;color:var(--ink);transition:.12s}
+.opt:hover{border-color:var(--accent)}
+.opt .letter{flex:none;width:26px;height:26px;border-radius:50%;background:var(--surface2);color:var(--muted);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700}
+.opt.sel{border-color:var(--navy);background:var(--soft)}
+.opt.sel .letter{background:var(--navy);color:#fff}
+.opt.right{border-color:var(--green);background:var(--green-soft)}
+.opt.right .letter{background:var(--green);color:#fff}
+.opt.wrong{border-color:var(--red);background:var(--red-soft)}
+.opt.wrong .letter{background:var(--red);color:#fff}
+.verdict{font-weight:700;font-size:16px;margin:16px 0 4px}
+.verdict.ok{color:var(--green)}.verdict.bad{color:var(--red)}
+.answer-box{background:var(--green-soft);border-radius:12px;padding:13px 16px;margin:12px 0;line-height:1.7;white-space:pre-wrap}
+.explain{line-height:1.85;font-size:15px}
+.explain h4{margin:18px 0 6px;font-size:14px;color:var(--navy);letter-spacing:.03em}
+.explain p{margin:6px 0;white-space:pre-wrap}
+.explain .entry-line{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-family:"SF Mono",Consolas,"Microsoft YaHei",monospace;font-size:13.5px;white-space:pre-wrap;margin:8px 0}
+.qfoot{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap;align-items:center}
+.qfoot .spacer{flex:1}
+/* ---------- flashcard ---------- */
+.flash{perspective:1200px;min-height:300px;cursor:pointer}
+.flash-in{position:relative;transition:transform .5s;transform-style:preserve-3d;min-height:300px}
+.flash.flipped .flash-in{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--surface);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:28px;display:flex;flex-direction:column}
+.face.back{transform:rotateY(180deg);background:var(--soft)}
+.face .q{font-size:20px;line-height:1.7;margin:auto 0;text-align:center;font-weight:600}
+.face .a{font-size:17px;line-height:1.8;margin:auto 0;white-space:pre-wrap}
+.face .hint{text-align:center;color:var(--faint);font-size:13px}
+.rate{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px}
+.rate button{border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:12px 6px;font-size:15px;font-weight:600}
+.rate button small{display:block;font-size:12px;color:var(--muted);font-weight:400;margin-top:2px}
+.rate button:hover{border-color:var(--accent)}
+/* ---------- kp / notes ---------- */
+.kp{border-bottom:1px solid var(--line);padding:14px 4px;cursor:pointer}
+.kp:last-child{border-bottom:0}
+.kp .body{display:none;margin-top:8px;color:var(--ink);line-height:1.8}
+.kp.open .body{display:block}
+.kp .ext{color:var(--muted);font-size:14px}
+pre.note{white-space:pre-wrap;font-family:inherit;line-height:1.85;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:18px;font-size:14.5px;max-height:66vh;overflow:auto}
+.empty{text-align:center;color:var(--muted);padding:44px 20px}
+.empty b{display:block;font-size:17px;color:var(--ink);margin-bottom:6px}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:11px 22px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:50;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.toast.show{opacity:1;transform:translateX(-50%)}
+/* ---------- responsive ---------- */
+@media(max-width:860px){
+ .layout{grid-template-columns:1fr}
+ .side{display:none}
+ .wrap{padding:14px 14px 110px}
+ .hero{grid-template-columns:1fr}
+ .ring{width:140px;height:140px}
+ .queue-grid{grid-template-columns:1fr}
+ .stats{grid-template-columns:repeat(2,1fr)}
+ .entries{grid-template-columns:repeat(2,1fr)}
+ .brand{display:none}
+ .chrow .prog{display:none}
+ .bottomnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(255,255,255,.94);backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+ .bottomnav button{flex:1;border:0;background:transparent;font-size:12px;color:var(--muted);padding:7px 0 5px;border-radius:10px;font-weight:600}
+ .bottomnav button.on{color:var(--navy);background:var(--soft)}
+ .bottomnav .cnt{display:block;font-size:10px;color:var(--faint);font-weight:400}
+}
 </style></head><body>
-<header><h1>学习空间</h1><span>网页版 · 全量数据 · 记录存本机</span></header>
-<main><nav id="nav"></nav><div id="view">加载中…</div></main>
+<header class="topbar"><div class="topbar-in">
+ <div class="seg" id="examSeg">
+  <button data-exam="cpa" class="on" onclick="setExam('cpa')">CPA</button>
+  <button data-exam="acca" onclick="setExam('acca')">ACCA</button>
+  <button data-exam="lang" onclick="setExam('lang')">语言</button>
+ </div>
+ <span class="brand">学习空间</span>
+ <div class="top-right">
+  <span class="streak" id="streak"></span>
+  <button class="subject" id="subjectBtn" onclick="cycleSubject()"></button>
+ </div>
+</div></header>
+
+<div class="wrap"><div class="layout">
+ <nav class="side" id="sideNav"></nav>
+ <main id="view"><div class="empty">加载题库中…</div></main>
+</div></div>
+<nav class="bottomnav" id="bottomNav"></nav>
+<div class="toast" id="toast"></div>
+
 <script>
-let D=null,tab='home',cur=null,sel=new Set(),revealed=false,queue=[],qi=0,mode='';
+/* ================= state ================= */
+let D=null, exam='cpa', tab='home';
+let queue=[], qi=0, mode='', cur=null, sel=new Set(), revealed=false, sessionRight=0, sessionDone=0;
+let cardList=[], cardIdx=0, cardFlipped=false;
+let noteCh=0, noteLayer='basic', kpKw='', kpCh='';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const today=()=>new Date().toISOString().slice(0,10);
-let store=JSON.parse(localStorage.getItem('ls-v2')||'null');
-if(!store){const old=JSON.parse(localStorage.getItem('ls-v1')||'{"done":{},"wrong":{}}');
- store={done:old.done||{},wrong:{},cards:{},draft:null};
- Object.keys(old.wrong||{}).forEach(id=>store.wrong[id]={due:today(),reps:0});}
-const save=()=>localStorage.setItem('ls-v2',JSON.stringify(store));
+const pad=n=>String(n).padStart(2,'0');
+const dateStr=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>dateStr(new Date());
+const addDays=(base,n)=>{const d=new Date(base+'T00:00:00');d.setDate(d.getDate()+n);return dateStr(d)};
 const typeName={single:'单选',multiple:'多选',judge:'判断',calc:'计算',entry:'分录',short:'简答',comprehensive:'综合'};
 const isDeep=q=>q.explanation&&q.explanation.length>200;
-fetch('data.json').then(r=>r.json()).then(d=>{D=d;render()}).catch(e=>{$('#view').textContent='数据加载失败:'+e});
-function allCards(){return [...D.presetCards,...D.clozeCards].map((c,i)=>({...c,_id:'card'+i}))}
-function dueWrong(){return D.questions.filter(q=>store.wrong[q.id]&&store.wrong[q.id].due<=today())}
-function dueCards(){return allCards().filter(c=>!store.cards[c._id]||store.cards[c._id].due<=today())}
-function nav(){
- const tabs=[['home','首页'],['chapters','章节刷题'],['wrong','错题本'],['review','复习队列'],['cards','记忆卡'],['kp','知识点'],['notes','笔记'],['acca','ACCA'],['lang','语言']];
- const counts={wrong:Object.keys(store.wrong).length,review:dueWrong().length+dueCards().length};
- $('#nav').innerHTML=tabs.map(([k,n])=>`<button class="${tab===k?'on':'ghost'}" onclick="go('${k}')">${n}${counts[k]?'('+counts[k]+')':''}</button>`).join('');
+const GAPS=[1,3,7,15,30];
+const REVIEW_CAP=30;
+
+let store;
+try{store=JSON.parse(localStorage.getItem('ls-v2')||'null')}catch(e){store=null}
+if(!store){
+  let old={done:{},wrong:{}}; try{old=JSON.parse(localStorage.getItem('ls-v1')||'{}')}catch(e){}
+  store={done:old.done||{},wrong:{},cards:{},draft:null,history:{}};
+  Object.keys(old.wrong||{}).forEach(id=>store.wrong[id]={due:today(),reps:0});
 }
-function go(t){tab=t;cur=null;render()}
-function render(){
- nav(); if(cur)return renderQ();
- const done=Object.keys(store.done).length,right=Object.values(store.done).filter(v=>v).length;
- const deep=D.questions.filter(isDeep).length;
- if(tab==='home'){
-  $('#view').innerHTML=`<div class="kpis">
-   <div class="kpi"><b>${done}/${D.questions.length}</b>已作答</div>
-   <div class="kpi"><b>${done?Math.round(right/done*100):0}%</b>正确率</div>
-   <div class="kpi"><b>${deep}/${D.questions.length}</b>深度解析</div>
-   <div class="kpi"><b>${dueWrong().length+dueCards().length}</b>今日待复习</div>
-   <div class="kpi"><b>${D.knowledgePoints.length}</b>知识点</div>
-   <div class="kpi"><b>${allCards().length}</b>记忆卡</div></div>
-   <div class="card"><h3>继续学习</h3><p class="muted">CPA《会计》30章 · ${D.questions.length}题 · 深度解析${deep}题 · ACCA ${D.accaQuestions.length}题</p>
-   <div class="row"><button onclick="startQueue(D.questions.filter(q=>!(q.id in store.done)).slice(0,20),'未做题')">刷20道未做题</button>
-   <button class="ghost" onclick="go('review')">今日复习队列</button>
-   ${store.draft?`<button class="ghost" onclick="resumeDraft()">断点续做（${esc(store.draft.mode)} ${store.draft.qi+1}/${store.draft.ids.length}）</button>`:''}
-   <button class="ghost" onclick="if(confirm('清空本机作答记录?')){localStorage.removeItem('ls-v2');localStorage.removeItem('ls-v1');location.reload()}">清空记录</button></div></div>`;
- }
- if(tab==='chapters'){
-  $('#view').innerHTML='<div class="card">'+D.chapters.map((ch,i)=>{
-   const qs=D.questions.filter(q=>q.chapter===ch),dn=qs.filter(q=>q.id in store.done).length,dp=qs.filter(isDeep).length;
-   return `<div class="ch" onclick="startChapter(${i})"><span style="min-width:230px">${esc(ch)}</span><span class="bar"><i style="width:${qs.length?dn/qs.length*100:0}%"></i></span><span class="muted">${dn}/${qs.length} 题 · 深度${dp}</span></div>`}).join('')+'</div>';
- }
- if(tab==='wrong'){
-  const qs=D.questions.filter(q=>store.wrong[q.id]);
-  $('#view').innerHTML=qs.length?`<div class="card"><p>共 ${qs.length} 道错题，其中今日到期 ${dueWrong().length} 道</p><div class="row"><button onclick="startQueue(dueWrong().length?dueWrong():D.questions.filter(q=>store.wrong[q.id]),'错题重做')">开始重做</button></div></div>`+qs.map(q=>`<div class="card"><span class="muted">${esc(q.chapter)} · ${esc(q.topic||'')} · 下次复习 ${store.wrong[q.id].due}</span><p>${esc(q.stem)}</p></div>`).join(''):'<div class="card">暂无错题。</div>';
- }
- if(tab==='review'){
-  $('#view').innerHTML=`<div class="card"><h3>今日复习队列</h3><p class="muted">到期错题 ${dueWrong().length} 道 · 到期记忆卡 ${dueCards().length} 张（答对按1/3/7/15/30天间隔顺延，答错明天再来）</p>
-  <div class="row"><button onclick="startQueue(dueWrong(),'复习队列')">复习到期错题</button><button class="ghost" onclick="go('cards')">复习记忆卡</button></div></div>`;
- }
- if(tab==='cards')return renderCards();
- if(tab==='kp'){
-  $('#view').innerHTML=`<div class="card"><input type="search" placeholder="搜索知识点…" oninput="filterKp(this.value)"></div><div id="kplist"></div>`;
-  filterKp('');
- }
- if(tab==='notes')return renderNotes();
- if(tab==='acca'){
-  const byCh={};D.accaQuestions.forEach(q=>{(byCh[q.chapter]=byCh[q.chapter]||[]).push(q)});
-  $('#view').innerHTML=`<div class="card"><p>ACCA ${D.accaQuestions.length} 题</p><div class="row"><button class="red" onclick="startQueue(D.accaQuestions,'ACCA')">全部刷题</button>
-  ${Object.keys(byCh).map(ch=>`<button class="ghost" onclick="startQueue(D.accaQuestions.filter(q=>q.chapter==='${esc(ch)}'),'${esc(ch)}')">${esc(ch)} ${byCh[ch].length}题</button>`).join('')}</div></div>`;
- }
- if(tab==='lang'){
-  const topics=[...new Set(D.accaQuestions.map(q=>q.topic).filter(Boolean))];
-  $('#view').innerHTML=`<div class="card"><h3>语言学习</h3><p class="muted">学习空间的语言内容尚未单独建库，这里先用 ACCA 英文题做术语与阅读训练：${topics.length} 个英文主题。</p>
-  <div class="row"><button onclick="startQueue(D.accaQuestions,'ACCA英文题')">刷 ACCA 英文题</button></div>
-  <p>${topics.map(t=>`<span class="badge">${esc(t)}</span>`).join(' ')}</p></div>`;
- }
+store.history=store.history||{};
+const save=()=>{try{localStorage.setItem('ls-v2',JSON.stringify(store))}catch(e){}};
+function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2200)}
+
+/* ================= data helpers ================= */
+const allCards=()=>[...D.presetCards,...D.clozeCards].map((c,i)=>({...c,_id:'card'+i}));
+const pool=()=>[...D.questions,...D.accaQuestions];
+const qById=id=>pool().find(q=>q.id===id);
+const dueWrong=()=>D.questions.filter(q=>store.wrong[q.id]&&store.wrong[q.id].due<=today());
+const dueCards=()=>allCards().filter(c=>!store.cards[c._id]||store.cards[c._id].due<=today());
+const wrongList=()=>D.questions.filter(q=>store.wrong[q.id]);
+const undone=()=>D.questions.filter(q=>!(q.id in store.done));
+const doneCount=()=>Object.keys(store.done).filter(id=>D.questions.some(q=>q.id===id)).length;
+const rightCount=()=>D.questions.filter(q=>store.done[q.id]).length;
+function nextChapter(){
+  for(const ch of D.chapters){
+    const qs=D.questions.filter(q=>q.chapter===ch);
+    if(qs.some(q=>!(q.id in store.done)))return{ch,qs,left:qs.filter(q=>!(q.id in store.done)).length};
+  }
+  return null;
 }
-function filterKp(kw){
- const list=D.knowledgePoints.filter(k=>!kw||(k.title+k.summary+k.chapter+(k.keywords||[]).join('')).includes(kw));
- $('#kplist').innerHTML=list.map(k=>`<div class="card"><span class="muted">${esc(k.chapter)}</span><h3 style="margin:6px 0">${esc(k.title)}</h3><p>${esc(k.summary)}</p><p class="muted">${esc(k.extension||'')}</p></div>`).join('')||'<div class="card">无匹配知识点。</div>';
+function streakDays(){
+  let n=0,d=today();
+  if(!store.history[d])d=addDays(d,-1);
+  while(store.history[d]>0){n++;d=addDays(d,-1)}
+  return n;
 }
-let noteCh=0,noteLayer='basic';
-function renderNotes(){
- if(!D.notes||!D.notes.chapters){$('#view').innerHTML='<div class="card">暂无笔记数据。</div>';return}
- const layers=[['index','大纲索引'],['basic','基础'],['advanced','进阶'],['hard','难点']];
- const c=D.notes.chapters[noteCh];
- $('#view').innerHTML=`<div class="card"><div class="row" style="margin-top:0">
-  <select onchange="noteCh=+this.value;renderNotes()" style="padding:9px;border-radius:8px">${D.notes.chapters.map((x,i)=>`<option value="${i}" ${i===noteCh?'selected':''}>${esc(x.chapter)}</option>`).join('')}</select>
-  ${layers.map(([k,n])=>`<button class="${noteLayer===k?'on':'ghost'}" onclick="noteLayer='${k}';renderNotes()">${n}</button>`).join('')}
-  </div><p class="muted">开源笔记来源 ${esc(D.notes.source||'')} · ${esc(D.notes.license||'')}</p>
-  <pre>${esc(c.layers[noteLayer]||'（本层暂无内容）')}</pre></div>`;
+function nextStep(){
+  if(store.draft&&store.draft.ids&&store.draft.ids.length)
+    return{kind:'resume',title:'断点续做：'+store.draft.mode,sub:'上次做到第 '+(store.draft.qi+1)+' / '+store.draft.ids.length+' 题，接着来',btn:'继续上次'};
+  const dw=dueWrong().length,dc=dueCards().length;
+  if(dw+dc>0)return{kind:'review',title:'先清今日复习',sub:'到期错题 '+dw+' 道 · 到期记忆卡 '+dc+' 张（每日上限 '+REVIEW_CAP+' 项）',btn:'开始复习'};
+  const nc=nextChapter();
+  if(nc)return{kind:'learn',title:'统一学习队列：'+nc.ch,sub:'本章还剩 '+nc.left+' 题未做，按大纲顺序推进',btn:'开始学习'};
+  return{kind:'done',title:'《会计》556 题已全部作答',sub:'去错题本和复习队列巩固，或刷 ACCA',btn:'看错题本'};
 }
-function startChapter(i){startQueue(D.questions.filter(q=>q.chapter===D.chapters[i]),D.chapters[i])}
-function startQueue(qs,m){queue=qs;qi=0;mode=m;if(!qs.length){alert('没有题目');return}cur=queue[0];sel=new Set();revealed=false;saveDraft();render()}
+
+/* ================= chrome ================= */
+const SUBJECTS={cpa:'CPA《会计》',acca:'ACCA FR / FM',lang:'语言 · 英文术语'};
+function setExam(e){
+  exam=e;
+  document.body.classList.toggle('acca',e==='acca');
+  document.querySelectorAll('#examSeg button').forEach(b=>b.classList.toggle('on',b.dataset.exam===e));
+  $('#subjectBtn').textContent=SUBJECTS[e];
+  if(e==='acca')tab='acca'; else if(e==='lang')tab='lang'; else if(tab==='acca'||tab==='lang')tab='home';
+  cur=null;render();
+}
+function cycleSubject(){
+  const order=['cpa','acca','lang'];
+  setExam(order[(order.indexOf(exam)+1)%3]);
+}
+const NAV=[
+ ['home','首页'],['today','今日队列'],['learn','学习队列'],['review','复习队列'],
+ ['chapters','章节'],['wrong','错题本'],['cards','记忆卡'],
+ ['kp','知识点'],['notes','笔记'],['acca','ACCA'],['lang','语言']
+];
+function navCounts(){
+  return{today:Math.min(dueWrong().length+dueCards().length,REVIEW_CAP),
+         review:dueWrong().length+dueCards().length,
+         wrong:wrongList().length,cards:dueCards().length};
+}
+function renderNav(){
+  const c=navCounts();
+  $('#sideNav').innerHTML=NAV.map(([k,n],i)=>
+    (i===4?'<div class="sep"></div>':'')+
+    `<button class="${tab===k?'on':''}" onclick="go('${k}')"><span class="dot"></span>${n}${c[k]?`<span class="cnt">${c[k]}</span>`:''}</button>`
+  ).join('')+`<div class="foot">CPA《会计》30章 · 556题<br>深度解析 ${D.questions.filter(isDeep).length}/556<br>记录存本机浏览器</div>`;
+  const main=[['home','首页'],['today','今日'],['learn','学习'],['review','复习'],['chapters','章节'],['wrong','错题'],['cards','卡片'],['kp','知识']];
+  $('#bottomNav').innerHTML=main.map(([k,n])=>
+    `<button class="${tab===k?'on':''}" onclick="go('${k}')">${n}<span class="cnt">${c[k]||'&nbsp;'}</span></button>`).join('');
+  const s=streakDays(),t=store.history[today()]||0;
+  $('#streak').innerHTML=(s>0?`连续 <b>${s}</b> 天 · `:'')+`今日已练 <b>${t}</b> 题`;
+}
+function go(t){tab=t;cur=null;render();window.scrollTo({top:0})}
+
+/* ================= home ================= */
+function ringSVG(pct){
+  const r=74,c=2*Math.PI*r;
+  return `<svg width="170" height="170" viewBox="0 0 170 170">
+   <circle cx="85" cy="85" r="${r}" fill="none" stroke="var(--surface2)" stroke-width="13"/>
+   <circle cx="85" cy="85" r="${r}" fill="none" stroke="var(--accent)" stroke-width="13" stroke-linecap="round"
+     stroke-dasharray="${c}" stroke-dashoffset="${c*(1-pct)}"/></svg>`;
+}
+function curveHTML(){
+  const days=[];let max=1;
+  for(let i=0;i<7;i++){
+    const d=addDays(today(),i);
+    const n=dueWrong().filter(q=>store.wrong[q.id].due===d).length
+           +allCards().filter(c=>store.cards[c._id]&&store.cards[c._id].due===d).length
+           +(i===0?dueCards().filter(c=>!store.cards[c._id]).length:0);
+    days.push({d,n});max=Math.max(max,n);
+  }
+  const wk=['日','一','二','三','四','五','六'];
+  return `<div class="curve">${days.map((x,i)=>`<div class="col ${i===0?'today':''}">
+    <em>${x.n||''}</em><i style="height:${Math.max(4,x.n/max*44)}px"></i>
+    <span>${i===0?'今天':'周'+wk[new Date(x.d+'T00:00:00').getDay()]}</span></div>`).join('')}</div>`;
+}
+function renderHome(){
+  const done=doneCount(),total=D.questions.length,right=rightCount();
+  const pct=total?done/total:0,ns=nextStep();
+  const dw=dueWrong().length,dc=dueCards().length,nc=nextChapter();
+  const deep=D.questions.filter(isDeep).length;
+  const d=new Date(),wk=['日','一','二','三','四','五','六'][d.getDay()];
+  $('#view').innerHTML=`<div class="home">
+   <div class="hello"><h2>${d.getMonth()+1}月${d.getDate()}日 · 星期${wk}</h2>
+    <span class="muted">CPA《会计》主线 · ACCA / 语言为目录</span></div>
+
+   <div class="card hero">
+    <div>
+     <div class="kicker">今日队列 · 下一步</div>
+     <div class="next">${esc(ns.title)}</div>
+     <div class="sub">${esc(ns.sub)}</div>
+     <div class="row">
+      <button class="btn" onclick="doNextStep('${ns.kind}')">${esc(ns.btn)}</button>
+      <button class="btn ghost" onclick="go('today')">看今日队列</button>
+     </div>
+    </div>
+    <div class="ring">${ringSVG(pct)}<div class="mid"><b>${Math.round(pct*100)}%</b><span>已作答 ${done}/${total}</span></div></div>
+   </div>
+
+   <div class="queue-grid">
+    <div class="qcard"><div class="t">今日队列</div>
+     <div class="n">${Math.min(dw+dc,REVIEW_CAP)}<small> 项待处理</small></div>
+     <p>到期错题 ${dw} 道 + 到期记忆卡 ${dc} 张，统一上限 ${REVIEW_CAP} 项，先清复习再学新题。</p>
+     <button class="btn soft" onclick="go('today')">进入今日队列</button></div>
+    <div class="qcard"><div class="t">统一学习队列</div>
+     <div class="n">${undone().length}<small> 题未做</small></div>
+     <p>${nc?'当前推进到 '+esc(nc.ch)+'，本章剩 '+nc.left+' 题。':'全部章节已作答完毕。'}按大纲顺序，一次一组。</p>
+     <button class="btn soft" onclick="startLearnQueue()">继续学习</button></div>
+    <div class="qcard"><div class="t">统一复习队列</div>
+     <div class="n">${dw+dc}<small> 项到期</small></div>
+     <p>错题与记忆卡合并排期，答对按 1/3/7/15/30 天间隔顺延。</p>
+     <button class="btn soft" onclick="go('review')">进入复习队列</button></div>
+   </div>
+
+   <div class="stats">
+    <div class="stat"><b>${done?Math.round(right/done*100):0}%</b><span>作答正确率（${right}/${done}）</span></div>
+    <div class="stat"><b>${wrongList().length}</b><span>错题本待巩固</span></div>
+    <div class="stat"><b>${deep}/${total}</b><span>深度解析覆盖</span></div>
+    <div class="stat"><b>${store.history[today()]||0} 题</b><span>今日已练 · 连续 ${streakDays()} 天</span></div>
+   </div>
+
+   <div class="card"><h3>未来 7 天复习到期量</h3>
+    <p class="muted" style="margin:0">错题 + 记忆卡的到期分布（记忆曲线）</p>${curveHTML()}</div>
+
+   <div class="entries">
+    ${[['chapters','章节','30 章 · 按章刷题'],['wrong','错题本',wrongList().length+' 道待巩固'],
+       ['cards','记忆卡',allCards().length+' 张 · 到期 '+dc],['kp','知识点','120 个 · 可搜索'],
+       ['notes','笔记','30 章四层'],['acca','ACCA','FR / FM · '+D.accaQuestions.length+' 题'],
+       ['lang','语言','英文术语训练'],['learn','学习队列','断点续做']]
+      .map(([k,t,s])=>`<button class="entry" onclick="go('${k}')"><b>${t}</b><span>${s}</span></button>`).join('')}
+   </div>
+  </div>`;
+}
+function doNextStep(kind){
+  if(kind==='resume')resumeDraft();
+  else if(kind==='review')go('today');
+  else if(kind==='learn')startLearnQueue();
+  else go('wrong');
+}
+
+/* ================= queues ================= */
+function renderToday(){
+  const dw=dueWrong(),dc=dueCards(),nc=nextChapter();
+  const total=Math.min(dw.length+dc.length,REVIEW_CAP);
+  $('#view').innerHTML=`
+   <h2>今日队列</h2><p class="muted">复习优先（上限 ${REVIEW_CAP} 项），清完再进学习队列。今日已练 ${store.history[today()]||0} 题。</p>
+   <div style="display:flex;flex-direction:column;gap:14px;margin-top:16px">
+    ${store.draft?`<div class="card"><h3>① 断点续做</h3><p class="muted">${esc(store.draft.mode)} · 第 ${store.draft.qi+1}/${store.draft.ids.length} 题</p>
+      <button class="btn" onclick="resumeDraft()">继续上次</button></div>`:''}
+    <div class="card"><h3>${store.draft?'②':'①'} 今日复习（${total} 项）</h3>
+     <p class="muted">到期错题 ${dw.length} 道 · 到期记忆卡 ${dc.length} 张</p>
+     <div class="row">
+      <button class="btn" ${dw.length?'':'disabled'} onclick="startQueue(dueWrong().slice(0,${REVIEW_CAP}),'今日复习·错题')">复习错题（${Math.min(dw.length,REVIEW_CAP)}）</button>
+      <button class="btn ghost" ${dc.length?'':'disabled'} onclick="go('cards')">复习记忆卡（${dc.length}）</button>
+     </div>
+     ${dw.length+dc.length===0?'<p class="small" style="color:var(--green);margin:10px 0 0">今日复习已清完。</p>':''}
+    </div>
+    <div class="card"><h3>${store.draft?'③':'②'} 统一学习队列</h3>
+     <p class="muted">${nc?esc(nc.ch)+' · 本章剩 '+nc.left+' 题 · 全书未做 '+undone().length+' 题':'《会计》全部作答完毕'}</p>
+     <button class="btn" ${nc?'':'disabled'} onclick="startLearnQueue()">开始下一组（20 题）</button>
+    </div>
+   </div>`;
+}
+function renderLearn(){
+  const nc=nextChapter();
+  $('#view').innerHTML=`
+   <h2>统一学习队列</h2><p class="muted">按大纲顺序推进，断点自动保存，中途退出下次接着做。</p>
+   <div class="card" style="margin-top:16px">
+    ${store.draft?`<h3>断点续做</h3><p class="muted">${esc(store.draft.mode)} · 第 ${store.draft.qi+1}/${store.draft.ids.length} 题</p>
+      <div class="row"><button class="btn" onclick="resumeDraft()">继续上次</button>
+      <button class="btn ghost" onclick="store.draft=null;save();render()">放弃断点</button></div><div style="height:18px"></div>`:''}
+    <h3>${nc?'下一组：'+esc(nc.ch):'全部完成'}</h3>
+    <p class="muted">${nc?'本章未做 '+nc.left+' 题，全书未做 '+undone().length+' / '+D.questions.length+' 题。一次取 20 题。':'556 题已全部作答，去复习队列巩固。'}</p>
+    <div class="bar" style="margin:12px 0"><i style="width:${doneCount()/D.questions.length*100}%"></i></div>
+    <div class="row">
+     <button class="btn" ${nc?'':'disabled'} onclick="startLearnQueue()">开始下一组</button>
+     <button class="btn ghost" onclick="go('chapters')">按章节选</button>
+    </div>
+   </div>`;
+}
+function startLearnQueue(){
+  const qs=undone().slice(0,20);
+  if(!qs.length){toast('没有未做题了');return}
+  startQueue(qs,'学习队列 · '+qs[0].chapter);
+}
+function renderReview(){
+  const dw=dueWrong(),dc=dueCards();
+  const upcoming=wrongList().filter(q=>store.wrong[q.id].due>today())
+    .sort((a,b)=>store.wrong[a.id].due<store.wrong[b.id].due?-1:1).slice(0,10);
+  $('#view').innerHTML=`
+   <h2>统一复习队列</h2><p class="muted">错题与记忆卡合并排期，每日上限 ${REVIEW_CAP} 项；答对按 1/3/7/15/30 天顺延，答错明天再来。</p>
+   <div class="queue-grid" style="margin-top:16px">
+    <div class="qcard"><div class="t">到期错题</div><div class="n">${dw.length}<small> 道</small></div>
+     <p>错题本共 ${wrongList().length} 道</p>
+     <button class="btn" ${dw.length?'':'disabled'} onclick="startQueue(dueWrong().slice(0,${REVIEW_CAP}),'复习队列·错题')">开始复习</button></div>
+    <div class="qcard"><div class="t">到期记忆卡</div><div class="n">${dc.length}<small> 张</small></div>
+     <p>记忆卡共 ${allCards().length} 张</p>
+     <button class="btn soft" ${dc.length?'':'disabled'} onclick="go('cards')">复习卡片</button></div>
+    <div class="qcard"><div class="t">今日合计</div><div class="n">${Math.min(dw.length+dc.length,REVIEW_CAP)}<small> / ${REVIEW_CAP} 项</small></div>
+     <p>${dw.length+dc.length>REVIEW_CAP?'超出部分自动顺延到明天':'在上限之内，今天能清完'}</p>
+     <button class="btn ghost" onclick="go('today')">回今日队列</button></div>
+   </div>
+   <div class="card" style="margin-top:16px"><h3>未来 7 天到期量</h3>${curveHTML()}</div>
+   ${upcoming.length?`<div class="card" style="margin-top:16px"><h3>即将到期（错题）</h3>
+     ${upcoming.map(q=>`<div class="chrow" style="cursor:default"><div class="name"><b class="small">${esc(q.stem.slice(0,60))}…</b>
+       <div class="meta">${esc(q.chapter)} · ${esc(q.topic||'')}</div></div>
+       <span class="badge amber">${store.wrong[q.id].due}</span></div>`).join('')}</div>`:''}`;
+}
+
+/* ================= chapters / wrong ================= */
+function chapterStatus(qs){
+  const dn=qs.filter(q=>q.id in store.done).length;
+  if(dn===0)return['none','未开始'];
+  if(dn<qs.length)return['doing','已开始'];
+  const right=qs.filter(q=>store.done[q.id]).length;
+  return['done','已完成 · 对 '+Math.round(right/qs.length*100)+'%'];
+}
+function renderChapters(){
+  $('#view').innerHTML=`<h2>章节</h2><p class="muted">CPA《会计》30 章 · 状态只按你的真实作答记录显示</p>
+   <div class="card" style="margin-top:16px;padding:8px 20px">
+   ${D.chapters.map((ch,i)=>{
+     const qs=D.questions.filter(q=>q.chapter===ch);
+     const dn=qs.filter(q=>q.id in store.done).length,dp=qs.filter(isDeep).length;
+     const[cls,label]=chapterStatus(qs);
+     return `<div class="chrow" onclick="startQueue(D.questions.filter(q=>q.chapter===D.chapters[${i}]),D.chapters[${i}])">
+      <div class="name"><b>${esc(ch)}</b><div class="meta">深度解析 ${dp}/${qs.length}</div></div>
+      <div class="prog"><div class="bar"><i style="width:${qs.length?dn/qs.length*100:0}%"></i></div></div>
+      <span class="num">${dn}/${qs.length} 题</span>
+      <span class="status ${cls}">${label}</span></div>`}).join('')}
+   </div>`;
+}
+function renderWrong(){
+  const qs=wrongList().sort((a,b)=>store.wrong[a.id].due<store.wrong[b.id].due?-1:1);
+  $('#view').innerHTML=`<h2>错题本</h2><p class="muted">共 ${qs.length} 道 · 今日到期 ${dueWrong().length} 道 · 连对 5 次自动移出</p>
+   ${qs.length?`<div class="row" style="margin:14px 0">
+     <button class="btn" onclick="startQueue(dueWrong().length?dueWrong():wrongList(),'错题重做')">开始重做${dueWrong().length?'（到期 '+dueWrong().length+'）':''}</button></div>
+    <div class="card" style="padding:8px 20px">
+    ${qs.map(q=>`<div class="chrow" onclick="startQueue([qById('${q.id}')],'错题重做')">
+      <div class="name"><b class="small">${esc(q.stem.slice(0,72))}${q.stem.length>72?'…':''}</b>
+      <div class="meta">${esc(q.chapter)} · ${esc(q.topic||'')} · ${typeName[q.type]||q.type}</div></div>
+      <span class="badge ${store.wrong[q.id].due<=today()?'red':'amber'}">${store.wrong[q.id].due<=today()?'今日到期':store.wrong[q.id].due}</span>
+      <span class="muted">连对 ${store.wrong[q.id].reps||0}/5</span></div>`).join('')}
+    </div>`
+   :'<div class="card empty" style="margin-top:16px"><b>暂无错题</b>答错的题会自动进这里，按间隔排复习。</div>'}`;
+}
+
+/* ================= question runner ================= */
+function startQueue(qs,m){
+  if(!qs||!qs.length){toast('没有题目');return}
+  queue=qs;qi=0;mode=m;sessionRight=0;sessionDone=0;
+  cur=queue[0];sel=new Set();revealed=false;saveDraft();render();
+}
 function saveDraft(){store.draft={ids:queue.map(q=>q.id),qi,mode};save()}
 function resumeDraft(){
- const pool=[...D.questions,...D.accaQuestions];
- queue=store.draft.ids.map(id=>pool.find(q=>q.id===id)).filter(Boolean);
- qi=Math.min(store.draft.qi,queue.length-1);mode=store.draft.mode;cur=queue[qi];sel=new Set();revealed=false;render();
+  if(!store.draft)return;
+  queue=store.draft.ids.map(qById).filter(Boolean);
+  if(!queue.length){store.draft=null;save();render();return}
+  qi=Math.min(store.draft.qi,queue.length-1);mode=store.draft.mode;
+  sessionRight=0;sessionDone=0;
+  cur=queue[qi];sel=new Set();revealed=false;render();
+}
+function explainHTML(text){
+  if(!text)return'<p class="muted">暂无解析。</p>';
+  return text.split('\n').map(line=>{
+    const t=line.trim();if(!t)return'';
+    const h=t.match(/^【(.+?)】\s*(.*)$/);
+    if(h)return `<h4>${esc(h[1])}</h4>${h[2]?'<p>'+esc(h[2])+'</p>':''}`;
+    if(/^(借|贷)[:：]/.test(t)||/^借：|^贷：/.test(t))return `<div class="entry-line">${esc(t)}</div>`;
+    return `<p>${esc(t)}</p>`;
+  }).join('');
 }
 function renderQ(){
- const q=cur,opts=q.options||[];
- $('#view').innerHTML=`<div class="card">
- <span class="muted">${esc(mode)} · ${qi+1}/${queue.length} · ${esc(q.chapter)} · ${esc(q.topic||'')} · ${typeName[q.type]||q.type} · 难度${q.difficulty||'-'} ${isDeep(q)?'<span class="badge">深度解析</span>':''}</span>
- <div class="bar"><i style="width:${qi/queue.length*100}%"></i></div>
- <p style="font-size:17px;line-height:1.7">${esc(q.stem)}</p>
- ${opts.map((o,i)=>`<button class="opt ${sel.has(i)?'sel':''} ${revealed&&q.answerIndexes.includes(i)?'right':''} ${revealed&&sel.has(i)&&!q.answerIndexes.includes(i)?'wrong':''}" onclick="pick(${i})">${'ABCDEFGH'[i]}. ${esc(o)}</button>`).join('')}
- ${!opts.length&&!revealed?'<p class="muted">先在纸上作答，再点提交查看答案自评。</p>':''}
- ${revealed?`<p id="verdict"></p><h4>标准答案</h4><pre>${esc(q.standardAnswer||'')}</pre><h4>解析</h4><pre>${esc(q.explanation||'')}</pre>`:''}
- <div class="row">
- ${!revealed?`<button onclick="submit()">提交</button>`:`<button onclick="next()">下一题</button>`}
- <button class="ghost" onclick="cur=null;render()">退出（进度已存，可断点续做）</button></div></div>`;
- if(revealed&&opts.length){
-  const ok=sel.size===q.answerIndexes.length&&[...sel].every(i=>q.answerIndexes.includes(i));
-  $('#verdict').innerHTML=ok?'<span class="ok">回答正确</span>':'<span class="bad">回答错误，已加入错题本</span>';
- }
- if(revealed&&!opts.length){
-  $('#verdict').innerHTML=`自评：<button onclick="selfRate(true)">答对了</button> <button class="ghost" onclick="selfRate(false)">答错了</button>`;
- }
+  const q=cur,opts=q.options||[];
+  const isAcca=q.chapter.startsWith('ACCA');
+  $('#view').innerHTML=`<div class="card">
+   <div class="qhead">
+    <span class="badge ${isAcca?'red':''}">${esc(mode)}</span>
+    <span class="muted">${qi+1} / ${queue.length}</span>
+    <span class="muted">${esc(q.chapter)} · ${esc(q.topic||'')}</span>
+    <span class="badge">${typeName[q.type]||q.type}</span>
+    ${q.difficulty?`<span class="badge amber">难度 ${'●'.repeat(q.difficulty)}${'○'.repeat(Math.max(0,3-q.difficulty))}</span>`:''}
+    ${isDeep(q)?'<span class="badge green">深度解析</span>':''}
+    ${q.type==='multiple'?'<span class="muted">多选，选全再提交</span>':''}
+   </div>
+   <div class="bar"><i style="width:${queue.length?qi/queue.length*100:0}%"></i></div>
+   <p class="qstem">${esc(q.stem)}</p>
+   ${opts.map((o,i)=>{
+     let cls='';
+     if(revealed&&q.answerIndexes.includes(i))cls='right';
+     else if(revealed&&sel.has(i))cls='wrong';
+     else if(sel.has(i))cls='sel';
+     return `<button class="opt ${cls}" onclick="pick(${i})"><span class="letter">${'ABCDEFGH'[i]}</span><span>${esc(o)}</span></button>`}).join('')}
+   ${!opts.length&&!revealed?'<p class="muted">先在纸上写出分录/计算过程，再提交看标准答案自评。</p>':''}
+   ${revealed?`
+     <div class="verdict ${opts.length?(isCorrect()?'ok':'bad'):''}" id="verdict">
+       ${opts.length?(isCorrect()?'✓ 回答正确':'✗ 回答错误，已加入错题本并排明天复习'):''}</div>
+     <h3 style="margin-top:14px">标准答案</h3>
+     <div class="answer-box">${esc(q.standardAnswer||'（见解析）')}</div>
+     <h3>解析</h3><div class="explain">${explainHTML(q.explanation)}</div>`:''}
+   <div class="qfoot">
+    ${!revealed
+      ?`<button class="btn" onclick="submitQ()">提交</button>`
+      :(opts.length
+        ?`<button class="btn" onclick="nextQ()">${qi+1>=queue.length?'完成本组':'下一题'}</button>`
+        :`<span class="small muted">自评：</span>
+          <button class="btn" onclick="selfRate(true)">答对了</button>
+          <button class="btn ghost" onclick="selfRate(false)">答错了</button>`)}
+    <span class="spacer"></span>
+    <span class="muted small">本组 ${sessionDone} 题 · 对 ${sessionRight}</span>
+    <button class="btn ghost" onclick="exitQueue()">退出（进度已存）</button>
+   </div></div>`;
 }
-function pick(i){if(revealed)return;if(cur.type==='multiple'){sel.has(i)?sel.delete(i):sel.add(i)}else{sel=new Set([i])}renderQ()}
+function isCorrect(){
+  return sel.size===cur.answerIndexes.length&&[...sel].every(i=>cur.answerIndexes.includes(i));
+}
+function pick(i){
+  if(revealed)return;
+  if(cur.type==='multiple'){sel.has(i)?sel.delete(i):sel.add(i)}
+  else sel=new Set([i]);
+  renderQ();
+}
 function record(ok){
- store.done[cur.id]=ok;
- const gaps=[1,3,7,15,30];
- if(ok){if(store.wrong[cur.id]){const r=(store.wrong[cur.id].reps||0)+1;
-   if(r>=gaps.length)delete store.wrong[cur.id];
-   else store.wrong[cur.id]={reps:r,due:new Date(Date.now()+gaps[r]*864e5).toISOString().slice(0,10)};}}
- else store.wrong[cur.id]={reps:0,due:new Date(Date.now()+864e5).toISOString().slice(0,10)};
- save();
+  store.done[cur.id]=ok;
+  store.history[today()]=(store.history[today()]||0)+1;
+  sessionDone++;if(ok)sessionRight++;
+  if(ok){
+    if(store.wrong[cur.id]){
+      const r=(store.wrong[cur.id].reps||0)+1;
+      if(r>=GAPS.length){delete store.wrong[cur.id];toast('连对达标，已移出错题本')}
+      else store.wrong[cur.id]={reps:r,due:addDays(today(),GAPS[r])};
+    }
+  }else{
+    store.wrong[cur.id]={reps:0,due:addDays(today(),1)};
+  }
+  save();
 }
-function submit(){
- revealed=true;
- if(cur.options&&cur.options.length){
-  const ok=sel.size===cur.answerIndexes.length&&[...sel].every(i=>cur.answerIndexes.includes(i));
-  record(ok);
- }
- renderQ();
+function submitQ(){
+  if(cur.options&&cur.options.length){
+    if(sel.size===0){toast('先选一个选项');return}
+    revealed=true;record(isCorrect());
+  }else revealed=true;
+  renderQ();renderNav();
 }
-function selfRate(ok){record(ok);next()}
-function next(){qi++;if(qi>=queue.length){cur=null;store.draft=null;save();alert('本组完成');render();return}cur=queue[qi];sel=new Set();revealed=false;saveDraft();render()}
-let cardIdx=0,cardShow=false;
+function selfRate(ok){record(ok);nextQ()}
+function nextQ(){
+  qi++;
+  if(qi>=queue.length){
+    cur=null;store.draft=null;save();
+    toast('本组完成：'+sessionDone+' 题，对 '+sessionRight+' 题');
+    render();return;
+  }
+  cur=queue[qi];sel=new Set();revealed=false;saveDraft();render();
+  window.scrollTo({top:0});
+}
+function exitQueue(){cur=null;saveDraft();render()}
+
+/* ================= flashcards ================= */
 function renderCards(){
- const cards=dueCards().length?dueCards():allCards();
- const c=cards[cardIdx%cards.length];
- $('#view').innerHTML=`<div class="card"><span class="muted">记忆卡 ${cardIdx%cards.length+1}/${cards.length}${dueCards().length?'（今日到期）':''} · ${esc(c.topic||'')}</span>
- <p style="font-size:18px;line-height:1.7">${esc(c.front)}</p>
- ${cardShow?`<pre>${esc(c.back)}</pre>
- <div class="row"><button class="ghost" onclick="rateCard('${c._id}',0)">忘了·明天</button><button class="ghost" onclick="rateCard('${c._id}',3)">模糊·3天</button><button onclick="rateCard('${c._id}',7)">记得·7天</button><button onclick="rateCard('${c._id}',15)">熟练·15天</button></div>`
- :`<div class="row"><button onclick="cardShow=true;renderCards()">显示答案</button><button class="ghost" onclick="cardIdx++;cardShow=false;renderCards()">下一张</button></div>`}
- </div>`;
+  if(!cardList.length||cardIdx>=cardList.length){
+    cardList=dueCards().length?dueCards():allCards();cardIdx=0;
+  }
+  const c=cardList[cardIdx];
+  const due=dueCards().length;
+  $('#view').innerHTML=`
+   <h2>记忆卡</h2><p class="muted">共 ${allCards().length} 张 · 今日到期 ${due} 张 · 点卡片翻面，四档评分排下次复习</p>
+   <div class="bar" style="margin:14px 0"><i style="width:${cardList.length?cardIdx/cardList.length*100:0}%"></i></div>
+   <p class="muted small">${cardIdx+1} / ${cardList.length}${due?'（今日到期队列）':'（全部卡片）'} · ${esc(c.topic||'')}</p>
+   <div class="flash ${cardFlipped?'flipped':''}" onclick="cardFlipped=!cardFlipped;renderCards()">
+    <div class="flash-in">
+     <div class="face"><span class="badge" style="align-self:flex-start">${esc(c.topic||'记忆卡')}</span>
+      <p class="q">${esc(c.front)}</p><div class="hint">点击翻面看答案</div></div>
+     <div class="face back"><span class="badge green" style="align-self:flex-start">答案</span>
+      <p class="a">${esc(c.back)}</p><div class="hint">点击翻回正面</div></div>
+    </div>
+   </div>
+   ${cardFlipped?`<div class="rate">
+     <button onclick="rateCard('${c._id}',1)">忘了<small>明天再来</small></button>
+     <button onclick="rateCard('${c._id}',3)">模糊<small>3 天后</small></button>
+     <button onclick="rateCard('${c._id}',7)">记得<small>7 天后</small></button>
+     <button onclick="rateCard('${c._id}',15)">熟练<small>15 天后</small></button>
+    </div>`
+   :`<div class="row" style="margin-top:16px;justify-content:center">
+     <button class="btn" onclick="cardFlipped=true;renderCards()">显示答案</button>
+     <button class="btn ghost" onclick="cardIdx++;cardFlipped=false;renderCards()">跳过</button></div>`}`;
 }
-function rateCard(id,days){store.cards[id]={due:new Date(Date.now()+Math.max(days,1)*864e5).toISOString().slice(0,10)};save();cardIdx++;cardShow=false;nav();renderCards()}
+function rateCard(id,days){
+  store.cards[id]={due:addDays(today(),days)};save();
+  cardIdx++;cardFlipped=false;
+  if(cardIdx>=cardList.length){toast('本轮卡片复习完成');cardList=[];cardIdx=0}
+  renderNav();renderCards();
+}
+
+/* ================= knowledge points ================= */
+function renderKp(){
+  $('#view').innerHTML=`
+   <h2>知识点</h2><p class="muted">120 个 · 点开看摘要与延申</p>
+   <div class="row" style="margin:14px 0">
+    <div style="flex:1;min-width:200px"><input type="search" placeholder="搜索知识点、关键词…" value="${esc(kpKw)}" oninput="kpKw=this.value;filterKp()"></div>
+    <select onchange="kpCh=this.value;filterKp()">
+     <option value="">全部章节</option>
+     ${D.chapters.map(ch=>`<option ${kpCh===ch?'selected':''}>${esc(ch)}</option>`).join('')}
+    </select>
+   </div>
+   <div class="card" style="padding:6px 20px"><div id="kplist"></div></div>`;
+  filterKp();
+}
+function filterKp(){
+  const level={key:['重点','amber'],hard:['难点','red'],normal:['常规','']};
+  const list=D.knowledgePoints.filter(k=>
+    (!kpCh||k.chapter===kpCh)&&
+    (!kpKw||(k.title+k.summary+k.chapter+(k.keywords||[]).join('')).includes(kpKw)));
+  $('#kplist').innerHTML=list.length?list.map(k=>`
+   <div class="kp" onclick="this.classList.toggle('open')">
+    <div class="row" style="gap:8px"><b>${esc(k.title)}</b>
+     <span class="badge ${level[k.level]?level[k.level][1]:''}">${level[k.level]?level[k.level][0]:k.level}</span>
+     <span class="muted">${esc(k.chapter)}</span></div>
+    <div class="body"><p style="margin:4px 0">${esc(k.summary)}</p>
+     ${k.extension?`<p class="ext">${esc(k.extension)}</p>`:''}
+     ${(k.keywords||[]).length?`<p>${k.keywords.map(w=>`<span class="badge">${esc(w)}</span>`).join(' ')}</p>`:''}
+    </div></div>`).join('')
+   :'<div class="empty">无匹配知识点。</div>';
+}
+
+/* ================= notes ================= */
+function renderNotes(){
+  if(!D.notes||!D.notes.chapters){$('#view').innerHTML='<div class="card empty">暂无笔记数据。</div>';return}
+  const layers=[['index','大纲索引'],['basic','基础'],['advanced','进阶'],['hard','难点']];
+  const c=D.notes.chapters[noteCh];
+  $('#view').innerHTML=`
+   <h2>笔记</h2><p class="muted">30 章四层：大纲索引 / 基础 / 进阶 / 难点</p>
+   <div class="card" style="margin-top:16px">
+    <div class="row">
+     <select onchange="noteCh=+this.value;renderNotes()">
+      ${D.notes.chapters.map((x,i)=>`<option value="${i}" ${i===noteCh?'selected':''}>${esc(x.chapter)}</option>`).join('')}
+     </select>
+     ${layers.map(([k,n])=>`<button class="btn ${noteLayer===k?'':'ghost'}" style="padding:9px 16px" onclick="noteLayer='${k}';renderNotes()">${n}</button>`).join('')}
+     <span class="spacer" style="flex:1"></span>
+     <button class="btn ghost" style="padding:9px 14px" ${noteCh===0?'disabled':''} onclick="noteCh--;renderNotes()">上一章</button>
+     <button class="btn ghost" style="padding:9px 14px" ${noteCh>=D.notes.chapters.length-1?'disabled':''} onclick="noteCh++;renderNotes()">下一章</button>
+    </div>
+    <pre class="note" style="margin-top:16px">${esc((c.layers&&c.layers[noteLayer])||'（本层暂无内容）')}</pre>
+    <p class="muted small">开源笔记来源：${esc(D.notes.source||'')} · ${esc(D.notes.license||'')}</p>
+   </div>`;
+}
+
+/* ================= ACCA / language ================= */
+function renderAcca(){
+  const byCh={};D.accaQuestions.forEach(q=>{(byCh[q.chapter]=byCh[q.chapter]||[]).push(q)});
+  const dn=D.accaQuestions.filter(q=>q.id in store.done).length;
+  $('#view').innerHTML=`
+   <h2>ACCA</h2><p class="muted">FR / FM 共 ${D.accaQuestions.length} 题 · 已作答 ${dn} 题 · 13 科目录建设中，先刷 FR、FM</p>
+   <div class="queue-grid" style="margin-top:16px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">
+    ${Object.keys(byCh).map(ch=>{
+      const qs=byCh[ch],d2=qs.filter(q=>q.id in store.done).length;
+      return `<div class="qcard"><div class="t" style="color:var(--red)">${esc(ch)}</div>
+       <div class="n">${qs.length}<small> 题 · 已做 ${d2}</small></div>
+       <div class="bar" style="margin:8px 0"><i style="width:${qs.length?d2/qs.length*100:0}%;background:var(--red)"></i></div>
+       <p>${[...new Set(qs.map(q=>q.topic))].slice(0,4).map(esc).join(' · ')}</p>
+       <button class="btn red" onclick="startQueue(D.accaQuestions.filter(q=>q.chapter==='${esc(ch)}'),'${esc(ch)}')">开始刷题</button></div>`}).join('')}
+    <div class="qcard"><div class="t">全部 ACCA</div>
+     <div class="n">${D.accaQuestions.length}<small> 题</small></div>
+     <p>FR + FM 混合刷，英文题干训练。</p>
+     <button class="btn ghost" onclick="startQueue(D.accaQuestions,'ACCA 全部')">混合刷题</button></div>
+   </div>`;
+}
+function renderLang(){
+  const topics=[...new Set(D.accaQuestions.map(q=>q.topic).filter(Boolean))];
+  $('#view').innerHTML=`
+   <h2>语言学习</h2><p class="muted">语言内容目录建设中，先用 ACCA 英文题做术语与阅读训练</p>
+   <div class="card" style="margin-top:16px">
+    <h3>英文术语主题（${topics.length} 个）</h3>
+    <p>${topics.map(t=>`<span class="badge" style="margin:2px">${esc(t)}</span>`).join('')}</p>
+    <div class="row" style="margin-top:14px">
+     <button class="btn" onclick="startQueue(D.accaQuestions,'语言 · ACCA 英文题')">刷 ACCA 英文题</button>
+     <button class="btn ghost" onclick="go('cards')">背记忆卡</button>
+    </div>
+   </div>`;
+}
+
+/* ================= router ================= */
+function render(){
+  if(!D)return;
+  renderNav();
+  if(cur)return renderQ();
+  ({home:renderHome,today:renderToday,learn:renderLearn,review:renderReview,
+    chapters:renderChapters,wrong:renderWrong,cards:renderCards,kp:renderKp,
+    notes:renderNotes,acca:renderAcca,lang:renderLang}[tab]||renderHome)();
+}
+fetch('data.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()})
+ .then(d=>{D=d;$('#subjectBtn').textContent=SUBJECTS[exam];render()})
+ .catch(e=>{$('#view').innerHTML='<div class="card empty"><b>数据加载失败</b>'+esc(e.message)+'，请刷新重试。</div>'});
 </script></body></html>
