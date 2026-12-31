@@ -4,7 +4,7 @@ import '../docs/question-bank.js';
 const api=globalThis.CPAQuestionBank;
 const data=JSON.parse(fs.readFileSync(process.argv[2]||new URL('../docs/data.json',import.meta.url),'utf8'));
 const cpa=api.bank(data,'cpa'),acca=api.bank(data,'acca');
-assert.equal(cpa.questions.length,556);assert.equal(acca.questions.length,36);assert.equal(cpa.chapters.length,30);
+assert.equal(cpa.questions.length,566);assert.equal(acca.questions.length,36);assert.equal(cpa.chapters.length,30);
 assert.equal(new Set(cpa.questions.map(q=>q.id)).size,cpa.questions.length);
 assert(api.filtered(cpa.questions,{query:'附追索权 商业汇票'}).length>0);
 const f=api.filtered(cpa.questions,{chapter:'第2章 存货',type:'calc',difficulty:'2'});
@@ -25,15 +25,15 @@ const noAnswers=api.buildDocx(cpa.questions,{title:cpa.title,includeAnswers:fals
 function fakeElement(){return {value:'',checked:true,disabled:false,innerHTML:'',textContent:'',events:{},addEventListener(n,fn){this.events[n]=fn},scrollIntoView(){}}}
 const fields={},host={innerHTML:'',querySelector(s){return fields[s]||(fields[s]=fakeElement())}};api.mount(host,data,{exam:'cpa',subject:'会计'});
 const ref=x=>fields['[data-qb-'+x+']'];
-assert.equal(ref('count').textContent,'符合 556 / 556 题');assert.equal((ref('results').innerHTML.match(/class="card qb-question"/g)||[]).length,20);assert.equal((ref('results').innerHTML.match(/<details/g)||[]).length,20);
-ref('next').events.click();assert.equal(ref('page').textContent,'2 / 28 页');
+assert.equal(ref('count').textContent,'符合 566 / 566 题');assert.equal((ref('results').innerHTML.match(/class="card qb-question"/g)||[]).length,20);assert.equal((ref('results').innerHTML.match(/<details/g)||[]).length,20);
+ref('next').events.click();assert.equal(ref('page').textContent,'2 / 29 页');
 ref('query').value='存货';ref('query').events.input();assert(ref('page').textContent.startsWith('1 /'));
-ref('chapter').value='第2章 存货';ref('type').value='calc';ref('diff').value='2';ref('diff').events.change();assert.equal(ref('count').textContent,'符合 1 / 556 题');
+ref('chapter').value='第2章 存货';ref('type').value='calc';ref('diff').value='2';ref('diff').events.change();assert.equal(ref('count').textContent,'符合 1 / 566 题');
 ref('query').value='xxxxxxxxxxx';ref('query').events.input();assert(ref('filtered').disabled&&!ref('all').disabled);
-ref('reset').events.click();assert.equal(ref('count').textContent,'符合 556 / 556 题');
+ref('reset').events.click();assert.equal(ref('count').textContent,'符合 566 / 566 题');
 if(process.argv[3]){
  fs.writeFileSync(process.argv[3]+'/CPA-会计-全部题库-含答案解析.docx',full);
  fs.writeFileSync(process.argv[3]+'/CPA-会计-筛选练习示例.docx',api.buildDocx(f,{title:cpa.title,includeAnswers:false,scope:'第2章 存货 · 计算 · 进阶'}));
 }
-console.log('PASS: 556 CPA + 36 ACCA, combined filters, 20-question pagination, correct stable IDs, answer switch, ZIP central directory/CRCs, '+full.length+'-byte full DOCX');
+console.log('PASS: 566 CPA + 36 ACCA, combined filters, 20-question pagination, correct stable IDs, answer switch, ZIP central directory/CRCs, '+full.length+'-byte full DOCX');
 

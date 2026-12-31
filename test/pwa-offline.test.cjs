@@ -43,15 +43,15 @@ function harness(){
  h.network.online=false;
  assert((await(await h.get(scope+'?v=old')).text()).includes('学习空间 · 学无止境'));
  for(const name of ['pages-sync.js','question-bank.js','annotate.js','annotate.css','followup-cards.js','followup-model.js','followup-rank.js','logo.svg','manifest.webmanifest','pwa.js','icon-192.png','icon-512.png'])assert.equal((await h.get(scope+name)).status,200,name);
- const data=await(await h.get(scope+'data.json')).json();assert.equal(data.questions.length,556);assert.equal(data.accaQuestions.length,36);
+ const data=await(await h.get(scope+'data.json')).json();assert.equal(data.questions.length,566);assert.equal(data.accaQuestions.length,36);
  assert.equal(h.get('https://api.github.com/repos/GNIKMORNINGSTAR/cpa-study-data/contents/study.enc.json'),undefined);
  assert.equal(h.get('https://example.test/chundai/live/'),undefined);
  assert.equal(h.get(scope+'data.json',{headers:{Authorization:'Bearer fixture'}}),undefined);
  assert.equal(h.get(scope+'index.html',{method:'POST'}),undefined);
  h.network.online=true;h.network.invalid=true;
- assert.equal((await(await h.get(scope+'data.json')).json()).questions.length,556,'invalid HTTP 200 dataset must not overwrite cache');
+ assert.equal((await(await h.get(scope+'data.json')).json()).questions.length,566,'invalid HTTP 200 dataset must not overwrite cache');
  // Partial precache cannot activate or advertise offline readiness.
  const bad=harness();bad.network.failPath='annotate.js';await assert.rejects(()=>bad.asyncEvent('install'));
  let badStatus;await bad.asyncEvent('message',{data:{type:'CPA_OFFLINE_STATUS'},ports:[{postMessage:x=>badStatus=x}]});assert.equal(badStatus.ready,false);
- console.log('PASS: PWA manifest/icon dimensions, complete precache, offline cold navigation with query, 592 questions, six modules, private API/other site isolation, invalid data fallback, no partial install, scoped cache cleanup.');
+ console.log('PASS: PWA manifest/icon dimensions, complete precache, offline cold navigation with query, 602 questions, six modules, private API/other site isolation, invalid data fallback, no partial install, scoped cache cleanup.');
 })().catch(e=>{console.error(e);process.exit(1)});

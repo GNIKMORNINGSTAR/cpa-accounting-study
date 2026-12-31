@@ -234,6 +234,7 @@ pre.note{white-space:pre-wrap;font-family:inherit;line-height:1.85;background:va
 .followup{margin-top:14px;padding:14px;border:1px solid var(--line,#d4ded8);border-radius:16px;background:rgba(125,125,125,.045)}
 .followup h3{margin:0 0 6px;font-size:16px}.followup details{border-top:1px solid var(--line,#d4ded8);padding:9px 0}.followup details:first-of-type{margin-top:10px}.followup summary{font-weight:650;cursor:pointer;line-height:1.55}.followup .fu-body{font-size:14px;line-height:1.75;margin-top:8px}.followup .fu-body p{margin:8px 0}.followup a{overflow-wrap:anywhere}.followup .fu-label{font-size:12px;font-weight:700;display:inline-block;margin-right:6px;color:var(--green,#1e5c46)}
 .cloze-prompt{font-size:clamp(18px,3vw,24px);line-height:2.15;font-weight:650;padding:12px 0;overflow-wrap:anywhere}.cloze-in{display:inline-block;width: min(15em,100%);vertical-align:middle;font:inherit;line-height:1.4;border:0;border-bottom:2px solid currentColor;background:rgba(120,130,125,.08);padding:6px 9px;max-width:100%}.cloze-result{background:rgba(40,155,97,.09);border-radius:12px;padding:12px;margin:12px 0;line-height:1.8}.cloze-rate{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.cloze-rate button{min-height:48px}.cloze-priority{font-size:12px;color:var(--green,#1e5c46)}
+.study-card{padding:clamp(16px,4vw,30px);min-height:212px;border:1px solid var(--line);background:var(--surface);border-radius:20px;box-shadow:var(--shadow)}.study-card .card-front{font-size:clamp(18px,3vw,23px);line-height:1.85;font-weight:650;margin:22px 0}.study-card .card-back{padding:12px;margin:12px 0;background:var(--soft);border-radius:14px;font-size:16px;line-height:1.8;overflow-wrap:anywhere}.card-back h4{margin:12px 0 3px;font-size:14px}.card-back p{margin:4px 0 12px}
 </style><link rel="stylesheet" href="annotate.css"></head><body>
 <header class="topbar"><div class="topbar-in" id="topbar"></div></header>
 <div class="offline-banner" aria-live="polite"><div class="offline-line"><span class="offline-label" id="offline-label">正在检查离线包…</span><button class="offline-action" id="offline-action" type="button">准备离线</button></div><div class="offline-help" id="offline-help" hidden><span id="offline-detail"></span></div></div>
@@ -255,7 +256,7 @@ let exam='cpa', subject='会计', tab='home', menuOpen=null;
 let reviewSeg='queue', mineSeg='stats', courseSub=null;
 let queue=[],qi=0,mode='',cur=null,sel=new Set(),revealed=false,recorded=false,sessionRight=0,sessionDone=0,queueKind='';
 let reviewItems=[],reviewIdx=0,reviewRevealed=false,reviewRunning=false;
-let cardList=[],cardIdx=0,cardFlipped=false,cardKw='';
+let cardList=[],cardIdx=0,cardFlipped=false,cardKw='',cardKind='',cardChapter='',cardDueOnly=true;
 let noteCh=0,noteLayer='basic',noteKw='';
 let kpKw='',kpLevel='',wrongKw='',wrongType='';
 let prac={ch:'',type:'',diff:'',count:15};
@@ -440,14 +441,14 @@ function renderHome(){
   <div class="home-grid">
    <div class="card">
     <div class="learn-where">学到哪 · ${nc?esc(nc.ch):'全部章节已作答'}</div>
-    <div class="summary">章节 ${chaptersDone()}/30 已学完 · 深度解析 ${deepCount()}/556 题 · 已作答 ${done}/556</div>
+    <div class="summary">章节 ${chaptersDone()}/30 已学完 · 深度解析 ${deepCount()}/${D.questions.length} 题 · 已作答 ${done}/${D.questions.length}</div>
     <div class="divider"></div>
     <div class="next-kicker">下一步 · 不用做决定</div>
     <div class="next-title">${esc(first.title)}</div>
     <div class="prog-rows">
      ${progRow('章节进度',chaptersDone(),30)}
-     ${progRow('作答进度',done,556)}
-     ${progRow('深度解析',deepCount(),556)}
+     ${progRow('作答进度',done,D.questions.length)}
+     ${progRow('深度解析',deepCount(),D.questions.length)}
     </div>
     <button class="btn full" style="margin-top:16px" onclick="${first.act}">立即开始：${esc(first.btn)} ›</button>
     <div class="home-foot"><span>今日 ${store.history[today()]||0} 项</span><span>·</span>
@@ -537,6 +538,7 @@ function renderCourse(){
  if(exam==='acca')return renderAcca();
  if(courseSub==='followups')return renderFollowupLibrary();
  if(courseSub==='cloze')return renderCloze();
+ if(courseSub==='advanced')return renderAdvanced();
  if(courseSub==='kp')return renderKp();
  if(courseSub==='notes')return renderNotes();
  if(courseSub==='acca')return renderAcca();
@@ -545,9 +547,9 @@ function renderCourse(){
  const nc=nextChapter();
  $('#view').innerHTML=`
   <h1>课程</h1>
-  <p class="muted">CPA《会计》30 章 · 556 题 · 深度解析 ${deepCount()}/556</p>
-  <div class="bar" style="margin:12px 0 4px"><i style="width:${doneQs().length/556*100}%"></i></div>
-  <p class="muted small">已作答 ${doneQs().length}/556 · 章节 ${chaptersDone()}/30 已学完</p>
+  <p class="muted">CPA《会计》30 章 · ${D.questions.length} 题 · 深度解析 ${deepCount()}/${D.questions.length}</p>
+  <div class="bar" style="margin:12px 0 4px"><i style="width:${doneQs().length/D.questions.length*100}%"></i></div>
+  <p class="muted small">已作答 ${doneQs().length}/${D.questions.length} · 章节 ${chaptersDone()}/30 已学完</p>
 
   ${store.draft?`<div class="section"><div class="amber-card">
     <h3>断点续做</h3><p class="muted" style="margin:0 0 12px">${esc(store.draft.mode)} · 第 ${store.draft.qi+1}/${store.draft.ids.length} 题</p>
@@ -569,9 +571,10 @@ function renderCourse(){
 
   <div class="section"><button class="lib-card" style="width:100%;text-align:left" onclick="openCloze()"><b>挖空训练 · 记忆型章节</b><p class="muted" style="margin:6px 0 0">198 道挖空 · 按章复习条件、分类、定义、准则规则 · 与记忆卡进度同步</p></button></div>
 
+  <div class="section"><button class="lib-card" style="width:100%;text-align:left" onclick="goCourse('advanced')"><b>高阶挑战 · 多条件与跨章实务</b><p class="muted" style="margin:6px 0 0">${advancedQs().length} 道高阶原创题 · 复杂情境与分步解析 · 原题库完整保留</p></button></div>
   <div class="section"><h2>专项练习</h2>
    <div class="card">
-    <p class="muted" style="margin-top:0">556 题全题型：单选 / 多选 / 判断 / 计算 / 分录 / 简答 / 综合，可筛章、题型、难度、题量。</p>
+    <p class="muted" style="margin-top:0">${D.questions.length} 题全题型：单选 / 多选 / 判断 / 计算 / 分录 / 简答 / 综合，可筛章、题型、难度、题量。</p>
     <div class="filters">
      <select onchange="prac.ch=this.value"><option value="">全部章节</option>
       ${D.chapters.map(ch=>`<option ${prac.ch===ch?'selected':''}>${esc(ch)}</option>`).join('')}</select>
@@ -584,7 +587,7 @@ function renderCourse(){
     </div>
     <div class="row">
      <button class="btn" onclick="startPractice()">开始专项练习</button>
-     <button class="btn ghost" onclick="startRandomSet()">真题难度组卷</button>
+     <button class="btn ghost" onclick="startRandomSet()">强化随机组卷</button>
     </div>
    </div>
   </div>
@@ -629,10 +632,18 @@ function startPractice(){
  qs=[...qs].sort(()=>Math.random()-.5).slice(0,prac.count);
  startQueue(qs,'专项练习');
 }
+const advancedQs=()=>D.questions.filter(q=>q.id.startsWith('adv26-'));
+function renderAdvanced(){
+ const qs=advancedQs(),done=qs.filter(q=>q.id in store.done).length;
+ $('#view').innerHTML=`<div class="row"><h1>高阶挑战</h1><span class="spacer"></span><button class="btn ghost" onclick="goCourse(null)">返回课程</button></div>
+ <p class="muted">原创高难强化 · 多条件推理、分步计算与会计处理。难度为设计目标，需以实际作答效果校准，不冒充真题。</p>
+ <div class="card"><div class="row"><b>${done}/${qs.length} 已作答</b><span class="spacer"></span><button class="btn" onclick="startQueue(advancedQs(),'高阶挑战')">开始全部</button></div><div class="bar" style="margin-top:12px"><i style="width:${qs.length?done/qs.length*100:0}%"></i></div></div>
+ <div class="section ch-grid">${qs.map((q,i)=>'<button class="ch-card" onclick="startQueue([advancedQs()['+i+']],'+"'高阶挑战'"+')"><div class="top"><span class="ch-no">'+(i+1)+'</span><b>'+esc(q.topic)+'</b></div><p class="small muted">'+esc(q.chapter)+' · '+esc(typeName[q.type])+' · '+(q.id in store.done?(store.done[q.id]?'已答对':'待复练'):'未作答')+'</p></button>').join('')}</div>`;
+}
 function startRandomSet(){
  const hard=D.questions.filter(q=>q.difficulty>=2);
  const qs=[...hard].sort(()=>Math.random()-.5).slice(0,15);
- startQueue(qs,'真题难度组卷');
+ startQueue(qs,'强化随机组卷');
 }
 function startLearnQueue(){
  const qs=undone().slice(0,20);
@@ -736,7 +747,7 @@ function renderReviewRun(){
   ${reviewRevealed?`
    <section class="pa-analysis">
    <h3 style="margin-top:16px">答案</h3>
-   <div class="answer-box">${esc(isWrong?(it.q.standardAnswer||'见解析'):it.c.back)}</div>
+   <div class="answer-box">${isWrong?esc(it.q.standardAnswer||'见解析'):explainHTML(it.c.back)}</div>
    ${isWrong?`${pa?pa.heading(paNotes,'renderReviewRun'):''}<h3>完整解析</h3><div class="explain">${explainHTML(it.q.explanation)}</div>`:''}</section></div>
    <div class="rate" style="grid-template-columns:repeat(${isWrong?3:4},1fr)">
     ${isWrong
@@ -806,46 +817,31 @@ function renderWrong(){
   :'<div class="card empty"><b>暂无错题</b>答错的题会自动收录到这里。</div>'}`;
 }
 function masterWrong(id){delete store.wrong[id];save();toast('已标记掌握，移出错题本');render()}
+const cardType=c=>c.key.startsWith('cloze-')?'挖空卡':c.key.startsWith('study-compare-')?'对比卡':c.key.startsWith('study-case-')?'案例卡':'知识卡';
+function filteredCards(){return allCards().filter(c=>(!cardKind||cardType(c)===cardKind)&&(!cardChapter||c.topic===cardChapter)&&(!cardDueOnly||!store.cards[c.key]||store.cards[c.key].due<=today())&&(!cardKw||[c.front,c.back,c.topic].join(' ').includes(cardKw)))}
+function resetCardFilter(){cardList=[];cardIdx=0;cardFlipped=false;renderCards()}
 function renderCards(){
- if(!cardList.length||cardIdx>=cardList.length){
-  cardList=dueCards().length?dueCards():allCards();cardIdx=0;
- }
+ if(!cardList.length||cardIdx>=cardList.length){cardList=filteredCards();cardIdx=0;}
  const c=cardList[cardIdx],due=dueCards().length;
- const searched=cardKw?allCards().filter(x=>(x.front+x.back+(x.topic||'')).includes(cardKw)):[];
+ const kinds=['知识卡','挖空卡','对比卡','案例卡'];
  $('#reviewBody').innerHTML=`
-  <p class="muted" style="margin-top:0">共 ${allCards().length} 张（含 120 知识点挖空卡）· 今日到期 ${due} 张 · 点卡片翻面，四档评分</p>
-  <div class="bar" style="margin:12px 0"><i style="width:${cardList.length?cardIdx/cardList.length*100:0}%"></i></div>
-  <p class="muted small">${cardIdx+1} / ${cardList.length}${due?'（今日到期队列）':'（全部卡片）'} · ${esc(c.topic||'')}</p>
-  <div class="flash ${cardFlipped?'flipped':''}" onclick="cardFlipped=!cardFlipped;renderCards()">
-   <div class="flash-in">
-    <div class="face"><span class="badge" style="align-self:flex-start">${esc(c.topic||'记忆卡')}</span>
-     <p class="q">${esc(c.front)}</p><div class="hint">点击翻面看答案</div></div>
-    <div class="face back"><span class="badge" style="align-self:flex-start">答案</span>
-     <p class="a">${esc(c.back)}</p><div class="hint">点击翻回正面</div></div>
-   </div>
+  <p class="muted" style="margin-top:0">共 ${allCards().length} 张 · 今日到期 ${due} · 自评后自动安排下次复习</p>
+  <div class="filters">
+   <select aria-label="卡片类型" onchange="cardKind=this.value;resetCardFilter()"><option value="">全部卡型</option>${kinds.map(k=>'<option '+(cardKind===k?'selected':'')+'>'+esc(k)+'</option>').join('')}</select>
+   <select aria-label="卡片章节" onchange="cardChapter=this.value;resetCardFilter()"><option value="">全部章节</option>${D.chapters.map(ch=>'<option '+(cardChapter===ch?'selected':'')+'>'+esc(ch)+'</option>').join('')}</select>
+   <label class="muted small"><input type="checkbox" ${cardDueOnly?'checked':''} onchange="cardDueOnly=this.checked;resetCardFilter()"> 仅到期</label>
+   <input type="search" placeholder="搜索卡片关键词" id="card-search" value="${esc(cardKw)}" onkeydown="if(event.key==='Enter'){cardKw=this.value;resetCardFilter()}"><button class="btn ghost" onclick="cardKw=document.querySelector('#card-search').value;resetCardFilter()">搜索</button>
   </div>
-  ${cardFlipped?`<div class="rate">
-    <button onclick="rateCard('${c._id}',1)">忘了<small>明天</small></button>
-    <button onclick="rateCard('${c._id}',3)">有点难<small>3 天后</small></button>
-    <button onclick="rateCard('${c._id}',7)">记住了<small>7 天后</small></button>
-    <button onclick="rateCard('${c._id}',15)">太简单<small>15 天后</small></button>
-   </div>`
-  :`<div class="row" style="margin-top:16px;justify-content:center">
-    <button class="btn" onclick="cardFlipped=true;renderCards()">显示答案</button>
-    <button class="btn ghost" onclick="cardIdx++;cardFlipped=false;renderCards()">跳过</button></div>`}
-  <div class="section"><h2>全部卡片</h2>
-   <input type="search" placeholder="搜索卡片…" value="${esc(cardKw)}" style="width:100%"
-     oninput="cardKw=this.value;renderCards()">
-   ${cardKw?`<div class="card" style="margin-top:12px;padding:10px 24px">
-     ${searched.length?searched.slice(0,30).map(x=>`
-      <div class="list-row"><div class="body"><b class="small">${esc(x.front)}</b>
-       <div class="muted small">${esc(x.back)}</div></div>
-       <span class="badge grey">${esc(x.topic||'')}</span></div>`).join('')
-     :'<div class="empty">无匹配卡片</div>'}</div>`:''}
-  </div>`;
+  ${c?`<div class="bar" style="margin:12px 0"><i style="width:${cardIdx/cardList.length*100}%"></i></div>
+   <p class="muted small">${cardIdx+1} / ${cardList.length} · ${esc(c.topic||'')}</p>
+   <article class="study-card"><div class="qhead"><span class="badge">${cardType(c)}</span><span class="muted small">${esc(D.knowledgePoints.find(k=>k.id===c.kpId)?.title||c.topic)}</span></div>
+   <div class="card-front">${esc(c.front)}</div>
+   ${cardFlipped?`<div class="card-back"><h3>答案与记忆要点</h3>${explainHTML(c.back)}</div>`:'<p class="muted small">先主动回忆，再展开答案。</p>'}
+   ${cardFlipped?`<div class="rate"><button onclick="rateCard('${c.key}',1)">忘了<small>明天</small></button><button onclick="rateCard('${c.key}',3)">有点难<small>3 天后</small></button><button onclick="rateCard('${c.key}',7)">记住了<small>7 天后</small></button><button onclick="rateCard('${c.key}',15)">太简单<small>15 天后</small></button></div>`:`<div class="row"><button class="btn" onclick="cardFlipped=true;renderCards()">显示答案</button><button class="btn ghost" onclick="cardIdx++;cardFlipped=false;renderCards()">跳过</button></div>`}
+   </article>`:'<div class="card empty"><b>当前筛选无待复习卡片</b><p>可取消「仅到期」继续浏览，或更换章节与卡型。</p></div>'}`;
 }
 function rateCard(id,days){
- if(!cardFlipped)return;
+ if(!cardFlipped||cardList[cardIdx]?.key!==id)return;
  if(reviewLeft()<=0){toast('今日复习额度已用完');return}
  const old=store.cards[id]||{};
  store.cards[id]={due:addDays(today(),days),reps:(old.reps||0)+1,lapses:(old.lapses||0)+(days===1?1:0)};
@@ -952,6 +948,7 @@ function renderNotes(){
  $('#view').innerHTML=`
   <button class="linkbtn" onclick="goCourse(null)">‹ 课程</button>
   <h1>笔记</h1><p class="muted">开源 30 章全文 · 四层阅读 · 可全文搜索</p>
+  <div class="amber-card"><b>准则版本提醒</b><p class="small" style="margin:4px 0">开源笔记保留原文，部分内容可能早于现行准则。第30章民非会计自2026年执行新制度，服务捐赠、限定性收支及费用分类以新制度和已更新题解为准。<a href="https://kjs.mof.gov.cn/zhengcefabu/202501/t20250103_3951055.htm" target="_blank" rel="noopener noreferrer">财政部文件</a></p></div>
   <input type="search" placeholder="全文搜索笔记…" value="${esc(noteKw)}" style="width:100%;margin-top:8px"
     oninput="noteKw=this.value;renderNotes();const el=document.querySelector('input[type=search]');el.focus();el.setSelectionRange(el.value.length,el.value.length)">
   ${searchHTML}
@@ -1064,8 +1061,8 @@ function renderStats(){
    ${chartHTML(chartDays,'hist')}
   </div>
   <div class="card" style="margin-top:16px"><h3>内容覆盖（题库）</h3>
-   ${progRow('深度解析',deepCount(),556)}
-   ${progRow('作答进度',done,556)}
+   ${progRow('深度解析',deepCount(),D.questions.length)}
+   ${progRow('作答进度',done,D.questions.length)}
    <p class="muted small" style="margin-bottom:0">覆盖是题库的，进度是你的，两者分开看。</p>
   </div>
   ${weak.length?`<div class="card" style="margin-top:16px"><h3>薄弱章节</h3>
@@ -1160,7 +1157,7 @@ function renderSettings(){
   </div>
   <div class="card" style="margin-top:16px">
    <h3>关于</h3>
-   <p class="muted" style="margin-bottom:0">CPA《会计》30 章 · 556 道原创题（深度解析 ${deepCount()}/556）· 120 知识点 · ${allCards().length} 记忆卡 · ACCA ${D.accaQuestions.length} 题。笔记来自 CacinieP/CICPA-Learning，CC BY-NC-SA 4.0。</p>
+   <p class="muted" style="margin-bottom:0">CPA《会计》30 章 · ${D.questions.length} 道原创题（深度解析 ${deepCount()}/${D.questions.length}）· 120 知识点 · ${allCards().length} 记忆卡 · ACCA ${D.accaQuestions.length} 题。笔记来自 CacinieP/CICPA-Learning，CC BY-NC-SA 4.0。</p>
   </div>`;
 }
 function exportData(){try{downloadJSON(syncEngine.backup(),'学习空间记录')}catch(e){downloadRawLocal()}}

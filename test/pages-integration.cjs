@@ -70,3 +70,14 @@ a.run('rateCloze(7)');assert.equal(a.run('store.reviewCount'),1);
 a.run('openCloze()');assert(a.html().includes('29 / 30'));
 assert.equal(a.run('D.clozeCards.length'),198);assert.equal(a.run('new Set(D.clozeCards.map(c=>c.topic)).size'),30);
 console.log('PASS: chapter cloze drill, answer concealed, voluntary answer reveal, stable card key and one review event, shared cap.');
+// High difficulty is a separate collection, but uses the same stable question IDs, drafts and history.
+a.run("openCloze();goCourse('advanced')");assert(a.html().includes('高阶挑战'));assert.equal(a.run('advancedQs().length'),10);
+assert(a.html().includes('权益法：初始投资'));
+a.run("startQueue([advancedQs()[0]],'高阶挑战')");assert(a.html().includes('930万元'));assert(!a.html().includes('1 062.60万元'));
+a.run('submitQ()');assert(a.html().includes('1 062.60万元'));assert(a.html().includes('踩点给分'));
+a.run('selfRate(true)');assert.equal(a.run('store.done["adv26-06-01"]'),true);
+a.run("goReview('cards');cardKind='对比卡';cardDueOnly=false;resetCardFilter()");assert(a.run('cardList.every(c=>cardType(c)==="对比卡")'));assert(a.run("document.querySelector('#reviewBody').innerHTML").includes('对比卡'));
+assert(!a.run("document.querySelector('#reviewBody').innerHTML").includes('答案与记忆要点'));a.run('cardFlipped=true;renderCards()');assert(a.run("document.querySelector('#reviewBody').innerHTML").includes('答案与记忆要点'));assert(a.run("document.querySelector('#reviewBody').innerHTML").includes('踩点'));
+const cardKey=a.run('cardList[cardIdx].key'),before=a.run('store.reviewCount');a.run('rateCard('+JSON.stringify(cardKey)+',7)');
+assert.equal(a.run('store.reviewCount'),before+1);assert(a.run('!!store.cards['+JSON.stringify(cardKey)+']'));
+console.log('PASS: 10 advanced challenge questions, reveal gate, standard review IDs, typed card filter and one rating.');
