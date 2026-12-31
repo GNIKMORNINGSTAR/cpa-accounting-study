@@ -109,3 +109,33 @@ assert(!a.run("document.querySelector('#reviewBody').innerHTML.includes('公允�
 a.run('cardFlipped=true;renderCards()');assert(a.run("document.querySelector('#reviewBody').innerHTML.includes('公允模式投房 · 三种路径')"));
 assert(a.run("document.querySelector('#reviewBody').innerHTML.includes('其他综合收益）100万')"));assert(a.run("Object.keys(CPACardVisuals).length>=30"));
 console.log('PASS: Original visual diagrams hidden before reveal and displayed after reveal, with source case and related questions.');
+
+// Learning-first course navigation: every original full-length chapter is reachable,
+// with all four reading layers and a distinct explicit practice action.
+values.clear();values.set('ls-v2',legacy);a=makeEnv();
+assert(a.html().includes('浏览全部课程'));
+a.run("go('course')");
+assert(a.html().indexOf('课程学习')<a.html().indexOf('题库总览'));
+a.run("goCourse('chapters')");
+assert.equal((a.html().match(/onclick="openLesson\(/g)||[]).length,30);
+assert.equal((a.html().match(/onclick="practiceLesson\(/g)||[]).length,30);
+for(let i=0;i<30;i++){
+ a.run('openLesson('+i+')');
+ assert(a.html().includes(data.notes.chapters[i].chapter));
+ assert(a.html().includes('本章核心考点（4）'));
+ assert.equal(a.run('cur'),null);
+ assert.equal(a.run('store.draft'),null);
+ for(const k of ['index','basic','advanced','hard']){
+  a.run('noteLayer='+JSON.stringify(k)+';renderNotes()');
+  assert(a.html().includes('class="note"'));
+  assert(a.html().includes(a.run('esc(D.notes.chapters[noteCh].layers[noteLayer])')));
+ }
+}
+a.run("startQueue(D.questions.slice(0,2),'existing draft')");
+const draft=a.run('JSON.stringify(store.draft)');
+a.run("openLesson(5);practiceLesson(5)");
+assert.equal(a.run('JSON.stringify(store.draft)'),draft);
+assert.equal(a.run('cur'),null);
+assert.equal(a.run('store.attemptCount'),0);
+assert.equal(storage.getItem('ls-v2'),legacy);
+console.log('PASS: course reading first, all 30 original chapters and 120 core points accessible, 120 note layers, explicit practice, existing draft untouched.');

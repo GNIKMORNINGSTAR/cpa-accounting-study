@@ -1,7 +1,7 @@
 /* CPA Pages offline app shell only. No learning records, token or private API caching. */
 'use strict';
 const CACHE_PREFIX='cpa-accounting-study-shell-';
-const CACHE=CACHE_PREFIX+'20261231-pwa-v9-viewport-dock';
+const CACHE=CACHE_PREFIX+'20261231-pwa-v10-course-first';
 const ROOT=new URL(self.registration.scope);
 const FILES=['index.html','data.json','fsrs-day.js','card-details.js','card-visuals.js','study-dock.js','tax-data.js','tax-archive.js','pages-sync.js','question-bank.js','annotate.js',
   'annotate.css','followup-cards.js','followup-model.js','followup-rank.js','logo.svg','apple-touch-icon.png','manifest.webmanifest','icon-192.png','icon-512.png','pwa.js'];
