@@ -1,0 +1,48 @@
+{
+ "subject": "audit",
+ "batch": 1,
+ "chapters": [
+  "第1章 审计概述",
+  "第2章 审计计划",
+  "第3章 审计证据",
+  "第4章 审计抽样方法",
+  "第5章 信息技术对审计的影响",
+  "第6章 审计工作底稿",
+  "第7章 风险评估",
+  "第8章 风险应对"
+ ],
+ "sections": 32,
+ "knowledgePoints": 32,
+ "questions": 100,
+ "difficulty": {
+  "1": 40,
+  "2": 40,
+  "3": 20
+ },
+ "types": {
+  "single": 43,
+  "judge": 14,
+  "multi": 24,
+  "short": 10,
+  "calc": 6,
+  "comprehensive": 3
+ },
+ "cards": 64,
+ "cardTypes": {
+  "knowledge": 16,
+  "cloze": 16,
+  "compare": 16,
+  "case": 16
+ },
+ "idRanges": {
+  "questions": "aud01-q1..aud08-q12",
+  "knowledgePoints": "aud-kp01-1..aud-kp08-4",
+  "cards": "aud-card-01-01..aud-card-08-08"
+ },
+ "integration": "供Dot审核整合，字段兼容docs/data.json，cards含cardType扩展，未改已有ID，未触学习数据库，未部署",
+ "sources": [
+  "中注协考试大纲框架",
+  "中国注册会计师审计准则CSA1101/1111/1131/1141/1142/1201/1211/1231/1301/1311/1312/1313/1314/1321/1401等公开文本核对"
+ ],
+ "status": "第1-8章完成，第9章起待续，不称完整课程"
+}
