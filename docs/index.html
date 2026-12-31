@@ -231,6 +231,9 @@ pre.note{white-space:pre-wrap;font-family:inherit;line-height:1.85;background:va
 .offline-help{margin:4px 0 6px;padding:9px 11px;background:var(--surface);border:1px solid var(--line);border-radius:10px;line-height:1.6}
 @media(max-width:860px){.offline-banner{padding:0 14px 4px}}
 
+.followup{margin-top:14px;padding:14px;border:1px solid var(--line,#d4ded8);border-radius:16px;background:rgba(125,125,125,.045)}
+.followup h3{margin:0 0 6px;font-size:16px}.followup details{border-top:1px solid var(--line,#d4ded8);padding:9px 0}.followup details:first-of-type{margin-top:10px}.followup summary{font-weight:650;cursor:pointer;line-height:1.55}.followup .fu-body{font-size:14px;line-height:1.75;margin-top:8px}.followup .fu-body p{margin:8px 0}.followup a{overflow-wrap:anywhere}.followup .fu-label{font-size:12px;font-weight:700;display:inline-block;margin-right:6px;color:var(--green,#1e5c46)}
+.cloze-prompt{font-size:clamp(18px,3vw,24px);line-height:2.15;font-weight:650;padding:12px 0;overflow-wrap:anywhere}.cloze-in{display:inline-block;width: min(15em,100%);vertical-align:middle;font:inherit;line-height:1.4;border:0;border-bottom:2px solid currentColor;background:rgba(120,130,125,.08);padding:6px 9px;max-width:100%}.cloze-result{background:rgba(40,155,97,.09);border-radius:12px;padding:12px;margin:12px 0;line-height:1.8}.cloze-rate{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.cloze-rate button{min-height:48px}.cloze-priority{font-size:12px;color:var(--green,#1e5c46)}
 </style><link rel="stylesheet" href="annotate.css"></head><body>
 <header class="topbar"><div class="topbar-in" id="topbar"></div></header>
 <div class="offline-banner" aria-live="polite"><div class="offline-line"><span class="offline-label" id="offline-label">正在检查离线包…</span><button class="offline-action" id="offline-action" type="button">准备离线</button></div><div class="offline-help" id="offline-help" hidden><span id="offline-detail"></span></div></div>
@@ -241,6 +244,9 @@ pre.note{white-space:pre-wrap;font-family:inherit;line-height:1.85;background:va
 <script src="pages-sync.js"></script>
 <script src="question-bank.js"></script>
 <script src="annotate.js"></script>
+<script src="followup-cards.js"></script>
+<script src="followup-model.js"></script>
+<script src="followup-rank.js"></script>
 <script src="pwa.js" defer></script>
 <script>
 /* ============ state ============ */
@@ -529,6 +535,8 @@ function renderCourse(){
  if(!isBuilt())return renderBuilding();
  if(courseSub==='questionBank')return renderQuestionBank();
  if(exam==='acca')return renderAcca();
+ if(courseSub==='followups')return renderFollowupLibrary();
+ if(courseSub==='cloze')return renderCloze();
  if(courseSub==='kp')return renderKp();
  if(courseSub==='notes')return renderNotes();
  if(courseSub==='acca')return renderAcca();
@@ -556,6 +564,10 @@ function renderCourse(){
   </div>
 
   <div class="section"><button class="lib-card" style="width:100%;text-align:left" onclick="goCourse('questionBank')"><b>题库总览 · Word 导出</b><p class="muted" style="margin:6px 0 0">${exam==='acca'?D.accaQuestions.length:D.questions.length} 道原创题 · 搜索、筛选、查看解析 · 导出全部或筛选题目</p></button></div>
+
+  <div class="section"><button class="lib-card" style="width:100%;text-align:left" onclick="goCourse('followups')"><b>进一步追问 · 为什么</b><p class="muted" style="margin:6px 0 0">按章节或疑问搜索已核对的追问，例如政府长投为什么用权益法。</p></button></div>
+
+  <div class="section"><button class="lib-card" style="width:100%;text-align:left" onclick="openCloze()"><b>挖空训练 · 记忆型章节</b><p class="muted" style="margin:6px 0 0">198 道挖空 · 按章复习条件、分类、定义、准则规则 · 与记忆卡进度同步</p></button></div>
 
   <div class="section"><h2>专项练习</h2>
    <div class="card">
@@ -1182,6 +1194,87 @@ function explainHTML(text){
   return `<p>${esc(t)}</p>`;
  }).join('');
 }
+function followupHTML(q){
+ if(!revealed||q.chapter.startsWith('ACCA'))return '';
+ const ranker=window.CPACuratedFollowups,bundle=window.CPAFollowupCards;
+ if(!ranker||!bundle)return '';
+ const cards=ranker.answers(bundle,D.questions,{questionId:q.id,exam:'cpa',selectedIndexes:[...sel]},3);
+ if(!cards.length)return '<section class="followup"><h3>进一步追问</h3><p class="muted small">本题尚无已核对的专项追问，后续将补充。可先回看关联知识点和完整解析。</p></section>';
+ return '<section class="followup"><h3>进一步追问</h3><p class="muted small">依据题干、知识点和错选项，本地神经网络辅助排序；答案为预先编写、附准则来源的讲解，并非实时生成。</p>'+followupCardsHTML(cards)+'</section>';
+}
+function followupCardsHTML(cards){
+ const paragraph=(label,body)=>body?'<p><span class="fu-label">'+esc(label)+'</span>'+esc(body)+'</p>':'';
+ return cards.map(c=>'<details><summary>'+esc(c.question)+'</summary><div class="fu-body">'+paragraph('解答',c.answer)+paragraph('为什么',c.why)+paragraph('易错',c.trap)+paragraph('例子',c.example)+
+ (c.references||[]).filter(r=>/^https:\/\/(?:[a-z0-9-]+\.)*mof\.gov\.cn\//i.test(r.url||'')).map(r=>'<p class="small">依据：<a href="'+esc(r.url)+'" target="_blank" rel="noopener noreferrer">'+esc(r.title)+(r.loc?' · '+esc(r.loc):'')+'</a></p>').join('')+'</div></details>').join('');
+}
+function renderFollowupLibrary(){
+ const bundle=window.CPAFollowupCards;
+ if(!bundle){$('#view').innerHTML='<p>追问库尚未加载，请刷新重试。</p>';return;}
+ const chapters=[...new Set(bundle.cards.map(c=>c.chapterNo))].sort((a,b)=>a-b);
+ $('#view').innerHTML=`<div class="row"><h1>进一步追问</h1><span class="spacer"></span><button class="btn ghost" onclick="goCourse(null)">返回课程</button></div>
+ <p class="muted">已核对 ${bundle.cards.length} 条原理讲解 · 离线可用 · 不是实时 AI 问答</p>
+ <div class="card"><div class="filters"><select id="fu-ch"><option value="">全部已覆盖章节</option>${chapters.map(n=>'<option value="'+n+'">'+esc(D.chapters[n-1])+'</option>').join('')}</select><input type="search" id="fu-query" placeholder="输入疑问或关键词，例如权益法" style="flex:1;min-width:140px" onkeydown="if(event.key==='Enter')searchFollowups()"><button class="btn" onclick="searchFollowups()">搜索</button></div><div id="fu-results" class="followup"></div></div>`;
+ searchFollowups();
+}
+function searchFollowups(){
+ const R=window.CPACuratedFollowups,B=window.CPAFollowupCards;
+ if(!R||!B)return;
+ const ch=Number($('#fu-ch').value)||0,query=$('#fu-query').value.trim();
+ const chapters=ch?[ch]:[...new Set(B.cards.map(c=>c.chapterNo))];
+ const linked=c=>({...c,references:c.sourceRefs.map(r=>({...B.sources[r.sourceId],loc:r.loc}))});
+ const cards=query?chapters.flatMap(n=>R.answers(B,D.questions,{chapterNo:n,topic:query,query,exam:'cpa'},3)).sort((a,b)=>b.relevance.score-a.relevance.score).slice(0,8):B.cards.filter(c=>!ch||c.chapterNo===ch).map(linked);
+ $('#fu-results').innerHTML=cards.length?'<p class="muted small">匹配 '+cards.length+' 条已核对讲解</p>'+followupCardsHTML(cards):'<p class="muted">暂无可靠匹配。换一个关键词或选章节浏览；不会编造答案。</p>';
+}
+/* Chapter cloze drill uses existing stable card keys and review events. No new persisted schema. */
+let clozeRun=null;
+const memoryChapters=new Set([1,8,9,10,12,15,16,18,22,23,24,25,29,30]);
+function openCloze(){clozeRun=null;goCourse('cloze')}
+function beginCloze(ch){
+ const cards=D.clozeCards.filter(c=>c.topic===ch&&c.front.includes('【___】'));
+ cards.sort((a,b)=>Number(!!store.cards[a.key]&&store.cards[a.key].due>today())-Number(!!store.cards[b.key]&&store.cards[b.key].due>today()));
+ clozeRun={ch,cards,index:0,revealed:false,response:'',rated:0};renderCloze();window.scrollTo({top:0});
+}
+function renderCloze(){
+ if(!clozeRun){
+ const data=D.chapters.map((ch,i)=>({ch,i,cards:D.clozeCards.filter(c=>c.topic===ch)})).sort((a,b)=>Number(memoryChapters.has(b.i+1))-Number(memoryChapters.has(a.i+1))||a.i-b.i);
+ $('#view').innerHTML=`<div class="row"><h1>挖空训练</h1><span class="spacer"></span><button class="btn ghost" onclick="goCourse(null)">返回课程</button></div>
+ <p class="muted">198 个原有挖空卡 · 30 章 · 记忆型章节优先。输入答案或心中作答，对照后自评；与记忆卡共用同一进度。</p>
+ <div class="card"><b>今日剩余复习 ${reviewLeft()} / 30 项</b><p class="muted small">额度用完仍可看答案练习，但不新增复习记录。</p></div>
+ <div class="section ch-grid">${data.map(x=>{
+  const due=x.cards.filter(c=>!store.cards[c.key]||store.cards[c.key].due<=today()).length;
+  return '<button class="ch-card" onclick="beginCloze(D.chapters['+x.i+'])"><div class="top"><span class="ch-no">'+(x.i+1)+'</span><b>'+esc(x.ch.replace(/^第\d+章\s*/,''))+'</b></div><p class="small muted">'+x.cards.length+' 道挖空 · '+due+' 待复习</p>'+(memoryChapters.has(x.i+1)?'<span class="cloze-priority">记忆重点</span>':'')+'</button>'
+ }).join('')}</div>`;return;
+ }
+ const r=clozeRun,c=r.cards[r.index];
+ if(!c){
+  $('#view').innerHTML='<div class="card empty"><b>本章挖空训练完成</b><p>'+esc(r.ch)+' · 共 '+r.cards.length+' 道，本轮记录 '+r.rated+' 次复习。</p><button class="btn" onclick="openCloze()">返回章节</button></div>';return;
+ }
+ const parts=c.front.split('【___】');
+ $('#view').innerHTML=`<div class="row"><h2>${esc(r.ch)}</h2><span class="spacer"></span><button class="btn ghost" onclick="openCloze()">返回章节</button></div>
+ <div class="card"><div class="qhead"><span class="badge">挖空训练</span><span class="muted">${r.index+1} / ${r.cards.length}</span><span class="muted small">今日剩余 ${reviewLeft()} 项</span></div>
+ <div class="bar"><i style="width:${r.index/r.cards.length*100}%"></i></div>
+ <div class="cloze-prompt">${esc(parts[0])}<input id="cloze-response" class="cloze-in" autocomplete="off" aria-label="填空答案" placeholder="想想这里是什么" value="${esc(r.response)}" ${r.revealed?'disabled':''} onkeydown="if(event.key==='Enter')revealCloze()">${esc(parts.slice(1).join('【___】'))}</div>
+ ${r.revealed?`<div class="cloze-result"><b>标准答案与解析</b><p>${esc(c.back)}</p>${r.response?'<p>你的作答：'+esc(r.response)+'</p>':''}<p class="muted small">对照关键含义自行判断，避免同义表达被机器错判。</p></div>
+ ${reviewLeft()>0?`<div class="cloze-rate"><button class="btn ghost" onclick="rateCloze(1)">忘了 · 明天</button><button class="btn ghost" onclick="rateCloze(3)">有点难 · 3天</button><button class="btn" onclick="rateCloze(7)">记住了 · 7天</button><button class="btn outline" onclick="rateCloze(15)">太简单 · 15天</button></div>`:'<p class="muted">今日额度已用完，本题不自动新增复习记录。</p><button class="btn" onclick="advanceCloze()">下一题</button>'}`:'<div class="row"><button class="btn" onclick="revealCloze()">揭晓答案</button><button class="btn ghost" onclick="advanceCloze()">跳过</button></div><p class="muted small">可以不输入，先在心里回忆再揭晓。</p>'}</div>`;
+}
+function revealCloze(){
+ const r=clozeRun;if(!r||r.revealed||!r.cards[r.index])return;
+ r.response=($('#cloze-response').value||'').slice(0,500);r.revealed=true;renderCloze();
+}
+function advanceCloze(){
+ const r=clozeRun;if(!r||!r.cards[r.index])return;
+ r.index++;r.revealed=false;r.response='';renderCloze();
+}
+function rateCloze(days){
+ const r=clozeRun,c=r?.cards[r.index];
+ if(!r?.revealed||!c||![1,3,7,15].includes(days))return;
+ if(reviewLeft()<=0){toast('今日复习额度已用完');renderCloze();return}
+ r.revealed=false;
+ const old=store.cards[c.key]||{};
+ store.cards[c.key]={due:addDays(today(),days),reps:(old.reps||0)+1,lapses:(old.lapses||0)+(days===1?1:0)};
+ save({kind:'review',ref:c.key,reviewKind:'card',rating:days});
+ r.rated++;advanceCloze();renderTop();
+}
 function isCorrect(){return sel.size===cur.answerIndexes.length&&[...sel].every(i=>cur.answerIndexes.includes(i))}
 function renderQ(){
  const q=cur,opts=q.options||[],isAcca=q.chapter.startsWith('ACCA');
@@ -1213,7 +1306,7 @@ function renderQ(){
    <h3 style="margin-top:16px">标准答案</h3>
    <div class="answer-box">${esc(q.standardAnswer||'（见解析）')}</div>
    ${pa?pa.heading(paNotes,'renderQ'):''}
-   <h3>完整解析</h3><div class="explain">${explainHTML(q.explanation)}</div></section>`:''}</div>
+   <h3>完整解析</h3><div class="explain">${explainHTML(q.explanation)}</div>${followupHTML(q)}</section>`:''}</div>
   <div class="qfoot">
    ${!revealed?`<button class="btn" onclick="submitQ()">提交</button>`
      :(opts.length||recorded?`<button class="btn" onclick="nextQ()">${qi+1>=queue.length?'完成本组':'下一题'}</button>`

@@ -11,7 +11,7 @@ function makeEnv(){
  const context={console,document,localStorage:storage,crypto:webcrypto,TextEncoder,TextDecoder,btoa,atob,JSON,Date,fetch:async()=>{throw Error('fixture blocks network')},setTimeout:()=>1,clearTimeout(){},setInterval:()=>1,clearInterval(){},navigator:{clipboard:{writeText:async()=>{}}},scrollTo(){},addEventListener(){},removeEventListener(){},testData:data};
  context.window=context;
  vm.createContext(context);
- for(const file of ['pages-sync.js','question-bank.js','annotate.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),context);
+ for(const file of ['pages-sync.js','question-bank.js','annotate.js','followup-cards.js','followup-model.js','followup-rank.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),context);
  vm.runInContext(source,context);vm.runInContext('D=testData;initSync();render()',context);
  return {run:s=>vm.runInContext(s,context),html:()=>document.querySelector('#view').innerHTML,header:()=>document.querySelector('#topbar'),event:(name,e)=>(listeners[name]||[]).forEach(fn=>fn(e))};
 }
@@ -46,3 +46,27 @@ a.run("setExam('acca');goCourse('questionBank')");assert(a.html().includes('ACCA
 a.run("openSync()");assert(a.run("document.querySelector('#mineBody').innerHTML").includes('粘贴 CPS1 同步码'));
 assert.equal(storage.getItem('ls-v2'),legacy);
 console.log('PASS: combined Pages app, no pre-answer annotation, after-answer marks, persisted one-answer draft, 30/day across reload, question bank CPA/ACCA, sync settings, legacy unchanged.');
+
+a.run("setExam('cpa');startQueue([D.questions.find(q=>q.id==='acc03-q5')],'fixture');pick(1)");
+assert(!a.html().includes('进一步追问'),'no answer preview');
+a.run('submitQ()');
+assert(a.html().includes('进一步追问'));assert(a.html().includes('本地神经网络辅助排序'));
+assert(a.html().includes('为什么'));
+assert(a.html().includes('mof.gov.cn'));
+console.log('PASS: followup visible only after reveal, curated sources and local neural ranking.');
+a.run("nextQ();goCourse('followups')");
+assert(a.html().includes('已核对 34 条'));
+a.run("document.querySelector('#fu-ch').value='30';document.querySelector('#fu-query').value='政府单位长期股权投资';searchFollowups()");
+assert(a.run("document.querySelector('#fu-results').innerHTML").includes('为什么政府单位持有的长期股权投资通常用权益法'));
+assert(!a.run("document.querySelector('#fu-results').innerHTML").includes('企业对子公司投资在个别报表'));
+console.log('PASS: independent chapter-scoped followup search answers government long-term equity question.');
+// Original cloze keys reused; voluntary typed response is transient; review events share the existing cap.
+values.clear();values.set('ls-v2',legacy);a=makeEnv();a.run('openCloze()');assert(a.html().includes('198 个原有挖空卡'));assert(a.html().includes('记忆重点'));
+a.run('beginCloze(D.chapters[0])');assert(a.html().includes('想想这里是什么'));assert(!a.html().includes('标准答案与解析'));
+a.run("document.querySelector('#cloze-response').value='权责发生制';revealCloze()");
+assert(a.html().includes('你的作答：权责发生制'));assert(a.html().includes('标准答案与解析'));
+a.run('rateCloze(7)');assert.equal(a.run('store.reviewCount'),1);assert.equal(a.run('store.cards["cloze-01a"].reps'),1);
+a.run('rateCloze(7)');assert.equal(a.run('store.reviewCount'),1);
+a.run('openCloze()');assert(a.html().includes('29 / 30'));
+assert.equal(a.run('D.clozeCards.length'),198);assert.equal(a.run('new Set(D.clozeCards.map(c=>c.topic)).size'),30);
+console.log('PASS: chapter cloze drill, answer concealed, voluntary answer reveal, stable card key and one review event, shared cap.');
