@@ -7,7 +7,7 @@ for(const icon of manifest.icons.filter(x=>x.type==='image/png')){
  const p=contents.get(icon.src);assert(p);assert.equal(p.readUInt32BE(16),parseInt(icon.sizes));assert.equal(p.readUInt32BE(20),parseInt(icon.sizes));
 }
 function harness(){
- const events={},databases=new Map(),network={online:true,failPath:null,invalid:false}; let claimed=0,calls=0;
+ const events={},databases=new Map(),network={online:true,failPath:null,invalid:false}; let claimed=0,calls=0,skipped=0;
  const asKey=r=>typeof r==='string'?r:r.url;
  const fetch=async request=>{
   calls++;const key=new URL(request.url).pathname.slice(new URL(scope).pathname.length);
@@ -23,12 +23,12 @@ function harness(){
    },
    keys:async()=>Array.from(databases.keys()),delete:async k=>databases.delete(k)
  };
- const self={registration:{scope},clients:{claim:async()=>{claimed++}},addEventListener:(n,f)=>{events[n]=f}};
+ const self={registration:{scope},skipWaiting:async()=>{skipped++},clients:{claim:async()=>{claimed++}},addEventListener:(n,f)=>{events[n]=f}};
  const ctx=vm.createContext({self,caches,fetch,URL,Request,Response,AbortController,setTimeout,clearTimeout,console});
  vm.runInContext(contents.get('sw.js').toString(),ctx);
  const asyncEvent=(event,more={})=>{let promise;events[event]({...more,waitUntil:p=>{promise=p}});return promise};
  const get=(u,opt)=>{let reply;events.fetch({request:new Request(u,opt),respondWith:p=>{reply=p}});return reply};
- return {asyncEvent,get,caches,network,databases,calls:()=>calls,claimed:()=>claimed};
+ return {asyncEvent,get,caches,network,databases,calls:()=>calls,claimed:()=>claimed,skipped:()=>skipped};
 }
 (async()=>{
  const h=harness();
@@ -38,12 +38,15 @@ function harness(){
  let status;
  await h.asyncEvent('message',{data:{type:'CPA_OFFLINE_STATUS'},ports:[{postMessage:x=>status=x}]});
  assert(status.ready);
+ await h.asyncEvent('message',{data:{type:'CPA_APPLY_UPDATE'},source:{url:'https://example.test/chundai/live/'}});assert.equal(h.skipped(),0);
+ await h.asyncEvent('message',{data:{type:'CPA_APPLY_UPDATE'},source:{url:scope+'?v=test'}});assert.equal(h.skipped(),1);
  await h.asyncEvent('activate');
  assert.equal(h.claimed(),1);assert((await h.caches.keys()).includes('chundai-untouched'));assert(!(await h.caches.keys()).includes('cpa-accounting-study-shell-older'));
  h.network.online=false;
  assert((await(await h.get(scope+'?v=old')).text()).includes('学习空间 · 学无止境'));
- for(const name of ['fsrs-day.js','pages-sync.js','question-bank.js','annotate.js','annotate.css','followup-cards.js','followup-model.js','followup-rank.js','logo.svg','manifest.webmanifest','pwa.js','language-learning.js','language-learning.css','course-lessons.js','course-ui.js','course-ui.css','icon-192.png','icon-512.png'])assert.equal((await h.get(scope+name)).status,200,name);
+ for(const name of ['fsrs-day.js','pages-sync.js','question-bank.js','annotate.js','annotate.css','followup-cards.js','followup-model.js','followup-rank.js','logo.svg','manifest.webmanifest','pwa.js','language-learning.js','language-learning.css','course-lessons.js','course-ui.js','course-ui.css','study-stats.css','study-stats.js','acca-full.js','acca-bank-pack.js','mobile-compact.css','journal-entry.js','journal-entry.css','icon-192.png','icon-512.png'])assert.equal((await h.get(scope+name)).status,200,name);
  assert((await(await h.get(scope+'language-learning.js')).text()).includes('日本語'),'language module served fully offline');
+ const pack=await(await h.get(scope+'acca-bank-pack.js')).text();const decoded=JSON.parse(require('node:zlib').gunzipSync(Buffer.from(pack.match(/"([A-Za-z0-9+/=]+)";/)[1],'base64')));assert.equal(decoded.questions.length,5040,'all 5040 original exercises available offline');
  assert((await(await h.get(scope+'course-lessons.js')).text()).includes('kp30-4'),'all chapter cases available offline');
  const data=await(await h.get(scope+'data.json')).json();assert.equal(data.questions.length,566);assert.equal(data.accaQuestions.length,36);
  assert.equal(h.get('https://api.github.com/repos/GNIKMORNINGSTAR/cpa-study-data/contents/study.enc.json'),undefined);
@@ -55,5 +58,6 @@ function harness(){
  // Partial precache cannot activate or advertise offline readiness.
  const bad=harness();bad.network.failPath='annotate.js';await assert.rejects(()=>bad.asyncEvent('install'));
  let badStatus;await bad.asyncEvent('message',{data:{type:'CPA_OFFLINE_STATUS'},ports:[{postMessage:x=>badStatus=x}]});assert.equal(badStatus.ready,false);
+ await bad.asyncEvent('message',{data:{type:'CPA_APPLY_UPDATE'},source:{url:scope}});assert.equal(bad.skipped(),0);
  console.log('PASS: PWA manifest/icon dimensions, complete precache, offline cold navigation with query, 602 questions, six modules, private API/other site isolation, invalid data fallback, no partial install, scoped cache cleanup.');
 })().catch(e=>{console.error(e);process.exit(1)});

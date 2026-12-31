@@ -1,10 +1,10 @@
 /* CPA Pages offline app shell only. No learning records, token or private API caching. */
 'use strict';
 const CACHE_PREFIX='cpa-accounting-study-shell-';
-const CACHE=CACHE_PREFIX+'20261231-pwa-v14-acca-full';
+const CACHE=CACHE_PREFIX+'20261231-pwa-v15-journal-language-followups-ui';
 const ROOT=new URL(self.registration.scope);
 const FILES=['index.html','data.json','fsrs-day.js','card-details.js','card-visuals.js','study-dock.js','tax-data.js','tax-archive.js','pages-sync.js','question-bank.js','annotate.js',
-  'annotate.css','followup-cards.js','followup-model.js','followup-rank.js','logo.svg','apple-touch-icon.png','manifest.webmanifest','icon-192.png','icon-512.png','pwa.js','language-learning.js','language-learning.css','course-lessons.js','course-ui.js','course-ui.css','study-stats.js','study-stats.css','acca-full.js','acca-bank-pack.js'];
+  'annotate.css','followup-cards.js','followup-model.js','followup-rank.js','logo.svg','apple-touch-icon.png','manifest.webmanifest','icon-192.png','icon-512.png','pwa.js','language-learning.js','language-learning.css','course-lessons.js','course-ui.js','course-ui.css','study-stats.js','study-stats.css','acca-full.js','acca-bank-pack.js','mobile-compact.css','journal-entry.js','journal-entry.css'];
 const url=f=>new URL(f,ROOT).href;
 const key=f=>url(f);
 const DATA='data.json';
@@ -70,6 +70,12 @@ self.addEventListener('fetch',e=>{
  e.respondWith(f===DATA?dataFile():shell(f));
 });
 self.addEventListener('message',e=>{
+ if(e.data?.type==='CPA_APPLY_UPDATE'){
+  // A waiting worker may activate only after the complete package has been verified
+  // and a page inside its own scope explicitly requests activation.
+  try{const src=new URL(e.source?.url||'');if(src.origin!==ROOT.origin||!src.pathname.startsWith(ROOT.pathname))return;}catch{return}
+  e.waitUntil(verifyReady().then(ready=>{if(ready)return self.skipWaiting()}));return;
+ }
  if(e.data?.type!=='CPA_OFFLINE_STATUS'||!e.ports?.[0])return;
  const port=e.ports[0];
  e.waitUntil(verifyReady().then(ready=>port.postMessage({ready,version:VERSION})).catch(()=>port.postMessage({ready:false,version:VERSION})));

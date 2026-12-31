@@ -1,0 +1,75 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const J=require('../docs/journal-entry.js'),data=JSON.parse(fs.readFileSync(path.join(__dirname,'../docs/data.json'),'utf8'));
+const ids=new Set(data.questions.map(x=>x.id)),kp=new Map(data.knowledgePoints.map(x=>[x.id,x]));
+assert.equal(J.ITEMS.length,44);
+assert.equal(Object.keys(J.CHAPTERS).length,19);
+assert.equal(new Set(J.ITEMS.map(x=>x.id)).size,J.ITEMS.length);
+assert(Object.isFrozen(J.questions)&&Object.isFrozen(J.ITEMS));
+assert.equal(J.questions.length,J.ITEMS.length);
+assert(J.questions.every(x=>Object.isFrozen(x)&&Object.isFrozen(x.options)&&Object.isFrozen(x.answerIndexes)&&x.type==='entry'&&x.journalEntry&&x.standardAnswer&&x.kpId&&x.chapter===kp.get(x.kpId).chapter));
+for(const item of J.ITEMS){
+ assert.match(item.id,/^je-\d{2}-\d{2}$/);assert(!ids.has(item.id));
+ assert(kp.has(item.kp));assert(kp.get(item.kp).chapter.startsWith('第'+item.chapter+'章'));
+ assert(J.STANDARDS[item.standard]);assert.match(J.STANDARDS[item.standard][1],/^https:\/\/kjs\.mof\.gov\.cn\//);
+ assert(item.lines.length>=2&&item.lines.length<=12&&item.lines.every(l=>l.why&&l.amount>0));
+ assert.equal(new Set(item.lines.map(l=>l.side+'|'+l.account)).size,item.lines.length);
+ const d=item.lines.filter(l=>l.side==='D').reduce((a,l)=>a+Math.round(l.amount*100),0);
+ const c=item.lines.filter(l=>l.side==='C').reduce((a,l)=>a+Math.round(l.amount*100),0);assert.equal(c,d,item.id+' unbalanced');
+ assert.equal(J.grade(item,item.lines.slice().reverse()).score,100);
+}
+assert(J.cents('１，２３４．５０')===123450);assert(J.cents('1,234.5')===123450);
+for(const bad of ['','-1','0','0.0001','1.234','1,23','1e2','NaN','Infinity','1000000000','1.','1 2','＋1'])assert.equal(J.cents(bad),null,bad);
+const item=J.ITEMS.find(x=>x.id==='je-02-02');
+const split=[{side:'D',account:'原材料',amount:'20'},{side:'D',account:'原材料',amount:'20'},...item.lines.slice(1)];
+assert(J.grade(item,split).correct);
+const swapped=item.lines.map(l=>({...l,side:l.side==='D'?'C':'D'}));
+const g=J.grade(item,swapped);assert(g.balanced);assert(!g.correct);assert.equal(g.score,0);assert(g.feedback.every(x=>x.status==='direction'));
+const wrongAmount=item.lines.map((l,i)=>({...l,amount:i===0?41:i===2?46.2:l.amount}));
+const ga=J.grade(item,wrongAmount);assert(ga.balanced);assert(!ga.correct);assert(ga.score>0&&ga.score<100);assert.equal(ga.feedback[0].status,'amount');
+assert.equal(J.grade(item,[{side:'D',account:'原材料',amount:'1.234'}]).ready,false);
+assert.equal(J.grade(item,[]).ready,false);
+const extra=[...item.lines,{side:'D',account:'应收账款',amount:'8'},{side:'C',account:'应付账款',amount:'8'}];
+assert(!J.grade(item,extra).correct);assert(J.grade(item,extra).balanced);
+assert(J.grade(item,[item.lines[0]]).details.some(x=>x.status==='missing'));
+assert.equal(J.totals([{side:'D',account:'原材料',amount:'0.10'},{side:'D',account:'原材料',amount:'0.20'},{side:'C',account:'银行存款',amount:'0.30'}]).balanced,true);
+assert(J.filterItems(13,2,'交易性').length>0);
+assert.equal(J.filterItems(13).length,5);
+const hard=J.ITEMS.find(x=>x.id==='je-27-02');assert.equal(hard.lines.find(x=>x.account==='存货').amount,(150-90)*.6);
+const lt=J.ITEMS.find(x=>x.id==='je-06-03');assert.equal(lt.lines[0].amount,(60-40/10)*.3);
+const tax=J.ITEMS.find(x=>x.id==='je-19-03');assert.equal(tax.lines[0].amount,50-3-2);
+// Exercise through the public mount interface; no localStorage/fetch/network environment provided.
+let back=0,navigates=0,course=null,grades=[];
+const el={innerHTML:'',querySelectorAll:()=>[],querySelector:()=>null};
+const app=J.mount(el,{onBack:()=>back++,onNavigate:()=>navigates++,onCourse:(chapter,kpId)=>course={chapter,kpId},onGrade:event=>grades.push(event)});
+assert.match(el.innerHTML,/44<\/b> 分录场景/);assert.match(el.innerHTML,/19<\/b> 个章节/);
+app.dispatch('back');assert.equal(back,1);
+app.dispatch('filter:chapter','2');app.dispatch('filter:level','1');
+assert.match(el.innerHTML,/原材料购入/);assert(!el.innerHTML.includes('补提存货跌价准备'));
+app.dispatch('filter:level','');app.dispatch('item:je-02-02');
+assert.equal(app.snapshot().screen,'quiz');assert(!el.innerHTML.includes('标准分录'));
+assert(!el.innerHTML.includes(item.rule));
+app.dispatch('submit');assert(!app.snapshot().submitted);assert.match(el.innerHTML,/请至少填写一行/);
+app.dispatch('add');assert.equal(app.snapshot().rows.length,3);
+function fillRow(i,l){app.edit(i,'side',l.side);app.edit(i,'account',l.account);app.edit(i,'amount',String(l.amount))}
+item.lines.forEach((l,i)=>fillRow(i,l));
+app.dispatch('submit');assert(app.snapshot().result.correct);assert.equal(app.snapshot().answers.length,1);
+app.dispatch('submit');app.refresh();assert.equal(app.snapshot().answers.length,1); // cannot score twice
+assert.deepEqual(grades,[{id:item.id,kpId:item.kp,ok:true,score:100,total:100}]);
+assert(el.innerHTML.includes('标准分录'));assert(el.innerHTML.includes('本期')||el.innerHTML.includes('可抵扣'));
+app.dispatch('course');assert.deepEqual(course,{chapter:2,kpId:'kp02-1'});
+app.dispatch('next');assert.equal(app.snapshot().screen,'result');assert.equal(app.snapshot().wrongIds.length,0);
+app.dispatch('item:je-02-03');app.dispatch('reveal');assert.equal(app.snapshot().wrongIds.length,1);assert.match(el.innerHTML,/未评分/);
+app.dispatch('next');assert.match(el.innerHTML,/重练本轮 1 道/);assert.equal(grades.length,1,'viewing answer never scores');
+app.dispatch('retry');assert.equal(app.snapshot().id,'je-02-03');
+const retry=J.ITEMS.find(x=>x.id==='je-02-03');retry.lines.forEach((l,i)=>fillRow(i,l));app.dispatch('submit');assert(app.snapshot().result.correct);assert.equal(app.snapshot().wrongIds.length,0);
+app.dispatch('next');app.dispatch('catalog');assert.equal(app.snapshot().screen,'catalog');assert(navigates>0);assert.equal(grades.length,2);
+// Guard against accidental persistence, timers, network. Script executes in an isolated browser-like VM.
+const vm=require('node:vm'),source=fs.readFileSync(path.join(__dirname,'../docs/journal-entry.js'),'utf8');
+const blocked=()=>{throw Error('unexpected persistence/network/timer access')};
+const ctx=vm.createContext({console,localStorage:{getItem:blocked,setItem:blocked},fetch:blocked,setTimeout:blocked,setInterval:blocked});
+vm.runInContext(source,ctx);
+let isolated={innerHTML:'',querySelectorAll:()=>[],querySelector:()=>null};
+const a=ctx.CPAJournalEntry.mount(isolated);a.dispatch('item:je-27-01');a.dispatch('reveal');a.dispatch('next');
+assert.equal(a.snapshot().wrongIds.length,1);
+console.log('PASS: 44原创分录、19章、110借贷行；全部平衡、题号与旧ID无冲突、知识点/来源核验、精确金额、拆分合计、方向/金额/额外行识别、部分分、校验、交互、错题重练、零持久化。');

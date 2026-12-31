@@ -107,7 +107,7 @@
  q('The company paid rent. 的意思是？','公司支付了租金。',['公司收到了租金。','公司购买了存货。','公司取得了借款。'],'paid 是 pay 的过去式，rent 是租金。')
  ])
  ]},
- ja:{name:'日语',native:'日本語',level:'零基础 · N5方向',accent:'ja',description:'先掌握平假名和片假名，再学习礼貌表达、助词、动词与旅游场景；罗马音只作入门提示。',lessons:[
+ ja:{name:'日语',native:'日本語',level:'零基础 · N5方向',accent:'ja',description:'先学50音，再按词汇、语法、短句循序练习；有独立速查、听读、自测与23节入门课。',lessons:[
  lesson('ja-01','平假名：あ行、か行','能够认读两行共10个假名。','一个假名一般对应一个音拍。かきくけこ：k 加五个元音；先看假名，罗马音只是辅助。',[
  phrase('あ い う え お','五个元音','元音行。','a i u e o'),
  phrase('か き く け こ','か行','か行。','ka ki ku ke ko'),
@@ -246,12 +246,488 @@
  ])
  ]}
  };
+// Extended original Japanese foundation units (existing ja-01…ja-11 retained).
+ COURSES.ja.lessons.push(
+ lesson('ja-12','数字、时间与日期','能够辨认常用数字与时间问答。','日语数字遇到量词有时发生音变；四时读 よじ，七时读 しちじ，九时读 くじ。',[
+ phrase('一、二、三、四、五','1、2、3、4、5','','いち、に、さん、よん、ご · ichi, ni, san, yon, go'),
+ phrase('六、七、八、九、十','6、7、8、9、10','','ろく、なな、はち、きゅう、じゅう · roku, nana, hachi, kyū, jū'),
+ phrase('今、何時ですか。','现在几点？','','いま、なんじですか · ima, nanji desu ka'),
+ phrase('四時半です。','四点半。','四時读よじ，半读はん。','よじはんです · yoji han desu'),
+ phrase('月曜日に働きます。','星期一工作。','','げつようびに はたらきます · getsuyōbi ni hatarakimasu')
+ ],[
+ q('四時的正确读音是？','よじ',['よんじ','しじ','よんとき'],'四点说 よじ，不说 よんじ。'),
+ q('「今、何時ですか。」询问什么？','现在几点？',['今天星期几？','多少钱？','在哪里？'],'何時（なんじ）是询问时间。'),
+ q('「八」的常用读音是？','はち',['なな','ろく','ご'],'八读はち。'),
+ q('「月曜日」是？','星期一',['星期二','星期三','星期五'],'月曜日（げつようび）是星期一。')
+ ]),
+ lesson('ja-13','これ・それ・あれ：指示物品','理解说话双方距离与指示词。','これ靠近说话人；それ靠近听话人；あれ离双方都远。修饰名词要用この、その、あの。',[
+ phrase('これは本です。','这是书。','','これは ほんです · kore wa hon desu'),
+ phrase('それは何ですか。','那（你身边的）是什么？','','それは なんですか · sore wa nan desu ka'),
+ phrase('あれは駅です。','那边是车站。','','あれは えきです · are wa eki desu'),
+ phrase('この本は面白いです。','这本书很有趣。','','このほんは おもしろいです · kono hon wa omoshiroi desu'),
+ phrase('どれですか。','是哪一个？','','どれですか · dore desu ka')
+ ],[
+ q('指着自己手上的东西，应使用哪个指示代词？','これ',['それ','あれ','どれ'],'靠近说话人为 これ。'),
+ q('补全：___本は面白いです。（这本书）','この',['これ','ここ','どれ'],'修饰名词 本 需用 この。'),
+ q('「あれは駅です。」指的是？','远处那个是车站。',['这里是车站。','那是我的书。','车站在哪里？'],'あれ 指离双方都远的物品。'),
+ q('“哪一个？”应说？','どれですか。',['これです。','それです。','ここです。'],'どれ 用于询问物品。')
+ ]),
+ lesson('ja-14','形容词：い与な','理解形容词描述与修饰名词的区别。','い形容词直接修饰名词（高い店）；な形容词修饰名词加 な（静かな店）。作句末谓语通常都可接 です。',[
+ phrase('この店は高いです。','这家店价格高。','','このみせは たかいです · kono mise wa takai desu'),
+ phrase('安いコーヒー','便宜的咖啡','','やすいコーヒー · yasui kōhī'),
+ phrase('この部屋は静かです。','这个房间很安静。','','このへやは しずかです · kono heya wa shizuka desu'),
+ phrase('静かな場所','安静的地方','','しずかな ばしょ · shizuka na basho'),
+ phrase('コーヒーはおいしいです。','咖啡很好喝。','','kōhī wa oishii desu')
+ ],[
+ q('“安静的房间”正确表达是？','静かな部屋',['静かい部屋','静かの部屋','静かです部屋'],'静か 是な形容词，修饰名词用 な。'),
+ q('补全：安___コーヒー。','い',['な','の','で'],'安い 是い形容词，直接修饰名词。'),
+ q('「おいしい」表示？','美味的',['安静的','高的','便宜的'],'おいしい 可用于食物或饮品。'),
+ q('「この部屋は静かです。」的含义是？','这个房间很安静。',['这是我的房间。','这个房间很贵。','房间在哪里？'],'静か（しずか）是安静。')
+ ]),
+ lesson('ja-15','形容词否定与过去式','用礼貌形式描述“不是”和“以前是”。','い形容词：高い→高くない、高かった；な形容词：静か→静かではない、静かだった。い形容词的 いい 是例外：よくない、よかった。',[
+ phrase('今日は暑くないです。','今天不热。','','きょうは あつくないです · kyō wa atsukunai desu'),
+ phrase('昨日は暑かったです。','昨天很热。','','きのうは あつかったです · kinō wa atsukatta desu'),
+ phrase('部屋は静かではありません。','房间不安静。','','へやは しずかではありません · heya wa shizuka de wa arimasen'),
+ phrase('昨日は静かでした。','昨天很安静。','','きのうは しずかでした · kinō wa shizuka deshita'),
+ phrase('よかったです。','很好；太好了。','いい 的过去形是 よかった。','yokatta desu')
+ ],[
+ q('「暑い」的否定形式是？','暑くない',['暑いない','暑かった','暑かない'],'去掉词尾い，加くない。'),
+ q('“昨天很热”正确表达是？','昨日は暑かったです。',['昨日は暑くないです。','昨日は暑いです。','昨日は暑いでした。'],'い形容词过去为～かったです。'),
+ q('「静か」的礼貌过去肯定为？','静かでした。',['静かかったです。','静かないです。','静かではありません。'],'な形容词需用 でした 表示过去肯定。'),
+ q('「いい」的过去形式是？','よかった',['いかった','いいでした','よくない'],'いい 使用 よい 的词干变形。')
+ ]),
+ lesson('ja-16','あります・います：存在句','能够表达这里有物品或有人。','通常无生命物品用 あります，有生命且能活动的人、动物用 います。位置用 に，存在对象用 が。',[
+ phrase('机の上に本があります。','桌子上有书。','','つくえのうえに ほんが あります · tsukue no ue ni hon ga arimasu'),
+ phrase('部屋に猫がいます。','房间里有猫。','','へやに ねこが います · heya ni neko ga imasu'),
+ phrase('銀行は駅の近くにあります。','银行在车站附近。','','ぎんこうは えきのちかくに あります · ginkō wa eki no chikaku ni arimasu'),
+ phrase('友達は学校にいます。','朋友在学校。','','ともだちは がっこうに います · tomodachi wa gakkō ni imasu'),
+ phrase('水はありますか。','有水吗？','','みずは ありますか · mizu wa arimasu ka')
+ ],[
+ q('房间里有猫，应使用？','猫がいます。',['猫があります。','猫をいます。','猫は飲みます。'],'动物通常使用 います 表示存在。'),
+ q('补全：机の上___本があります。','に',['を','で','の'],'存在地点一般用 に。'),
+ q('“桌子上面”正确表达是？','机の上',['机を上','机で上','机が上'],'の 连接位置名词，机の上。'),
+ q('「水はありますか。」表示什么？','有水吗？',['在喝水吗？','水在哪里？','水要多少钱？'],'ありますか 询问物品存在。')
+ ]),
+ lesson('ja-17','动词分组与て形','掌握常见て形并理解用途。','五段动词按辞书形词尾变换：う・つ・る→って；む・ぶ・ぬ→んで；く→いて（行く→行って）；ぐ→いで；す→して。一段去る加て，する→して，来る→来て。',[
+ phrase('書く → 書いて','写 → て形','','かく → かいて · kaku → kaite'),
+ phrase('飲む → 飲んで','喝 → て形','','のむ → のんで · nomu → nonde'),
+ phrase('買う → 買って','买 → て形','','かう → かって · kau → katte'),
+ phrase('食べる → 食べて','吃 → て形','','たべる → たべて · taberu → tabete'),
+ phrase('行く → 行って','去 → て形','特殊变化。','いく → いって · iku → itte'),
+ phrase('する → して／来る → 来て','做／来 → て形','','suru → shite / kuru → kite')
+ ],[
+ q('「飲む」的て形是？','飲んで',['飲って','飲みて','飲いて'],'む结尾五段动词变为 んで。'),
+ q('「行く」的て形是？','行って',['行いて','行きて','行んで'],'行く 是例外，变为 行って。'),
+ q('「食べる」的て形是？','食べて',['食べって','食べんで','食べいて'],'一段动词去る加て。'),
+ q('「書く」的て形是？','書いて',['書って','書んで','書きて'],'く结尾五段动词通常变为 いて。')
+ ]),
+ lesson('ja-18','てください・ています','能够提出请求及描述正在进行的动作。','动词て形＋ください 表示请做某事；て形＋います 可表示正在进行、持续状态或习惯，需结合语境。',[
+ phrase('少し待ってください。','请稍等一下。','','すこし まってください · sukoshi matte kudasai'),
+ phrase('もう一度言ってください。','请再说一遍。','','もういちど いってください · mō ichido itte kudasai'),
+ phrase('今、日本語を勉強しています。','现在正在学日语。','','いま、にほんごを べんきょうしています · ima, nihongo o benkyō shiteimasu'),
+ phrase('友達と話しています。','正在和朋友说话。','','ともだちと はなしています · tomodachi to hanashiteimasu'),
+ phrase('IDを見せてください。','请出示证件。','','アイディーを みせてください · aidī o misete kudasai')
+ ],[
+ q('“请稍等一下”正确表达是？','少し待ってください。',['少し待ちますか。','少し待ちました。','少し待っていません。'],'待つ的て形是待って，加ください表示请求。'),
+ q('补全：今、日本語を勉強___います。','して',['します','した','しない'],'して＋います 表示正在进行。'),
+ q('「もう一度言ってください。」表示？','请再说一遍。',['请写下来。','请稍等。','请出示证件。'],'もう一度 表示再一次。'),
+ q('「友達と話しています。」中 と 的作用？','表示一起做事的对象',['标记时间','标记动作直接对象','标记目的地'],'友達と 表示与朋友一起说话。')
+ ]),
+ lesson('ja-19','たい・好き：表达喜好与愿望','介绍想做什么、喜欢什么。','动词ます去掉ます＋たい（如飲みたい）；名词＋が好きです（表示喜欢）。喜欢和愿望是不同结构。',[
+ phrase('日本に行きたいです。','我想去日本。','','にほんに いきたいです · nihon ni ikitai desu'),
+ phrase('水を飲みたいです。','我想喝水。','','みずを のみたいです · mizu o nomitai desu'),
+ phrase('コーヒーが好きです。','我喜欢咖啡。','','kōhī ga suki desu'),
+ phrase('魚があまり好きではありません。','不太喜欢鱼。','','さかなが あまり すきではありません · sakana ga amari suki de wa arimasen'),
+ phrase('何を食べたいですか。','想吃什么？','','なにを たべたいですか · nani o tabetai desu ka')
+ ],[
+ q('“我想喝水”应选？','水を飲みたいです。',['水を飲みました。','水がありません。','水を飲みません。'],'飲みます 去掉ます＋たい。'),
+ q('补全：コーヒー___好きです。','が',['を','に','で'],'初级常用 Nが好きです。'),
+ q('「日本に行きたいです。」意思是？','想去日本。',['去了日本。','不去日本。','想喝咖啡。'],'行きたい 是想去。'),
+ q('「あまり好きではありません。」表示？','不太喜欢。',['特别喜欢。','正在买。','不知道。'],'あまり 与否定形式配合，表示“不太”。')
+ ]),
+ lesson('ja-20','许可与禁止：てもいい・てはいけない','在公共场所、店里礼貌询问规则。','て形＋もいいですか：可以……吗；て形＋はいけません：不可以……。注意 は 作为助词读 wa。',[
+ phrase('ここで写真を撮ってもいいですか。','可以在这里拍照吗？','','ここで しゃしんを とってもいいですか · koko de shashin o totte mo ii desu ka'),
+ phrase('ここで食べてもいいです。','可以在这里吃。','','ここで たべてもいいです · koko de tabete mo ii desu'),
+ phrase('ここでたばこを吸ってはいけません。','这里不可以吸烟。','','ここで たばこを すってはいけません · koko de tabako o sutte wa ikemasen'),
+ phrase('入ってもいいですか。','可以进去吗？','','はいってもいいですか · haitte mo ii desu ka'),
+ phrase('触ってはいけません。','不可以触碰。','','さわってはいけません · sawatte wa ikemasen')
+ ],[
+ q('“可以进去吗？”正确表达是？','入ってもいいですか。',['入ってはいけません。','入りました。','入りません。'],'てもいいですか 用于询问许可。'),
+ q('「触ってはいけません。」表示？','不可以触碰。',['可以触碰。','请触碰。','正在触碰。'],'てはいけません 表禁止。'),
+ q('补全：写真を撮って___いいですか。','も',['は','を','が'],'许可结构是 ～てもいい。'),
+ q('“在这里可以吃”是哪句？','ここで食べてもいいです。',['ここで食べてはいけません。','食べませんでした。','ここに食べます。'],'で 表动作场所，てもいい 表许可。')
+ ]),
+ lesson('ja-21','交通、地点与问路','用基础句式在旅行中询问路线。','ここ／そこ／あそこ／どこ 指地点。～まで 表终点；～から 表起点。に 可表示目的地，で 表交通方式。',[
+ phrase('駅はどこですか。','车站在哪里？','','えきは どこですか · eki wa doko desu ka'),
+ phrase('ここから駅まで歩きます。','从这里走到车站。','','ここから えきまで あるきます · koko kara eki made arukimasu'),
+ phrase('電車で行きます。','坐电车去。','','でんしゃで いきます · densha de ikimasu'),
+ phrase('右に曲がってください。','请右转。','','みぎに まがってください · migi ni magatte kudasai'),
+ phrase('まっすぐ行ってください。','请直走。','','まっすぐ いってください · massugu itte kudasai')
+ ],[
+ q('「駅はどこですか。」在问什么？','车站在哪里？',['车站几点开放？','车票多少钱？','如何结账？'],'どこ 询问地点。'),
+ q('补全：電車___行きます。','で',['に','を','が'],'で 表示交通方式。'),
+ q('「右に曲がってください。」指示？','请右转。',['请左转。','请直走。','请停下。'],'右（みぎ）是右边。'),
+ q('从这里到车站：ここ___駅まで。','から',['まで','で','の'],'から 表起点，まで 表终点。')
+ ]),
+ lesson('ja-22','から・そして・でも：连接句子','学习连接原因、顺承和转折，表达完整意思。','から 可以接在原因句后，表示因为；そして 连接顺序或并列；でも 常在句首表达转折。',[
+ phrase('雨ですから、行きません。','因为下雨，所以不去。','','あめですから、いきません · ame desu kara, ikimasen'),
+ phrase('勉強します。そして、寝ます。','学习。然后睡觉。','','べんきょうします。そして、ねます · benkyō shimasu. soshite, nemasu'),
+ phrase('安いです。でも、おいしいです。','便宜，但是好喝。','','やすいです。でも、おいしいです · yasui desu. demo, oishii desu'),
+ phrase('時間がありませんから、帰ります。','因为没有时间，所以回去。','','じかんがありませんから、かえります · jikan ga arimasen kara, kaerimasu'),
+ phrase('日本語は難しいです。でも、好きです。','日语很难，但我喜欢。','','にほんごは むずかしいです。でも、すきです · nihongo wa muzukashii desu. demo, suki desu')
+ ],[
+ q('“但是”常用哪个句首连接词？','でも',['そして','まで','から'],'でも 表转折。'),
+ q('补全：雨です___、行きません。','から',['まで','そして','を'],'句末 から 可以表示原因。'),
+ q('「そして」常用于？','承接或并列',['表示否定','询问价格','表示物品位置'],'そして 表示然后或而且。'),
+ q('「時間がありませんから、帰ります。」表示？','因为没时间，所以回去。',['因为下雨，所以回去。','我有很多时间。','我正去车站。'],'時間がありません 表示没有时间。')
+ ]),
+ lesson('ja-23','综合情景：旅行与咖啡店','把问候、地点、请求、价格和喜好连成完整对话。','真实对话不必逐字对应中文。先抓住场景目的，再用礼貌句型完成交流。',[
+ phrase('すみません、駅はどこですか。','打扰一下，车站在哪里？','','sumimasen, eki wa doko desu ka'),
+ phrase('右に曲がってください。','请右转。','','migi ni magatte kudasai'),
+ phrase('こんにちは。コーヒーを一つください。','您好。请给我一杯咖啡。','','konnichiwa. kōhī o hitotsu kudasai'),
+ phrase('砂糖は入れません。','不加糖。','','さとうは いれません · satō wa iremasen'),
+ phrase('お会計をお願いします。','请结账。','','okaikei o onegaishimasu'),
+ phrase('ありがとうございます。また来ます。','谢谢。我还会来。','','arigatō gozaimasu. mata kimasu')
+ ],[
+ q('问路前礼貌搭话，适合的词是？','すみません。',['さようなら。','おやすみなさい。','はい。'],'すみません 可用于引起注意。'),
+ q('顾客希望买一杯咖啡，应该说？','コーヒーを一つください。',['コーヒーを飲みました。','これは駅です。','仕事に行きます。'],'～をください 适合点单请求。'),
+ q('「砂糖は入れません。」表示？','不加糖。',['加很多糖。','不喝咖啡。','需要结账。'],'砂糖（さとう）指糖，入れません 表示不加。'),
+ q('对方帮忙后表示感谢，应该说？','ありがとうございます。',['いくらですか。','何時ですか。','待ってください。'],'ありがとうございます 是礼貌的感谢表达。')
+ ])
+ );
+
+/* MIT-licensed source data integrated locally; no SDK/runtime script or network requests.
+ * Source: https://github.com/WaniKani/WanaKana/tree/63a00b5 (src/utils/kanaToRomajiMap.js)
+ * Modern basic + voiced kana mapping subset; obsolete kana / transcription excluded.
+The MIT License (MIT)
+
+Copyright (c) 2013 WaniKani Community Github
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the "Software"), to deal in
+the Software without restriction, including without limitation the rights to
+use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software is furnished to do so,
+subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS
+FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
+COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+ */
+ const JA_BASIC_MAP={"あ":"a","い":"i","う":"u","え":"e","お":"o","か":"ka","き":"ki","く":"ku","け":"ke","こ":"ko","さ":"sa","し":"shi","す":"su","せ":"se","そ":"so","た":"ta","ち":"chi","つ":"tsu","て":"te","と":"to","な":"na","に":"ni","ぬ":"nu","ね":"ne","の":"no","は":"ha","ひ":"hi","ふ":"fu","へ":"he","ほ":"ho","ま":"ma","み":"mi","む":"mu","め":"me","も":"mo","や":"ya","ゆ":"yu","よ":"yo","ら":"ra","り":"ri","る":"ru","れ":"re","ろ":"ro","わ":"wa","を":"wo","ん":"n","が":"ga","ぎ":"gi","ぐ":"gu","げ":"ge","ご":"go","ざ":"za","じ":"ji","ず":"zu","ぜ":"ze","ぞ":"zo","だ":"da","ぢ":"ji","づ":"zu","で":"de","ど":"do","ば":"ba","び":"bi","ぶ":"bu","べ":"be","ぼ":"bo","ぱ":"pa","ぴ":"pi","ぷ":"pu","ぺ":"pe","ぽ":"po"};
+ /* Source: https://github.com/ilpoo/kana-chart/tree/16136cc (src/syllabary.ts)
+  * Visual-confusion suggestions only, filtered to standard modern kana; not its code,
+  * fonts, stroke assets, frequency data or external services.
+MIT License
+
+Copyright (c) 2016 https://github.com/ilpoo/
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+ */
+ const JA_SIMILAR={"あ":{"h":["お"],"k":["ま","や"]},"い":{"h":["り"],"k":[]},"う":{"h":[],"k":["わ"]},"お":{"h":["あ"],"k":["ほ"]},"や":{"h":[],"k":["ま","あ"]},"ゆ":{"h":[],"k":["こ"]},"よ":{"h":["な","は","ほ","ば","ぼ"],"k":["ゆ","こ"]},"か":{"h":["が"],"k":["く","け","た","が"]},"き":{"h":["さ","ざ","ち","ぎ"],"k":["ぎ"]},"く":{"h":["ぐ"],"k":["か","け","た","ふ","わ"]},"け":{"h":["は","げ"],"k":["か","く","た","げ"]},"こ":{"h":["に","ご","た"],"k":["ゆ","ご"]},"が":{"h":["か"],"k":["か","ぐ","だ"]},"ぎ":{"h":["さ","ざ","ち","き"],"k":["き"]},"ぐ":{"h":["く"],"k":["く","げ","が","だ","ぶ"]},"げ":{"h":["ば","け"],"k":["け","ぐ"]},"ご":{"h":["に","こ","だ"],"k":["こ"]},"さ":{"h":["ざ","ち","き","ぎ"],"k":["ざ"]},"し":{"h":["じ"],"k":["じ","そ","つ","ん","の"]},"す":{"h":["ず"],"k":["ず","ぬ","ふ"]},"せ":{"h":["ぜ"],"k":["ぜ"]},"そ":{"h":["ぞ"],"k":["ぞ","し","つ","ん","の"]},"ざ":{"h":["さ","ち","き","ぎ"],"k":["さ"]},"じ":{"h":["し"],"k":["し","ぞ","つ"]},"ず":{"h":["す"],"k":["す"]},"ぜ":{"h":["せ"],"k":["せ"]},"ぞ":{"h":["そ"],"k":["そ"]},"た":{"h":["だ","こ","に"],"k":["だ","か","く","け","ぬ"]},"ち":{"h":["ぢ","さ","ざ","き","ぎ"],"k":[]},"つ":{"h":["づ"],"k":["し","じ","そ","ぞ","の"]},"て":{"h":["で"],"k":["で"]},"と":{"h":["ど"],"k":["ど"]},"だ":{"h":["た","ご","に"],"k":["た","が","ぐ"]},"ぢ":{"h":["ち"],"k":[]},"づ":{"h":["つ"],"k":[]},"で":{"h":["て"],"k":["て"]},"ど":{"h":["と"],"k":["と"]},"ん":{"h":[],"k":["そ","つ","し","の","め"]},"な":{"h":["は","ほ","ば","ぼ","ぱ"],"k":[]},"に":{"h":["こ","ご","た"],"k":[]},"ぬ":{"h":["ね","の","め"],"k":["た","ふ","を","す"]},"ね":{"h":["ぬ","れ","わ"],"k":[]},"の":{"h":["ぬ","め"],"k":["し","そ","つ","ん","め"]},"は":{"h":["ば","ぱ","な","ほ","ぼ"],"k":["ば","ぱ"]},"ひ":{"h":["び","ぴ"],"k":["び","ぴ"]},"ふ":{"h":["ぶ","ぷ"],"k":["ぶ","ぷ","を","わ","ら"]},"へ":{"h":["べ","ぺ"],"k":["べ","ぺ"]},"ほ":{"h":["ば","ぱ","な","は","ぼ"],"k":["ぼ","ぽ"]},"ば":{"h":["は","ぱ","な","ほ","ぼ"],"k":["は","ぱ"]},"び":{"h":["ひ","ぴ"],"k":["ひ","ぴ"]},"ぶ":{"h":["ふ","ぷ"],"k":["ふ","ぷ","ず","ぐ"]},"べ":{"h":["へ","ぺ"],"k":["へ","ぺ"]},"ぼ":{"h":["ほ","ぽ","な","は","ば"],"k":["ほ","ぽ"]},"ぱ":{"h":["は","ば","な","ほ","ぼ"],"k":["は","ば"]},"ぴ":{"h":["ひ","び"],"k":["ひ","び"]},"ぷ":{"h":["ふ","ぶ"],"k":["ふ","ぶ"]},"ぺ":{"h":["へ","べ"],"k":["へ","べ"]},"ぽ":{"h":["ほ","ぼ","な","は","ば"],"k":["ほ","ぼ"]},"ま":{"h":["な","は","ほ","ば","ぼ"],"k":["あ","や","む"]},"む":{"h":[],"k":["ま"]},"め":{"h":["の","ぬ"],"k":["そ","ん","の"]},"ら":{"h":["ち"],"k":["を","わ","ふ"]},"り":{"h":["い"],"k":[]},"る":{"h":["ろ"],"k":["れ"]},"れ":{"h":["ね","わ"],"k":["る"]},"ろ":{"h":["る"],"k":[]},"わ":{"h":["ね","れ"],"k":["う","を","ら","ふ"]},"を":{"h":[],"k":["ら","わ","ふ"]}};
+ const toKata=h=>[...h].map(c=>c>='ぁ'&&c<='ゖ'?String.fromCodePoint(c.codePointAt(0)+0x60):c).join('');
+ const JA_CHART_ROWS=[
+ ['あ行','あいうえお'],['か行','かきくけこ'],['さ行','さしすせそ'],['た行','たちつてと'],['な行','なにぬねの'],['は行','はひふへほ'],['ま行','まみむめも'],['や行','や・ゆ・よ'],['ら行','らりるれろ'],['わ行','わ・・・を'],['拨音','ん・・・・']
+ ];
+ const JA_VOICED_ROWS=[['が行','がぎぐげご'],['ざ行','ざじずぜぞ'],['だ行','だぢづでど'],['ば行','ばびぶべぼ'],['ぱ行','ぱぴぷぺぽ']];
+ const JA_YOON_BASE=[['き','ky'],['し','sh'],['ち','ch'],['に','ny'],['ひ','hy'],['み','my'],['り','ry'],['ぎ','gy'],['じ','j'],['び','by'],['ぴ','py']];
+ const kanaEntry=(h,kind,r)=>({h,k:toKata(h),kind,r:r||JA_BASIC_MAP[h],hint:h==='を'?'を／ヲ 常用作助词，通常读 o，输入法通常键入 wo。':h==='は'?'作为助词时读 wa；假名本身读 ha。':h==='へ'?'作为方向助词时读 e；假名本身读 he。':h==='ぢ'?'现代日语通常与 じ 同音，输入区分 di。':h==='づ'?'现代日语通常与 ず 同音，输入区分 du。':h==='ん'?'独立占一个音拍；发音随邻音变化。':h==='し'?'Hepburn 罗马音 shi。':h==='ち'?'Hepburn 罗马音 chi。':h==='つ'?'Hepburn 罗马音 tsu，注意与小っ不同。':h==='ふ'?'Hepburn 罗马音 fu。':kind==='yoon'?'小ゃ／ゅ／ょ和前音组合，整体只占一拍。':''});
+ const JA_KANA=[
+  ...JA_CHART_ROWS.flatMap(([,chars])=>[...chars].filter(c=>c!=='・').map(c=>kanaEntry(c,'basic'))),
+  ...JA_VOICED_ROWS.flatMap(([,chars])=>[...chars].map(c=>kanaEntry(c,'voiced'))),
+  ...JA_YOON_BASE.flatMap(([base,r])=>['ゃ','ゅ','ょ'].map((small,i)=>kanaEntry(base+small,'yoon',r+['a','u','o'][i]))),
+ ];
+ const JA_KANA_BY_H=Object.fromEntries(JA_KANA.map(x=>[x.h,x]));
+ // Ordinary sounds with no meaning change. Transcription aliases not used for grading.
+ const kanaReading=e=>e.h==='を'?'o（输入 wo）':e.r;
+ const JA_SOUND_RULES=[
+ {title:'拨音 ん／ン',ex:'ほん（hon，书）',note:'单独占一拍；在元音或 y 前用 n’ 表示边界，例如 しんよう（shin’yō，信用）。'},
+ {title:'促音 っ／ッ',ex:'きて（kite，来）⇄ きって（kitte，邮票）',note:'小っ占一拍，停顿后接下一个辅音，罗马音常用双辅音。不要把它读成大つ tsu。'},
+ {title:'长音 ー、ああ、いい、うう等',ex:'おばさん（obasan，阿姨）⇄ おばあさん（obāsan，奶奶）',note:'长元音多持续一拍。平假名的长音可能以相邻元音写出，如 おお／おう、ええ／えい，需按具体单词记忆。片假名通常用长音符 ー，如 コーヒー（kōhī）。'},
+ {title:'拗音 きゃ／キャ 等',ex:'きや（kiya，两个音拍）⇄ きゃ（kya，一个音拍）',note:'小ゃ、小ゅ、小ょ组成一个音拍，不单独读 ya、yu、yo。较少见的ぢゃ・ぢゅ・ぢょ通常和じゃ・じゅ・じょ同音，初学先认识常用33组。'},
+ {title:'外来词常见扩展（了解即可）',ex:'ティ ti、ディ di、ファ fa、フィ fi、フェ fe、フォ fo、ウィ wi、ウェ we、ウォ wo、ヴ vu',note:'适应外文人名和外来词，不计入基础46音；先掌握基本表再学。'}
+ ];
+
+ // Original beginner word lists: readings are explicit; romanization derives from MIT mapping.
+ const vocabGroup=(id,title,rows)=>({id,title,entries:rows.trim().split('\n').map(line=>{
+  const [text,reading,meaning]=line.split('|');return {text,reading,meaning};
+ })});
+ const JA_VOCAB=[
+ vocabGroup('people','人物与称呼',`
+私|わたし|我
+あなた|あなた|你
+人|ひと|人
+友達|ともだち|朋友
+先生|せんせい|老师
+学生|がくせい|学生
+会社員|かいしゃいん|公司职员
+家族|かぞく|家人
+父|ちち|（自己的）爸爸
+母|はは|（自己的）妈妈
+兄|あに|（自己的）哥哥
+姉|あね|（自己的）姐姐
+子供|こども|孩子
+男の人|おとこのひと|男子
+女の人|おんなのひと|女子
+`),
+ vocabGroup('number','数字与数量',`
+零|れい|零
+一|いち|一
+二|に|二
+三|さん|三
+四|よん|四
+五|ご|五
+六|ろく|六
+七|なな|七
+八|はち|八
+九|きゅう|九
+十|じゅう|十
+百|ひゃく|百
+千|せん|千
+一つ|ひとつ|一个（通用计数）
+二つ|ふたつ|两个（通用计数）
+`),
+ vocabGroup('time','日期与时间',`
+今日|きょう|今天
+昨日|きのう|昨天
+明日|あした|明天
+朝|あさ|早晨
+昼|ひる|白天／中午
+夜|よる|夜晚
+今|いま|现在
+時間|じかん|时间
+毎日|まいにち|每天
+週末|しゅうまつ|周末
+月曜日|げつようび|星期一
+火曜日|かようび|星期二
+水曜日|すいようび|星期三
+木曜日|もくようび|星期四
+金曜日|きんようび|星期五
+土曜日|どようび|星期六
+日曜日|にちようび|星期日
+`),
+ vocabGroup('food','饮食与咖啡',`
+水|みず|水
+お茶|おちゃ|茶
+コーヒー|コーヒー|咖啡
+牛乳|ぎゅうにゅう|牛奶
+砂糖|さとう|糖
+パン|パン|面包
+ご飯|ごはん|饭
+肉|にく|肉
+魚|さかな|鱼
+卵|たまご|鸡蛋
+野菜|やさい|蔬菜
+果物|くだもの|水果
+りんご|りんご|苹果
+朝ご飯|あさごはん|早餐
+晩ご飯|ばんごはん|晚餐
+`),
+ vocabGroup('place','地点与方向',`
+家|いえ|家
+学校|がっこう|学校
+会社|かいしゃ|公司
+店|みせ|店铺
+駅|えき|车站
+銀行|ぎんこう|银行
+病院|びょういん|医院
+空港|くうこう|机场
+ホテル|ホテル|酒店
+トイレ|トイレ|卫生间
+右|みぎ|右边
+左|ひだり|左边
+前|まえ|前面
+後ろ|うしろ|后面
+近く|ちかく|附近
+`),
+ vocabGroup('transport','交通与旅行',`
+電車|でんしゃ|电车
+バス|バス|公交车
+地下鉄|ちかてつ|地铁
+タクシー|タクシー|出租车
+自転車|じてんしゃ|自行车
+車|くるま|汽车
+飛行機|ひこうき|飞机
+切符|きっぷ|车票
+地図|ちず|地图
+旅行|りょこう|旅行
+入口|いりぐち|入口
+出口|でぐち|出口
+荷物|にもつ|行李
+道|みち|道路
+乗り場|のりば|乘车处
+`),
+ vocabGroup('verbs','日常动词（辞书形）',`
+行く|いく|去
+来る|くる|来
+帰る|かえる|返回
+食べる|たべる|吃
+飲む|のむ|喝
+見る|みる|看
+聞く|きく|听／询问
+話す|はなす|说话
+読む|よむ|读
+書く|かく|写
+買う|かう|买
+使う|つかう|使用
+起きる|おきる|起床
+寝る|ねる|睡
+勉強する|べんきょうする|学习
+働く|はたらく|工作
+`),
+ vocabGroup('adj','常用形容词',`
+大きい|おおきい|大的
+小さい|ちいさい|小的
+高い|たかい|高的／贵的
+安い|やすい|便宜的
+新しい|あたらしい|新的
+古い|ふるい|旧的
+おいしい|おいしい|美味的
+暑い|あつい|炎热的（天气）
+寒い|さむい|寒冷的（天气）
+熱い|あつい|烫的（物体）
+冷たい|つめたい|冰凉的
+難しい|むずかしい|困难的
+易しい|やさしい|容易的
+静か|しずか|安静的（な）
+便利|べんり|方便的（な）
+元気|げんき|有精神的（な）
+`),
+ vocabGroup('objects','生活与学习物品',`
+本|ほん|书
+辞書|じしょ|词典
+ノート|ノート|笔记本
+鉛筆|えんぴつ|铅笔
+机|つくえ|桌子
+椅子|いす|椅子
+部屋|へや|房间
+窓|まど|窗户
+傘|かさ|伞
+電話|でんわ|电话
+携帯電話|けいたいでんわ|手机
+時計|とけい|钟表
+鞄|かばん|包
+鍵|かぎ|钥匙
+写真|しゃしん|照片
+`),
+ vocabGroup('shopping','购物、付款与店铺',`
+値段|ねだん|价格
+お金|おかね|钱
+円|えん|日元
+現金|げんきん|现金
+カード|カード|卡
+会計|かいけい|会计／结账（按语境）
+店員|てんいん|店员
+客|きゃく|顾客
+商品|しょうひん|商品
+注文|ちゅうもん|订单
+レシート|レシート|购物小票
+袋|ふくろ|袋子
+色|いろ|颜色
+サイズ|サイズ|尺寸
+財布|さいふ|钱包
+`),
+ vocabGroup('daily','日常抽象名词',`
+名前|なまえ|名字
+日本|にほん|日本
+中国|ちゅうごく|中国
+日本語|にほんご|日语
+英語|えいご|英语
+仕事|しごと|工作
+勉強|べんきょう|学习
+趣味|しゅみ|爱好
+音楽|おんがく|音乐
+映画|えいが|电影
+天気|てんき|天气
+雨|あめ|雨
+雪|ゆき|雪
+問題|もんだい|问题／题目
+答え|こたえ|答案
+`),
+ vocabGroup('accounting','财经与咖啡店（兴趣拓展）',`
+売上|うりあげ|销售额
+利益|りえき|利润
+原価|げんか|成本（产品等原价）
+費用|ひよう|费用
+現金|げんきん|现金
+資産|しさん|资产
+負債|ふさい|负债
+在庫|ざいこ|库存
+帳簿|ちょうぼ|账簿
+領収書|りょうしゅうしょ|收据
+コーヒー豆|コーヒーまめ|咖啡豆
+焙煎|ばいせん|烘焙
+豆|まめ|豆
+牛乳|ぎゅうにゅう|牛奶
+氷|こおり|冰
+`)
+ ];
+ const toHira=text=>[...text].map(c=>c>='ァ'&&c<='ヶ'?String.fromCodePoint(c.codePointAt(0)-0x60):c).join('');
+ // Display-only romanization for explicit kana word readings. Uses modern WanaKana-derived mappings.
+ function romanizeKana(text){
+  const h=toHira(text),out=[];let double=false;
+  for(let i=0;i<h.length;i++){
+   const c=h[i];
+   if(c==='っ'){double=true;continue}
+   if(c==='ー'){const prev=out.at(-1)||'';const v=prev.match(/[aeiou]$/)?.[0];out.push(v||'ー');continue}
+   let token=JA_KANA_BY_H[h.slice(i,i+2)]?.r;
+   if(token)i++;else token=JA_BASIC_MAP[c]||c;
+   if(c==='ん'&&/[あいうえおやゆよ]/.test(h[i+1]||''))token="n'";
+   if(double){token=(token.startsWith('ch')?'t':token[0])+token;double=false}
+   out.push(token);
+  }
+  return out.join('');
+ }
+ const JA_GRAMMAR=[
+ ['ja-08','名词句','A は B です／ですか／ではありません'],
+ ['ja-09','对象・目的地・场所','NをV／Nに行く／NでV'],
+ ['ja-11','礼貌动词四形','ます／ません／ました／ませんでした'],
+ ['ja-13','指示代词','これ／それ／あれ／どれ；この＋名词'],
+ ['ja-14','形容词','い形容词＋名词／な形容词＋な＋名词'],
+ ['ja-15','形容词否定和过去','～くない／～かった／～ではありません／～でした'],
+ ['ja-16','存在句','場所にNがあります／人や动物がいます'],
+ ['ja-17','动词て形','五段变音／一段去る＋て／特殊动词'],
+ ['ja-18','请求・进行','～てください／～ています'],
+ ['ja-19','愿望与喜好','动词ます词干＋たい／Nが好きです'],
+ ['ja-20','许可与禁止','～てもいいですか／～てはいけません'],
+ ['ja-21','移动・范围','～から／～まで／交通手段で'],
+ ['ja-22','原因、并列和转折','～から／そして／でも']
+ ];
+ // Scene-based short-sentence library uses the same previously authored course examples.
+ const JA_PHRASE_GROUPS=[
+ ['greeting','寒暄与礼貌','ja-07'],['intro','自我介绍','ja-08'],['daily','日常动作','ja-09'],['shopping','点单与购物','ja-10'],['time','时间与安排','ja-12'],['places','描述位置','ja-16'],['request','常用请求','ja-18'],['wish','愿望和喜好','ja-19'],['rules','询问许可','ja-20'],['travel','出行问路','ja-21'],['conversation','完整场景','ja-23']
+ ].map(([id,title,lessonId])=>({id,title,entries:COURSES.ja.lessons.find(l=>l.id===lessonId).phrases}));
+
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const shuffle=(arr,random=Math.random)=>{let a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
  const allCounts=course=>({lessons:course.lessons.length,phrases:course.lessons.reduce((n,l)=>n+l.phrases.length,0),questions:course.lessons.reduce((n,l)=>n+l.questions.length,0)});
  // Data/state stay in JS memory only. No access to the accounting app store, credentials, sync or localStorage.
  function mount(el,opts={}){
-  const state={screen:'catalog',lang:null,lesson:null,index:0,selected:null,revealed:false,right:0,wrong:[],run:[],roundOptions:[],completed:new Set()};
+  const state={screen:'catalog',lang:null,lesson:null,index:0,selected:null,revealed:false,right:0,wrong:[],run:[],roundOptions:[],completed:new Set(),chartGroup:'basic',chartScript:'both',showRomaji:true,kanaSelected:null,vocabGroup:'people',phraseGroup:'greeting',vocabQuery:'',phraseQuery:'',hideMeaning:false,drill:null,audioTexts:[],audioMessage:''};
   const action=(name,label,cls='btn',extra='')=>'<button type="button" class="'+cls+'" data-la="'+name+'" '+extra+'>'+label+'</button>';
   function overview(){
    const cards=Object.entries(COURSES).map(([id,c])=>{
@@ -263,12 +739,115 @@
   function path(){
    const c=COURSES[state.lang],id=state.lang;
    const count=allCounts(c);
-   return '<div class="lg-title">'+action('catalog','‹ 语言学习','linkbtn')+'<h1>'+esc(c.name)+'课程 <span class="muted">'+esc(c.native)+'</span></h1><p class="muted">'+count.lessons+' 节 · '+esc(c.level)+' · 可自由选择，不强制打卡。</p></div><div class="lg-path">'+c.lessons.map((l,i)=>'<button type="button" class="lg-path-item" data-la="lesson:'+i+'"><span class="lg-step">'+(state.completed.has(l.id)?'✓':String(i+1).padStart(2,'0'))+'</span><span class="lg-path-body"><b>'+esc(l.title)+'</b><span>'+esc(l.objective)+'</span><small>'+l.phrases.length+' 个词句 · '+l.questions.length+' 道练习'+(state.completed.has(l.id)?' · 本次已练习':'')+'</small></span><span aria-hidden="true" class="lg-chevron">›</span></button>').join('')+'</div>';
+   return '<div class="lg-title">'+action('catalog','‹ 语言学习','linkbtn')+'<h1>'+esc(c.name)+'课程 <span class="muted">'+esc(c.native)+'</span></h1><p class="muted">'+count.lessons+' 节 · '+esc(c.level)+' · 可自由选择，不强制打卡。</p></div>'+(id==='ja'?jaHub()+'<h2 class="lg-path-heading">循序课程 · 建议按顺序学习</h2>':'')+'<div class="lg-path">'+c.lessons.map((l,i)=>(id==='ja'&&[0,6,11,16,20].includes(i)?'<h3 class="lg-stage">'+esc(({0:'阶段一 · 假名认读',6:'阶段二 · 基础表达',11:'阶段三 · 数字与句型',16:'阶段四 · 动词和进阶句型',20:'阶段五 · 情景综合'})[i])+'</h3>':'')+'<button type="button" class="lg-path-item" data-la="lesson:'+i+'"><span class="lg-step">'+(state.completed.has(l.id)?'✓':String(i+1).padStart(2,'0'))+'</span><span class="lg-path-body"><b>'+esc(l.title)+'</b><span>'+esc(l.objective)+'</span><small>'+l.phrases.length+' 个词句 · '+l.questions.length+' 道练习'+(state.completed.has(l.id)?' · 本次已练习':'')+'</small></span><span aria-hidden="true" class="lg-chevron">›</span></button>').join('')+'</div>';
   }
+  function jaHub(){
+   return '<section class="lg-ja-hero card"><span class="badge red">从零开始</span><h2>第一步，从50音开始</h2><p>先认平假名，再认片假名。会读后用单词巩固；语法用短句理解，不必一开始背复杂规则。</p>'+action('chart','打开50音图 ›','btn full')+'<div class="lg-ja-tools">'+[
+    ['vocab','単語','单词库',JA_VOCAB.reduce((n,g)=>n+g.entries.length,0)+'词 · 分类记忆、自测'],
+    ['grammar','文法','语法地图',JA_GRAMMAR.length+'个结构 · 对比与实例'],
+    ['phrases','会話','短句与会话',JA_PHRASE_GROUPS.length+'个场景 · 看读音、口语练习']
+   ].map(([act,glyph,title,description])=>'<button class="lg-ja-tool" type="button" data-la="'+act+'"><span lang="ja">'+glyph+'</span><b>'+title+'</b><small>'+description+'</small></button>').join('')+'</div></section>';
+  }
+  const jaBack=(title,subtitle='')=>'<div class="lg-title">'+action('path','‹ 日语课程','linkbtn')+'<h1>'+esc(title)+'</h1><p class="muted">'+esc(subtitle)+'</p></div>';
+  function audioButton(text,label='听读'){
+   const i=state.audioTexts.push(String(text))-1;
+   return action('speak:'+i,'<span aria-hidden="true">◖))</span> '+esc(label),'btn ghost lg-audio','aria-label="'+esc(label+'：'+text)+'"');
+  }
+  function audioStatus(){
+   return '<p class="lg-audio-status muted small" data-lg-audio-status role="status">'+esc(state.audioMessage||'听读使用当前设备浏览器的日语本地语音；无可用语音时仍可看假名/罗马音学习。')+'</p>';
+  }
+  function speakJapanese(text){
+   const synth=typeof globalThis!=='undefined'?globalThis.speechSynthesis:null,U=typeof globalThis!=='undefined'?globalThis.SpeechSynthesisUtterance:null;
+   if(!synth||!U)return '此浏览器不支持本地朗读；请继续使用假名及罗马音提示。';
+   let voice;
+   try{voice=synth.getVoices().find(v=>v.localService===true&&/^ja(?:-|_|$)/i.test(v.lang||''))}catch{}
+   if(!voice)return '设备暂无可用的日语本地语音。可在系统语言/语音设置安装日语语音后重试；不会改用在线语音。';
+   try{
+    synth.cancel();
+    const u=new U(text);u.voice=voice;u.lang=voice.lang;u.rate=.78;
+    u.onerror=()=>{state.audioMessage='朗读失败；可先看读音提示，或检查系统日语语音设置。';const target=el.querySelector?.('[data-lg-audio-status]');if(target)target.textContent=state.audioMessage};
+    synth.speak(u);return '正在请求本地日语朗读。重复点击可重听。';
+   }catch{return '当前设备无法朗读；请继续使用假名及罗马音。'}
+  }
+  function chart(){
+   const tabs=[['basic','清音 46'],['voiced','浊/半浊 25'],['yoon','拗音 33'],['sounds','发音规则']];
+   const group=state.chartGroup;
+   const cols=group==='yoon'?['ya','yu','yo']:['a','i','u','e','o'];
+   const rows=group==='basic'?JA_CHART_ROWS.map(([n,chars])=>[n,[...chars]]):group==='voiced'?JA_VOICED_ROWS.map(([n,chars])=>[n,[...chars]]):JA_YOON_BASE.map(([base,r])=>[base+'行',['ゃ','ゅ','ょ'].map(x=>base+x)]);
+   const selected=JA_KANA_BY_H[state.kanaSelected];
+   const variants=selected?JA_SIMILAR[selected.h]||{h:[],k:[]}:null;
+   const cell=c=>{
+    const x=JA_KANA_BY_H[c];if(!x)return '<span class="lg-kana-empty" aria-hidden="true">—</span>';
+    return '<button type="button" class="lg-kana-cell '+(selected?.h===x.h?'lg-kana-on':'')+'" data-la="kana:'+x.h+'" aria-pressed="'+(selected?.h===x.h)+'" aria-label="'+esc((state.chartScript!=='kata'?x.h+' ':'')+(state.chartScript!=='hira'?x.k+' ':'')+(state.showRomaji?kanaReading(x):'选择假名'))+'">'+(state.chartScript!=='kata'?'<b lang="ja">'+x.h+'</b>':'')+(state.chartScript!=='hira'?'<b lang="ja" class="lg-kata">'+x.k+'</b>':'')+(state.showRomaji?'<small>'+esc(x.h==='を'?'o / wo':x.r)+'</small>':'')+'</button>'
+   };
+   const detail=selected&&selected.kind===group?'<section class="card lg-kana-detail"><div class="lg-kana-large"><span lang="ja">'+selected.h+'</span><span lang="ja">'+selected.k+'</span></div><div><h3>'+esc(kanaReading(selected))+'</h3><p class="muted">'+esc(selected.hint||'平假名与片假名同音；两种写法都要能认读。')+'</p><div class="row">'+audioButton(selected.h,'听平假名')+audioButton(selected.k,'听片假名')+'</div>'+((variants.h.length||variants.k.length)?'<p class="lg-similar"><b>易混淆字形：</b>'+(variants.h.length?' 平假名 '+variants.h.map(h=>'<span lang="ja">'+h+'</span>').join(' '):'')+(variants.k.length?' 片假名 '+variants.k.map(h=>'<span lang="ja">'+toKata(h)+'</span>').join(' '):'')+'</p>':'')+'</div></section>':'';
+   return jaBack('50音图 · 假名全表','清音表是10行5列的发音框架，现代基础假名实际46个；另学浊音、半浊音与拗音。')+
+    '<div class="lg-switches">'+tabs.map(([key,label])=>action('charttab:'+key,label,'btn '+(group===key?'':'ghost'),'aria-pressed="'+(group===key)+'"')).join('')+'</div>'+
+    (group==='sounds'?'<div class="lg-rule-grid">'+JA_SOUND_RULES.map(x=>'<article class="card"><h3>'+esc(x.title)+'</h3><p class="lg-rule-example">'+esc(x.ex)+'</p><p>'+esc(x.note)+'</p></article>').join('')+'</div>':
+     '<div class="lg-switches">'+[['both','平＋片'],['hira','仅平假名'],['kata','仅片假名']].map(([key,label])=>action('script:'+key,label,'btn '+(state.chartScript===key?'outline':'ghost'),'aria-pressed="'+(state.chartScript===key)+'"')).join('')+action('romaji',state.showRomaji?'隐藏罗马音':'显示罗马音','btn ghost','aria-pressed="'+state.showRomaji+'"')+'</div>'+
+     '<div class="lg-kana-chart" style="--lg-kana-cols:'+cols.length+'" aria-label="假名发音表"><div class="lg-kana-row lg-kana-header"><span>行</span>'+cols.map(c=>'<span>'+c+'</span>').join('')+'</div>'+rows.map(([label,cells])=>'<div class="lg-kana-row"><span class="lg-kana-rowname">'+label+'</span>'+cells.map(cell).join('')+'</div>').join('')+'</div>'+
+     '<p class="muted small">点击任意假名可查看读音和易混淆字形。隐藏罗马音后尝试自己认读。拨音与个别助词读音请看说明。</p>'+detail+audioStatus()+action('drill:kana','开始假名辨认自测（12题）','btn full')
+    )+'<details class="card lg-source"><summary>开放资源与许可</summary><p>基础罗马音映射选取自 <a href="https://github.com/WaniKani/WanaKana/tree/63a00b5" target="_blank" rel="noopener noreferrer">WanaKana</a>（MIT）；易混形建议选取自 <a href="https://github.com/ilpoo/kana-chart/tree/16136cc" target="_blank" rel="noopener noreferrer">Kana Chart</a>（MIT）。已过滤授课所需现代标准假名，图表、讲解与练习为本项目原创。许可声明随页面语言脚本分发；不加载任何第三方脚本、字体或音频服务。</p></details>';
+  }
+  function library(kind){
+   const isWord=kind==='vocab';
+   const groups=isWord?JA_VOCAB:JA_PHRASE_GROUPS;
+   const title=isWord?'单词库 · 単語':'短句与会话 · 会話';
+   const key=isWord?state.vocabGroup:state.phraseGroup;
+   const query=isWord?state.vocabQuery:state.phraseQuery;
+   const group=groups.find(x=>x.id===key)||groups[0];
+   const entries=query?groups.flatMap(g=>g.entries).filter(x=>{
+    const r=x.reading||'',extra=isWord?romanizeKana(r):'';
+    return (x.text+' '+x.meaning+' '+r+' '+extra).toLowerCase().includes(query.toLowerCase())
+   }):group.entries;
+   const total=groups.reduce((n,g)=>n+g.entries.length,0);
+   return jaBack(title,isWord?total+'个主题词条。先记常用词。这里的长音提示用重复元音（oo、ii 等）；罗马音不是英语拼读，建议逐步转向假名读音。':groups.length+'个生活场景。先读短句，再模仿表达，不要机械逐字翻译。')+
+    '<form class="lg-search" data-lg-search><label for="lg-query">搜索'+(isWord?'单词':'短句')+'</label><div><input id="lg-query" type="search" autocomplete="off" placeholder="日语 / 中文 / 读音" value="'+esc(query)+'"><button class="btn outline" type="submit">搜索</button>'+(query?action('clearquery','清除','btn ghost'):'')+'</div></form>'+
+    '<div class="lg-switches lg-topic-tabs">'+groups.map(g=>action('group:'+g.id,esc(g.title),'btn '+(g.id===group.id&&!query?'outline':'ghost'))).join('')+'</div>'+
+    '<div class="lg-library-head"><h2>'+esc(query?'搜索结果（'+entries.length+'）':group.title+'（'+entries.length+'）')+'</h2>'+action('hide:'+kind,(state.hideMeaning?'显示中文':'隐藏中文'),'btn ghost','aria-pressed="'+state.hideMeaning+'"')+'</div>'+
+    '<div class="lg-content-grid">'+(entries.length?entries.map((x,i)=>{
+     const reading=x.reading||'',rom=isWord?romanizeKana(reading):'';
+     return '<article class="card lg-content-card"><div><b lang="ja">'+esc(x.text)+'</b><p class="lg-reading">'+esc(reading)+'</p>'+(rom?'<small class="muted">'+esc(rom)+'</small>':'')+'<p class="'+(state.hideMeaning?'lg-meaning-hidden':'')+'">'+(state.hideMeaning?'先在心中回忆，点击“显示中文”核对。':esc(x.meaning))+'</p>'+(x.note&&!state.hideMeaning?'<small class="muted">'+esc(x.note)+'</small>':'')+'</div>'+audioButton(isWord?reading:x.text)+'</article>'
+    }).join(''):'<div class="card empty">没有匹配词句，换一个关键词或切换分类。</div>')+'</div>'+
+    audioStatus()+(entries.length>=4?action('drill:'+kind,'练习'+(query?'搜索结果':'本分类')+'（最多10题）','btn full'):'');
+  }
+  function grammar(){
+   return jaBack('语法地图 · 文法','按句型的实际使用方式整理。点击学习，进入原课中的完整讲解和四道练习。')+
+    '<div class="lg-grammar-grid">'+JA_GRAMMAR.map(([id,title,pattern],i)=>{
+     const j=COURSES.ja.lessons.findIndex(l=>l.id===id),l=COURSES.ja.lessons[j],p=l.phrases[0];
+     return '<article class="card lg-grammar"><span class="badge">结构 '+(i+1)+'</span><h3>'+esc(title)+'</h3><p class="lg-pattern">'+esc(pattern)+'</p><p>'+esc(l.tip)+'</p><div class="lg-grammar-example"><b lang="ja">'+esc(p.text)+'</b><small>'+esc(p.meaning)+'</small></div>'+action('lesson:'+j,'看完整例句与练习 ›','btn outline full')+'</article>'
+    }).join('')+'</div>';
+  }
+  function kanaDrill(){
+   const group=state.chartGroup==='sounds'?'basic':state.chartGroup;
+   const pool=JA_KANA.filter(x=>x.kind===group),random=opts.random||Math.random;
+   const chosen=shuffle(pool,random).slice(0,12);
+   return chosen.map((x,i)=>{
+    const script=state.chartScript==='both'?(i%2===0?'hira':'kata'):state.chartScript;
+    const text=script==='kata'?x.k:x.h;
+    const answer=kanaReading(x);
+    const distractors=shuffle([...new Set(pool.map(kanaReading).filter(r=>r!==answer))],random).slice(0,3);
+    return q('「'+text+'」的常用罗马音是？',answer,distractors,''+x.h+'／'+x.k+' → '+answer+'。'+(x.hint||'这两种假名同音。'));
+   });
+  }
+  function libraryDrill(kind){
+   const isWord=kind==='vocab',groups=isWord?JA_VOCAB:JA_PHRASE_GROUPS;
+   const group=groups.find(g=>g.id===(isWord?state.vocabGroup:state.phraseGroup))||groups[0];
+   const query=isWord?state.vocabQuery:state.phraseQuery;
+   const source=query?groups.flatMap(g=>g.entries).filter(x=>(x.text+' '+x.meaning+' '+(x.reading||'')+' '+(isWord?romanizeKana(x.reading):'')).toLowerCase().includes(query.toLowerCase())):group.entries;
+   const unique=[...new Map(source.map(x=>[x.text,x])).values()];
+   const allMeanings=[...new Set([...source,...groups.flatMap(g=>g.entries)].map(x=>x.meaning))],random=opts.random||Math.random;
+   return shuffle(unique,random).slice(0,10).map(x=>{
+    const local=[...new Set(source.map(v=>v.meaning).filter(v=>v!==x.meaning))];
+    const pool=local.length>=3?local:allMeanings.filter(v=>v!==x.meaning);
+    return q('「'+x.text+'」的含义是？',x.meaning,shuffle(pool,random).slice(0,3),x.text+' · '+(x.reading||'')+' · '+x.meaning+'。'+(x.note||''));
+   });
+  }
+
   function study(){
    const l=state.lesson,c=COURSES[state.lang],num=c.lessons.indexOf(l)+1;
    const language=state.lang==='en'?'en':'ja';
-   return '<div class="lg-title">'+action('path','‹ '+esc(c.name)+'课程','linkbtn')+'<p class="muted small">第 '+num+' / '+c.lessons.length+' 节</p><h1>'+esc(l.title)+'</h1><p class="muted">'+esc(l.objective)+'</p></div><section class="lg-tip"><b>学习要点</b><p>'+esc(l.tip)+'</p></section><section class="lg-phrase-grid">'+l.phrases.map((p,i)=>'<article class="card lg-phrase"><span class="lg-idx">'+String(i+1).padStart(2,'0')+'</span><div><b lang="'+language+'">'+esc(p.text)+'</b>'+(p.reading?'<div class="lg-reading">'+esc(p.reading)+'</div>':'')+'<p>'+esc(p.meaning)+'</p>'+(p.note?'<small class="muted">'+esc(p.note)+'</small>':'')+'</div></article>').join('')+'</section><div class="lg-actions">'+action('start','开始本节练习（'+l.questions.length+'题）','btn full')+'</div>';
+   return '<div class="lg-title">'+action('path','‹ '+esc(c.name)+'课程','linkbtn')+'<p class="muted small">第 '+num+' / '+c.lessons.length+' 节</p><h1>'+esc(l.title)+'</h1><p class="muted">'+esc(l.objective)+'</p></div><section class="lg-tip"><b>学习要点</b><p>'+esc(l.tip)+'</p></section><section class="lg-phrase-grid">'+l.phrases.map((p,i)=>'<article class="card lg-phrase"><span class="lg-idx">'+String(i+1).padStart(2,'0')+'</span><div><b lang="'+language+'">'+esc(p.text)+'</b>'+(p.reading?'<div class="lg-reading">'+esc(p.reading)+'</div>':'')+'<p>'+esc(p.meaning)+'</p>'+(p.note?'<small class="muted">'+esc(p.note)+'</small>':'')+(state.lang==='ja'?'<div class="lg-phrase-audio">'+audioButton(p.text)+'</div>':'')+'</div></article>').join('')+'</section>'+(state.lang==='ja'?audioStatus():'')+'<div class="lg-actions">'+action('start','开始本节练习（'+l.questions.length+'题）','btn full')+'</div>';
   }
   function begin(items){
    state.run=items.slice();
@@ -284,16 +863,24 @@
     return '<button type="button" class="lg-option '+(correct?'lg-correct':wrong?'lg-wrong':selected?'lg-selected':'')+'" data-la="pick:'+i+'" aria-pressed="'+selected+'" '+(state.revealed?'disabled':'')+'><span class="lg-option-letter">'+String.fromCharCode(65+i)+'</span><span>'+esc(v)+'</span>'+(correct?'<span class="lg-option-result">✓ 正确答案</span>':wrong?'<span class="lg-option-result">✕ 你的选择</span>':'')+'</button>'
    }).join('');
    const right=state.revealed&&options[state.selected]===question.answer;
-   return '<div class="lg-quiz-head">'+action('study','‹ 词句讲解','linkbtn')+'<span class="badge">第 '+(state.index+1)+' / '+total+' 题</span></div><div class="bar lg-progress"><i style="width:'+Math.round((state.index+(state.revealed?1:0))/total*100)+'%"></i></div><article class="card lg-question"><p class="lg-kicker">单选 · '+esc(state.lesson.title)+'</p><h2>'+esc(question.prompt)+'</h2><div class="lg-options">'+list+'</div>'+(state.revealed?'<div class="lg-feedback '+(right?'lg-ok':'lg-error')+'" role="status" aria-live="polite"><b>'+(right?'答对了！':'再巩固一下')+'</b><p>'+esc(question.why)+'</p></div>':'')+'</article><div class="lg-actions">'+(state.revealed?action('next',state.index===total-1?'查看本轮结果 ›':'下一题 ›','btn full'):action('submit','检查答案','btn full',state.selected===null?'disabled':'') )+'</div>';
+   return '<div class="lg-quiz-head">'+action('study',state.drill?'‹ 返回自测来源':'‹ 词句讲解','linkbtn')+'<span class="badge">第 '+(state.index+1)+' / '+total+' 题</span></div><div class="bar lg-progress"><i style="width:'+Math.round((state.index+(state.revealed?1:0))/total*100)+'%"></i></div><article class="card lg-question"><p class="lg-kicker">单选 · '+esc(state.lesson.title)+'</p><h2>'+esc(question.prompt)+'</h2><div class="lg-options">'+list+'</div>'+(state.revealed?'<div class="lg-feedback '+(right?'lg-ok':'lg-error')+'" role="status" aria-live="polite"><b>'+(right?'答对了！':'再巩固一下')+'</b><p>'+esc(question.why)+'</p></div>':'')+'</article><div class="lg-actions">'+(state.revealed?action('next',state.index===total-1?'查看本轮结果 ›':'下一题 ›','btn full'):action('submit','检查答案','btn full',state.selected===null?'disabled':'') )+'</div>';
   }
   function result(){
    const c=COURSES[state.lang],i=c.lessons.indexOf(state.lesson),wrong=state.wrong.length;
-   return '<div class="lg-title">'+action('path','‹ '+esc(c.name)+'课程','linkbtn')+'<h1>本轮练习完成</h1><p class="muted">'+esc(state.lesson.title)+'</p></div><section class="card lg-result"><span class="lg-result-icon" aria-hidden="true">'+(wrong===0?'✓':'↻')+'</span><h2>'+Math.round(state.right/state.run.length*100)+'% 正确</h2><p>答对 '+state.right+' / '+state.run.length+' 题'+(wrong?' · 待巩固 '+wrong+' 题':' · 本轮全部答对')+'</p>'+(wrong?action('retry','重练本轮错题（'+wrong+'）','btn full'):'')+'<div class="lg-actions">'+(i+1<c.lessons.length?action('lesson:'+(i+1),'下一节：'+esc(c.lessons[i+1].title),'btn outline full'):'')+action('path','返回课程目录','btn ghost full')+'</div></section><p class="muted small">本轮成绩仅在当前页面会话显示，不写入 CPA 或 ACCA，也不同步到其他设备。</p>';
+   return '<div class="lg-title">'+action('path','‹ '+esc(c.name)+'课程','linkbtn')+'<h1>本轮练习完成</h1><p class="muted">'+esc(state.lesson.title)+'</p></div><section class="card lg-result"><span class="lg-result-icon" aria-hidden="true">'+(wrong===0?'✓':'↻')+'</span><h2>'+Math.round(state.right/state.run.length*100)+'% 正确</h2><p>答对 '+state.right+' / '+state.run.length+' 题'+(wrong?' · 待巩固 '+wrong+' 题':' · 本轮全部答对')+'</p>'+(wrong?action('retry','重练本轮错题（'+wrong+'）','btn full'):'')+'<div class="lg-actions">'+(!state.drill&&i+1<c.lessons.length?action('lesson:'+(i+1),'下一节：'+esc(c.lessons[i+1].title),'btn outline full'):'')+action(state.drill||'path',state.drill?'返回学习资料':'返回课程目录','btn ghost full')+'</div></section><p class="muted small">本轮成绩仅在当前页面会话显示，不写入 CPA 或 ACCA，也不同步到其他设备。</p>';
   }
   function render(){
-   const html={catalog:overview,path,study,quiz,result}[state.screen]();
+   state.audioTexts=[];
+   const html={catalog:overview,path,study,quiz,result,chart,vocab:()=>library('vocab'),phrases:()=>library('phrases'),grammar}[state.screen]();
    el.innerHTML='<div class="lg-page">'+html+'</div>';
    el.querySelectorAll('[data-la]').forEach(button=>button.addEventListener('click',()=>dispatch(button.dataset.la)));
+   const form=el.querySelector?.('[data-lg-search]');
+   form?.addEventListener?.('submit',event=>{
+    event.preventDefault();
+    const input=form.querySelector('input'),value=String(input.value||'').trim().slice(0,80);
+    if(state.screen==='vocab')state.vocabQuery=value;else if(state.screen==='phrases')state.phraseQuery=value;
+    render();
+   });
   }
   function dispatch(cmd){
    const [act,key]=String(cmd).split(':');
@@ -301,9 +888,32 @@
    if(act==='acca'&&typeof opts.onAcca==='function')return opts.onAcca();
    if(act==='catalog'){state.screen='catalog';state.lang=null}
    else if(act==='lang'&&COURSES[key]){state.lang=key;state.screen='path'}
-   else if(act==='path'&&state.lang)state.screen='path';
-   else if(act==='lesson'&&state.lang&&/^\d+$/.test(key)&&COURSES[state.lang].lessons[+key]){state.lesson=COURSES[state.lang].lessons[+key];state.screen='study'}
-   else if(act==='study'&&state.lesson)state.screen='study';
+   else if(act==='path'&&state.lang){state.drill=null;state.audioMessage='';state.screen='path'}
+   else if(['chart','vocab','phrases','grammar'].includes(act)&&state.lang==='ja'){state.screen=act;state.drill=null;state.audioMessage=''}
+   else if(act==='charttab'&&state.screen==='chart'&&['basic','voiced','yoon','sounds'].includes(key)){state.chartGroup=key;state.kanaSelected=null;state.audioMessage=''}
+   else if(act==='script'&&state.screen==='chart'&&['both','hira','kata'].includes(key))state.chartScript=key;
+   else if(act==='romaji'&&state.screen==='chart')state.showRomaji=!state.showRomaji;
+   else if(act==='kana'&&state.screen==='chart'&&JA_KANA_BY_H[key])state.kanaSelected=key;
+   else if(act==='group'&&['vocab','phrases'].includes(state.screen)){
+    const list=state.screen==='vocab'?JA_VOCAB:JA_PHRASE_GROUPS;
+    if(!list.some(g=>g.id===key))return;
+    if(state.screen==='vocab'){state.vocabGroup=key;state.vocabQuery=''}else {state.phraseGroup=key;state.phraseQuery=''}
+    state.audioMessage='';
+   }
+   else if(act==='clearquery'&&['vocab','phrases'].includes(state.screen)){if(state.screen==='vocab')state.vocabQuery='';else state.phraseQuery=''}
+   else if(act==='hide'&&['vocab','phrases'].includes(state.screen))state.hideMeaning=!state.hideMeaning;
+   else if(act==='speak'&&/^\d+$/.test(key)&&state.audioTexts[+key]){
+    state.audioMessage=speakJapanese(state.audioTexts[+key]);const target=el.querySelector?.('[data-lg-audio-status]');if(target)target.textContent=state.audioMessage;return;
+   }
+   else if(act==='drill'&&state.lang==='ja'){
+    const origin=key==='kana'?'chart':key;
+    if(state.screen!==origin||!['chart','vocab','phrases'].includes(origin))return;
+    const questions=key==='kana'?kanaDrill():libraryDrill(key);
+    if(!questions.length)return;
+    state.lesson={id:'ja-drill',title:key==='kana'?'假名辨认自测':key==='vocab'?'单词理解自测':'短句理解自测'};state.drill=origin;begin(questions);
+   }
+   else if(act==='lesson'&&state.lang&&/^\d+$/.test(key)&&COURSES[state.lang].lessons[+key]){state.lesson=COURSES[state.lang].lessons[+key];state.drill=null;state.audioMessage='';state.screen='study'}
+   else if(act==='study'&&state.lesson){state.screen=state.drill||'study';state.drill=null;state.audioMessage=''}
    else if(act==='start'&&state.lesson&&state.screen==='study')begin(state.lesson.questions);
    else if(act==='pick'&&state.screen==='quiz'&&!state.revealed&&/^\d+$/.test(key)&&state.roundOptions[state.index][+key]!==undefined)state.selected=+key;
    else if(act==='submit'&&state.screen==='quiz'&&!state.revealed&&state.selected!==null){
@@ -311,16 +921,16 @@
     state.revealed=true;
     if(choice===question.answer)state.right++;else state.wrong.push(question);
    }else if(act==='next'&&state.screen==='quiz'&&state.revealed){
-    if(state.index+1>=state.run.length){state.completed.add(state.lesson.id);state.screen='result'}
+    if(state.index+1>=state.run.length){if(!state.drill)state.completed.add(state.lesson.id);state.screen='result'}
     else {state.index++;state.selected=null;state.revealed=false}
    }else if(act==='retry'&&state.screen==='result'&&state.wrong.length)begin(state.wrong);
    else return;
    render();
-   if(!['pick','submit'].includes(act)&&typeof opts.onNavigate==='function')opts.onNavigate();
+   if(!['pick','submit','charttab','script','romaji','kana','group','hide','clearquery'].includes(act)&&typeof opts.onNavigate==='function')opts.onNavigate();
   }
   render();
   // Exposed for deterministic tests only; the page has no persistent dependency on this state.
   return {dispatch, refresh:render, snapshot:()=>({screen:state.screen,lang:state.lang,index:state.index,selected:state.selected,revealed:state.revealed,right:state.right,wrong:state.wrong.length,completed:[...state.completed]})};
  }
- return {COURSES,allCounts,shuffle,mount};
+ return {COURSES,allCounts,shuffle,mount,JA_KANA,JA_VOCAB,JA_GRAMMAR,JA_PHRASE_GROUPS,romanizeKana};
 });

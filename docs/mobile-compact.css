@@ -1,0 +1,59 @@
+/* Compact but readable: preserve touch targets, dark-theme contrast and content. */
+@media (prefers-color-scheme:dark){
+ body.acca{
+  --bg:#151111;--surface:#211a1a;--surface2:#302525;--ink:#f2e9e8;
+  --muted:#c0aaa8;--faint:#977f7d;--line:#443433;--soft:#382222;
+  --main:#ee796e;--main2:#f08d84;--red:#ef8174;--red-soft:#402520;
+  --amber:#e6af6b;--amber-soft:#3b2b20;
+ }
+ body.acca .lib-card.red{border-color:var(--line)}
+ body.acca .btn.ghost{background:var(--surface2);color:var(--ink)}
+ body.acca .btn:not(.ghost):not(.outline){color:#211511}
+ body.acca .topbar .sync-pill{color:var(--main)}
+}
+@media(max-width:600px){
+ .wrap{padding-inline:12px}
+ .topbar-in{padding:9px 10px;gap:6px}
+ .topbar .capsule,.topbar .sync-pill{min-height:40px}
+ .title-row{gap:6px}
+ h1{font-size:24px;margin:10px 0 3px}
+ h2{font-size:19px}
+ .card:not(.stat-panel){padding:16px;border-radius:18px}
+ .section{margin-top:19px}
+ .section>h2{margin-bottom:9px}
+ .home-grid{margin-top:10px;gap:12px}
+ .learn-where{font-size:17px}
+ .summary{font-size:13px;margin:4px 0 10px}
+ .divider{margin:12px 0}
+ .next-title{font-size:18px;margin:4px 0 10px}
+ .home-foot{font-size:12px;margin-top:9px}
+ .btn:not(.stat-filter){font-size:14px;min-height:44px;padding:9px 15px}
+ .btn.full{padding:11px 14px}
+ .qitem{padding:10px;gap:9px;margin-bottom:8px;border-radius:15px}
+ .qitem .no{width:25px;height:25px;font-size:12px}
+ .qitem .body b{font-size:13px}
+ .qitem .body span{font-size:11px}
+ .qitem .btn{padding:8px 10px;min-width:54px}
+ .ch-grid,.lib-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .ch-card,.lib-card{min-width:0;padding:12px;border-radius:14px}
+ .ch-card .top{gap:5px;flex-wrap:wrap;margin-bottom:5px}
+ .ch-card b,.lib-card b{font-size:13px;overflow-wrap:anywhere}
+ .ch-card p,.lib-card p{font-size:12px;margin:5px 0}
+ .ch-card .badge{font-size:10px;padding:2px 5px}
+ .ch-no{width:25px;height:25px;font-size:11px}
+ .stats-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+ .stat{padding:10px 8px;border-radius:13px;min-width:0}
+ .stat b{font-size:clamp(16px,4.3vw,20px);overflow-wrap:anywhere}
+ .stat span{font-size:11px;line-height:1.35;display:block;margin-top:3px}
+ .quiz-card .qhead{gap:6px;margin-bottom:7px}
+ .quiz-card .qstem{font-size:16px;line-height:1.65;margin:12px 0 7px}
+ .quiz-card .opt{font-size:14px;line-height:1.5;padding:10px 12px;margin:7px 0;min-height:44px;gap:8px}
+ .quiz-card .opt .letter{width:24px;height:24px}
+ .quiz-card .explain{font-size:14px;line-height:1.75}
+ .quiz-card .answer-box{font-size:14px;padding:11px 12px}
+ .qb-shell .qb-filter-grid{gap:8px}
+ .qb-shell .qb-filter-grid input,.qb-shell .qb-filter-grid select{padding:8px 10px;min-height:40px}
+ .menu.right{right:10px;max-width:calc(100vw - 20px)}
+ .menu.left{left:10px}
+}
+@media(max-width:330px){.ch-grid,.lib-grid{grid-template-columns:1fr}.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}

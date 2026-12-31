@@ -1,8 +1,8 @@
 const assert=require('node:assert/strict');
 const path=require('node:path'),fs=require('node:fs'),vm=require('node:vm');
-const {COURSES,allCounts,shuffle,mount}=require('../docs/language-learning.js');
+const {COURSES,allCounts,shuffle,mount,JA_KANA,JA_VOCAB,JA_GRAMMAR,JA_PHRASE_GROUPS,romanizeKana}=require('../docs/language-learning.js');
 assert.deepEqual(Object.keys(COURSES),['en','ja']);
-const expected={en:8,ja:11},ids=new Set();
+const expected={en:8,ja:23},ids=new Set();
 for(const [id,course] of Object.entries(COURSES)){
  const count=allCounts(course);
  assert.equal(count.lessons,expected[id]);assert.equal(count.questions,count.lessons*4);
@@ -21,7 +21,7 @@ for(const [id,course] of Object.entries(COURSES)){
   }
  }
 }
-assert.equal(ids.size,19);
+assert.equal(ids.size,31);
 assert.deepEqual(shuffle(['a','b','c'],()=>0),['b','c','a']);
 const source=fs.readFileSync(path.join(__dirname,'../docs/language-learning.js'),'utf8');
 const blocked=()=>{throw new Error('language module must not read or write persistent state or network')};
@@ -32,7 +32,7 @@ let app=mount(el,{random:()=>0,onBack:()=>back++,onAcca:()=>acca++});
 assert(el.innerHTML.includes('英语')&&el.innerHTML.includes('日语')&&el.innerHTML.includes('不会保存或同步语言作答'));
 app.dispatch('acca');assert.equal(acca,1);
 app.dispatch('back');assert.equal(back,1);
-app.dispatch('lang:ja');assert(el.innerHTML.includes('11 节')&&el.innerHTML.includes('片假名'));
+app.dispatch('lang:ja');assert(el.innerHTML.includes('23 节')&&el.innerHTML.includes('片假名'));
 app.dispatch('lesson:0');assert(el.innerHTML.includes('a i u e o')&&el.innerHTML.includes('学习要点'));
 app.dispatch('start');assert.equal(app.snapshot().screen,'quiz');
 assert(!el.innerHTML.includes('正确答案'));assert(!el.innerHTML.includes('あ 对应 a。'));
@@ -63,4 +63,61 @@ for(const name of ['language-learning.js','language-learning.css']){
 }
 assert(html.includes("CPALanguage.mount($('#view')"));
 assert(html.includes("if(languageView){languageView.refresh();return}"));
-console.log('PASS: 19 original lessons / 76 practice questions; bilingual vocabulary, kana, input checks, reveal gating, single grading, transient retry and course switching; language files offline-precache linked.');
+console.log('PASS: 31 original lessons / 124 practice questions; bilingual vocabulary, kana, input checks, reveal gating, single grading, transient retry and course switching; language files offline-precache linked.');
+
+
+// Japanese beginner reference: complete modern kana, vocabulary and grammar.
+assert.equal(JA_KANA.filter(x=>x.kind==='basic').length,46);
+assert.equal(JA_KANA.filter(x=>x.kind==='voiced').length,25);
+assert.equal(JA_KANA.filter(x=>x.kind==='yoon').length,33);
+assert.equal(new Set(JA_KANA.map(x=>x.h)).size,104);
+assert.equal(new Set(JA_KANA.map(x=>x.k)).size,104);
+assert(JA_KANA.some(x=>x.h==='を'&&x.k==='ヲ'));
+assert(JA_KANA.some(x=>x.h==='ぢ'&&x.k==='ヂ'&&x.r==='ji'));
+assert(JA_KANA.some(x=>x.h==='ぱ'&&x.k==='パ'));
+assert(JA_KANA.some(x=>x.h==='しゃ'&&x.k==='シャ'&&x.r==='sha'));
+assert.equal(romanizeKana('がっこう'),'gakkou');
+assert.equal(romanizeKana('きって'),'kitte');
+assert.equal(romanizeKana('コーヒー'),'koohii');
+assert.equal(romanizeKana('しんよう'),"shin'you");
+assert.equal(romanizeKana('きゃく'),'kyaku');
+assert.equal(romanizeKana('しゃしん'),'shashin');
+assert(JA_VOCAB.reduce((n,g)=>n+g.entries.length,0)>=170);
+for(const group of JA_VOCAB)for(const x of group.entries){assert(x.text&&x.reading&&x.meaning);assert(!/[^a-z'ー]/.test(romanizeKana(x.reading)),x.text+' '+romanizeKana(x.reading));}
+assert.equal(JA_GRAMMAR.length,13);
+assert.equal(JA_PHRASE_GROUPS.length,11);
+assert(source.includes('Copyright (c) 2013 WaniKani Community Github')&&source.includes('Copyright (c) 2016 https://github.com/ilpoo/'));
+app.dispatch('catalog');app.dispatch('lang:ja');assert(el.innerHTML.includes('50音图')&&el.innerHTML.includes('语法地图'));
+app.dispatch('chart');assert.equal((el.innerHTML.match(/class="lg-kana-cell /g)||[]).length,46);
+app.dispatch('kana:し');assert(el.innerHTML.includes('易混淆字形')&&el.innerHTML.includes('シ')&&el.innerHTML.includes('听平假名'));
+app.dispatch('speak:0'); // no local voices in Node; fall back without network.
+app.dispatch('script:kata');app.dispatch('romaji');assert(!el.innerHTML.includes('<small>shi</small>'));
+app.dispatch('charttab:voiced');assert.equal((el.innerHTML.match(/class="lg-kana-cell /g)||[]).length,25);
+app.dispatch('charttab:yoon');assert.equal((el.innerHTML.match(/class="lg-kana-cell /g)||[]).length,33);
+app.dispatch('charttab:sounds');assert(el.innerHTML.includes('促音')&&el.innerHTML.includes('长音'));
+app.dispatch('charttab:basic');app.dispatch('drill:kana');assert.equal(app.snapshot().screen,'quiz');assert(el.innerHTML.includes('1 / 12'));
+for(let i=0;i<12;i++){app.dispatch('pick:3');app.dispatch('submit');app.dispatch('next')}
+assert(el.innerHTML.includes('本轮练习完成'));assert(!app.snapshot().completed.includes('ja-drill'));app.dispatch('chart');assert(el.innerHTML.includes('50音图'));
+app.dispatch('path');app.dispatch('vocab');assert(el.innerHTML.includes('人物与称呼')&&el.innerHTML.includes('会社員'));
+app.dispatch('group:adjectives'); // unknown ID ignored, original group stays.
+app.dispatch('group:adj');assert(el.innerHTML.includes('元気')&&el.innerHTML.includes('げんき'));
+app.dispatch('hide:vocab');assert(el.innerHTML.includes('先在心中回忆'));app.dispatch('hide:vocab');assert(el.innerHTML.includes('有精神的'));
+app.dispatch('drill:vocab');assert(el.innerHTML.includes('单词理解自测')&&el.innerHTML.includes('1 / 10'));
+app.dispatch('study');assert.equal(app.snapshot().screen,'vocab');
+app.dispatch('path');app.dispatch('grammar');assert(el.innerHTML.includes('动词て形')&&el.innerHTML.includes('许可与禁止'));
+app.dispatch('path');app.dispatch('phrases');app.dispatch('group:travel');assert(el.innerHTML.includes('駅はどこですか。'));app.dispatch('drill:phrases');assert(el.innerHTML.includes('短句理解自测'));
+console.log('PASS: 104 kana pairs, 46 basic/25 voiced/33 contracted; local MIT mapping, vocabulary/grammar/scenes, quiz generation and fallback without persistent writes or external voices.');
+
+const calls=[],audioTarget={textContent:''};
+const audioContext=vm.createContext({console,fetch:blocked,localStorage:{getItem:blocked,setItem:blocked},SpeechSynthesisUtterance:function(text){this.text=text;},speechSynthesis:{
+ getVoices:()=>[{lang:'ja-JP',localService:false,name:'remote'},{lang:'en-US',localService:true,name:'english'},{lang:'ja-JP',localService:true,name:'local'}],
+ speak:u=>calls.push(u),cancel:()=>{}
+}});
+vm.runInContext(source,audioContext);
+const ae={innerHTML:'',querySelectorAll:()=>[],querySelector:()=>audioTarget};
+const ap=audioContext.CPALanguage.mount(ae);
+ap.dispatch('lang:ja');ap.dispatch('chart');ap.dispatch('kana:あ');ap.dispatch('speak:0');
+assert.equal(calls.length,1);assert.equal(calls[0].voice.name,'local');assert.equal(calls[0].text,'あ');
+audioContext.speechSynthesis.getVoices=()=>[{lang:'ja-JP',localService:false,name:'remote'}];
+ap.dispatch('speak:1');assert.equal(calls.length,1);assert(audioTarget.textContent.includes('不会改用在线语音'));
+console.log('PASS: TTS only uses explicit local Japanese voice; remote voices and other languages are never selected.');

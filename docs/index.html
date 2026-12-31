@@ -265,7 +265,7 @@ pre.note{white-space:pre-wrap;overflow-wrap:anywhere;font-family:inherit;line-he
 #studyDock .qfoot .btn{min-height:44px}
 #view{padding-bottom:calc(110px + var(--study-controls-space,0px))}
 @media(max-width:480px){#studyDock{width:calc(100% - 16px);padding:6px 8px;border-radius:12px}#studyDock .rate button,#studyDock .cloze-rate button{border-radius:10px}}
-</style><link rel="stylesheet" href="annotate.css"><link rel="stylesheet" href="language-learning.css"><link rel="stylesheet" href="course-ui.css"><link rel="stylesheet" href="study-stats.css"></head><body>
+</style><link rel="stylesheet" href="annotate.css"><link rel="stylesheet" href="language-learning.css"><link rel="stylesheet" href="course-ui.css"><link rel="stylesheet" href="study-stats.css"><link rel="stylesheet" href="mobile-compact.css"><link rel="stylesheet" href="journal-entry.css"></head><body>
 <header class="topbar"><div class="topbar-in" id="topbar"></div></header>
 <div class="offline-banner" aria-live="polite"><div class="offline-line"><span class="offline-label" id="offline-label">正在检查离线包…</span><button class="offline-action" id="offline-action" type="button">准备离线</button></div><div class="offline-help" id="offline-help" hidden><span id="offline-detail"></span></div></div>
 <div class="wrap" id="view"><div class="empty">加载题库中…</div></div>
@@ -291,6 +291,7 @@ pre.note{white-space:pre-wrap;overflow-wrap:anywhere;font-family:inherit;line-he
 <script src="study-stats.js"></script>
 <script src="acca-full.js"></script>
 <script src="acca-bank-pack.js"></script>
+<script src="journal-entry.js"></script>
 <script src="pwa.js" defer></script>
 <script>
 /* ============ state ============ */
@@ -304,6 +305,8 @@ let noteCh=0,noteLayer='guide',noteKw='';
 let kpKw='',kpLevel='',wrongKw='',wrongType='';
 let prac={ch:'',type:'',diff:'',count:15};
 let chartDays=7, statRange=30,statChapter="",statScope="";
+// Applying a newly cached version requires a quiet page, never interrupt active work.
+window.CPAAppCanReload=()=>!cur&&!reviewRunning&&!(tab==='review'&&reviewSeg==='cards')&&!(['lang','journalEntry'].includes(courseSub)&&tab==='course');
 const $=s=>document.querySelector(s);
 const studyDock=window.CPAStudyDock?.create(document,window);
 const clearStudyDock=()=>studyDock?.clear();
@@ -334,7 +337,7 @@ function save(meta){if(!syncEngine)return false;try{store=syncEngine.commit(stor
 function syncPill(s){return s?.busy?'同步中':s?.warning?'需备份':s?.configured?(s.pending?'待同步':'已同步'):'本机'}
 function syncStatus(s){const line=(s.status||'本机模式')+(s.pending?' · 本机有待确认记录':'')+(s.warning?' · '+s.warning:'');const el=$('#sync-status');if(el)el.textContent=line;const pill=$('#sync-pill');if(pill){pill.textContent=syncPill(s);pill.title=line}}
 function initSync(){
- syncEngine=CpaPagesSync.open({onStatus:syncStatus,onChange(next){store=next;if(D&&!cur&&!reviewRunning&&!(tab==='review'&&reviewSeg==='cards')&&!(tab==='mine'&&mineSeg==='settings'))render();}});
+ syncEngine=CpaPagesSync.open({onStatus:syncStatus,onChange(next){store=next;if(D&&!cur&&!reviewRunning&&!(tab==='review'&&reviewSeg==='cards')&&!(tab==='mine'&&mineSeg==='settings')&&!(tab==='course'&&courseSub==='journalEntry'))render();}});
  store=syncEngine.view(studyScope());syncEngine.start();
 }
 function openSync(){tab='mine';mineSeg='settings';cur=null;reviewRunning=false;render()}
@@ -614,6 +617,7 @@ function renderCourse(){
  if(courseSub==='questionBank')return renderQuestionBank();
  if(exam==='acca')return renderAcca();
  if(courseSub==='followups')return renderFollowupLibrary();
+ if(courseSub==='journalEntry')return renderJournalEntry();
  if(courseSub==='cloze')return renderCloze();
  if(courseSub==='advanced')return renderAdvanced();
  if(courseSub==='kp')return renderKp();
@@ -644,6 +648,8 @@ function renderCourse(){
   </div>
 
   <div class="section"><button class="lib-card" style="width:100%;text-align:left" onclick="goCourse('questionBank')"><b>题库总览 · Word 导出</b><p class="muted" style="margin:6px 0 0">${exam==='acca'?D.accaQuestions.length:D.questions.length} 道原创题 · 搜索、筛选、查看解析 · 导出全部或筛选题目</p></button></div>
+
+  <div class="section"><button class="lib-card" style="width:100%;text-align:left" onclick="openJournal()"><b>分录实战 · 亲手做借贷分录</b><p class="muted" style="margin:6px 0 0">44道原创实务 · 科目、借贷、金额自动校验 · 逐行解析与错题记录</p></button></div>
 
   <div class="section"><button class="lib-card" style="width:100%;text-align:left" onclick="goCourse('followups')"><b>进一步追问 · 为什么</b><p class="muted" style="margin:6px 0 0">按章节或疑问搜索已核对的追问，例如政府长投为什么用权益法。</p></button></div>
 
@@ -1088,7 +1094,7 @@ function renderNotes(){
   <label class="muted small" for="lesson-chapter">切换章节</label><select id="lesson-chapter" class="lesson-chapter-select" onchange="selectNoteChapter(+this.value)">${D.notes.chapters.map((x,i)=>`<option value="${i}" ${i===noteCh?'selected':''}>${esc(x.chapter)}</option>`).join('')}</select>
   <div class="lesson-tabs" aria-label="课程阅读层次">${layers.map(([k,n])=>`<button class="btn ${noteLayer===k?'':'ghost'}" aria-pressed="${noteLayer===k}" onclick="noteLayer='${k}';renderNotes()">${n}</button>`).join('')}</div>
   <input class="lesson-find" type="search" placeholder="搜考点、案例、讲义…" value="${esc(noteKw)}" oninput="noteKw=this.value;renderNotes();const el=document.querySelector('input[type=search]');el.focus();el.setSelectionRange(el.value.length,el.value.length)">
-  <button class="btn outline" style="margin-top:12px" onclick="practiceLesson(${noteCh})">练本章题 · ${chapterQs(c.chapter).length} 道</button>
+  <div class="row" style="margin-top:12px"><button class="btn outline" onclick="practiceLesson(${noteCh})">练本章题 · ${chapterQs(c.chapter).length} 道</button>${D.questions.some(q=>q.journalEntry&&q.chapter===c.chapter)?'<button class="btn ghost" onclick="openJournal('+(noteCh+1)+')">本章分录实战</button>':''}</div>
  </div>${searchHTML}${main}
  <div class="card" style="margin:16px 0"><div class="row" style="justify-content:space-between">
   <button class="btn ghost" ${noteCh===0?'disabled':''} onclick="openLesson(${noteCh-1})">‹ 上一章</button>
@@ -1114,6 +1120,34 @@ function renderAcca(){
  ${exam==='acca'&&categories.length?'<div class="section"><h2>分考点练习</h2><div class="ch-grid">'+categories.map(c=>'<button class="ch-card" data-acca-cat="'+esc(c)+'"><b>'+esc(c)+'</b><p class="muted small">'+qs.filter(q=>q.category===c).length+'题 · 每组最多20题</p></button>').join('')+'</div></div>':''}
  <div class="section"><h2>全部科目</h2><div class="ch-grid">${CPAAcca.subjects.map(([c,n])=>{const s=accaStats('ACCA '+c);return '<button class="ch-card" '+(s.total?'onclick="selectAcca(&quot;'+c+'&quot;)"':'disabled')+'><div class="top"><b>'+esc(c)+'</b><span class="badge '+(s.total?'':'grey')+'">'+(s.total?s.total+'道':'待加载')+'</span></div><p>'+esc(n)+'</p><p class="muted small">'+(c==='SDS'?'2027改革预习 · 非现行考试':s.done+'/'+s.total+' 已答')+'</p></button>'}).join('')}</div></div>`;
  $('#view').querySelectorAll('[data-acca-cat]').forEach(el=>el.addEventListener('click',()=>accaPractice('all',el.dataset.accaCat)));
+}
+/* Dedicated journal practice, graded through the existing answer event schema. */
+let journalView=null;
+function installJournal(data){
+ const qs=window.CPAJournalEntry?.questions||[],ids=new Set(data.questions.map(q=>q.id));
+ const newQs=qs.filter(q=>!ids.has(q.id));
+ if(newQs.some(q=>!data.knowledgePoints.some(k=>k.id===q.kpId&&k.chapter===q.chapter)))throw Error('分录知识点身份不一致');
+ data.questions=[...data.questions,...newQs];return newQs.length;
+}
+function gradeJournal(result){
+ if(studyScope()!=='cpa-accounting'||tab!=='course'||courseSub!=='journalEntry')return;
+ const q=D.questions.find(x=>x.id===result.id&&x.journalEntry&&x.kpId===result.kpId);
+ if(!q||typeof result.ok!=='boolean')return;
+ store.done[q.id]=result.ok;
+ if(!result.ok)store.wrong[q.id]={reps:0,due:addDays(today(),1)};
+ else if(store.wrong[q.id]){const r=(store.wrong[q.id].reps||0)+1;if(r>=GAPS.length)delete store.wrong[q.id];else store.wrong[q.id]={reps:r,due:addDays(today(),GAPS[r])}}
+ if(!save({kind:'answer',ref:q.id,ok:result.ok}))throw Error('学习记录保存未确认');
+ renderTop();
+}
+function renderJournalEntry(){
+ if(!window.CPAJournalEntry){$('#view').innerHTML='<div class="card empty"><b>分录模块暂未加载</b><p>请联网加载新版离线包。</p><button class="btn outline" onclick="goCourse(null)">返回课程</button></div>';return}
+ if(journalView){journalView.refresh();return}
+ journalView=window.CPAJournalEntry.mount($('#view'),{initialWrongIds:D.questions.filter(q=>q.journalEntry&&store.done[q.id]===false).map(q=>q.id),onBack:()=>goCourse(null),onCourse:(chapter,kpId)=>{noteCh=chapter-1;noteLayer='guide';noteKw='';goCourse('notes');jumpLessonSection(kpId)},onNavigate:()=>window.scrollTo({top:0}),onGrade:gradeJournal});
+}
+function openJournal(chapter){
+ if(studyScope()!=='cpa-accounting'){setExam('cpa');setSubject('会计')}
+ goCourse('journalEntry');
+ if(chapter&&journalView){journalView.dispatch('catalog');journalView.dispatch('filter:chapter',String(chapter))}
 }
 let languageView=null;
 function renderLang(){
@@ -1478,7 +1512,7 @@ function render(){
  ({home:renderHome,course:renderCourse,review:renderReview,mine:renderMine}[tab]||renderHome)();
 }
 fetch('data.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()})
- .then(async d=>{D=d;try{const pack=await CPAAcca.decode(window.CPAAccaPack);CPAAcca.install(D,pack);EXAMS.acca.subjects=CPAAcca.subjects.map(([c,n])=>[c+' '+n,1]);}catch{}initSync();render()})
+ .then(async d=>{D=d;installJournal(D);try{const pack=await CPAAcca.decode(window.CPAAccaPack);CPAAcca.install(D,pack);EXAMS.acca.subjects=CPAAcca.subjects.map(([c,n])=>[c+' '+n,1]);}catch{}initSync();render()})
  .catch(e=>{$('#view').innerHTML='<div class="card empty" style="margin-top:30px"><b>学习空间加载失败</b>'+esc(e.message||'请刷新重试')+'<p>未清空任何本机记录。</p><button class="btn" onclick="downloadRawLocal()">导出本机恢复备份</button></div>'});
 </script></body></html>
 

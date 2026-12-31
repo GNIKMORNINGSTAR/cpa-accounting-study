@@ -55,8 +55,8 @@ function rank(bundle,questions,request={},limit=3){
   if(c.scope!==ctx.scope||c.chapterNo!==ctx.chapterNo)continue;
   const f=features(c,ctx),{direct,samekp,shits,whits,specific}=f;
   if(c.requiredAny?.length&&!direct&&!c.requiredAny.some(k=>stem.includes(norm(k))||wrong.includes(norm(k))))continue;
-  if(!direct&&!shits.length&&!whits.length&&!specific.length)continue;
-  const base=(direct?100:0)+(samekp?10:0)+shits.reduce((a,k)=>a+Math.min(12,[...k].length*2),0)+whits.reduce((a,k)=>a+Math.min(18,[...k].length*3),0)+(specific.length?45:0);
+  if(!direct&&!samekp&&!shits.length&&!whits.length&&!specific.length)continue;
+  const base=(direct?100:0)+(samekp?24:0)+shits.reduce((a,k)=>a+Math.min(12,[...k].length*2),0)+whits.reduce((a,k)=>a+Math.min(18,[...k].length*3),0)+(specific.length?45:0);
   if(base<12)continue;
   // Neural ranking only reranks already-curated, scope-checked candidates; never generates answers.
   const nn=neural(f.x),score=base+16*nn;

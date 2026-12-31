@@ -1,16 +1,17 @@
 /* PWA readiness reflects a controlled page plus verified cached resources. */
 (()=>{
  'use strict';
- let registration=null,ready=false,pendingInstall=null,checking=false,preparing=false,error='',waiting=false;
+ let registration=null,ready=false,pendingInstall=null,checking=false,preparing=false,error='',waiting=false,applying=false;
  const $=s=>document.querySelector(s);
  function paint(){
   const label=$('#offline-label'),button=$('#offline-action'),details=$('#offline-detail');
   if(!label||!button)return;
   const online=navigator.onLine;
-  label.textContent=ready?(online?'离线包已就绪':'离线学习中'):(preparing?'正在准备离线包…':online?'离线包尚未就绪':'尚无完整离线包');
+  label.textContent=applying?'正在切换新版…':waiting?'新版离线包已下载':ready?(online?'离线包已就绪':'离线学习中'):(preparing?'正在准备离线包…':online?'离线包尚未就绪':'尚无完整离线包');
   label.classList.toggle('ready',ready);
-  button.textContent=pendingInstall?'安装应用':ready?'离线使用说明':'准备离线';
-  if(details)details.textContent=error||(waiting?'新版离线包已下载；关闭所有学习空间窗口再打开即可更新。':'首次联网等待离线包就绪；随后可关闭网页再断网打开。Windows 浏览器菜单可安装应用；iPhone 请用 Safari 分享菜单「添加到主屏幕」，从主屏幕首次打开时联网准备、检查同步。');
+  button.textContent=applying?'更新中…':waiting?'更新新版':pendingInstall?'安装应用':ready?'离线使用说明':'准备离线';
+  button.disabled=applying;
+  if(details)details.textContent=error||(waiting?'新版资源已验证。退出当前练习后点「更新新版」；不需要清理缓存或重输同步码。':'首次联网等待离线包就绪；随后可关闭网页再断网打开。Windows 浏览器菜单可安装应用；iPhone 请用 Safari 分享菜单「添加到主屏幕」，从主屏幕首次打开时联网准备、检查同步。');
  }
  async function status(){
   if(checking)return;
@@ -52,11 +53,19 @@
  window.addEventListener('appinstalled',()=>{pendingInstall=null;paint()});
  window.addEventListener('online',()=>{paint();prepare()});
  window.addEventListener('offline',()=>{paint();status()});
- navigator.serviceWorker?.addEventListener('controllerchange',()=>status());
+ navigator.serviceWorker?.addEventListener('controllerchange',()=>{if(applying){window.location.reload();return}waiting=!!registration?.waiting;status()});
  window.addEventListener('pageshow',()=>status());
  function init(){
   const button=$('#offline-action'),help=$('#offline-help');if(!button)return;
   button.addEventListener('click',async()=>{
+   if(applying)return;
+   if(waiting){
+    if(window.CPAAppCanReload&&!window.CPAAppCanReload()){error='请先完成或退出当前学习，再更新。学习进度会保留。';if(help)help.hidden=false;paint();return}
+    if(!registration?.waiting){waiting=false;paint();return}
+    applying=true;error='';paint();
+    try{registration.waiting.postMessage({type:'CPA_APPLY_UPDATE'});setTimeout(()=>{if(applying){applying=false;error='切换仍在等待；可以关闭所有学习空间窗口再打开，不要清除站点数据。';if(help)help.hidden=false;paint()}},12000)}catch{applying=false;error='无法自动切换，请关闭所有学习空间窗口再打开。';paint()}
+    return;
+   }
    if(pendingInstall){const p=pendingInstall;pendingInstall=null;try{await p.prompt()}catch{}paint();return}
    if(help)help.hidden=!help.hidden;
    if(!ready)await prepare(true);
