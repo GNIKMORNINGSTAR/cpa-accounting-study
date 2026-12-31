@@ -1,0 +1,1441 @@
+{
+  "source": "ts-fsrs@5.4.2 FSRSAlgorithm, FSRS-6, short-term state updates enabled; target .9, no fuzz",
+  "cases": [
+    [
+      {
+        "day": 0,
+        "g": 1,
+        "difficulty": 6.4133,
+        "stability": 0.212
+      },
+      {
+        "day": 0,
+        "g": 1,
+        "difficulty": 8.80630447,
+        "stability": 0.08335672
+      },
+      {
+        "day": 0,
+        "g": 3,
+        "difficulty": 8.79272653,
+        "stability": 0.10314065
+      },
+      {
+        "day": 1,
+        "g": 3,
+        "difficulty": 8.77916217,
+        "stability": 0.69525471
+      },
+      {
+        "day": 2,
+        "g": 2,
+        "difficulty": 9.17477933,
+        "stability": 1.37681476
+      },
+      {
+        "day": 6,
+        "g": 4,
+        "difficulty": 8.8842574,
+        "stability": 6.05098976
+      },
+      {
+        "day": 21,
+        "g": 3,
+        "difficulty": 8.87060151,
+        "stability": 15.16258579
+      },
+      {
+        "day": 21,
+        "g": 1,
+        "difficulty": 9.61400277,
+        "stability": 4.50148732
+      },
+      {
+        "day": 22,
+        "g": 3,
+        "difficulty": 9.59961714,
+        "stability": 5.26267419
+      },
+      {
+        "day": 35,
+        "g": 3,
+        "difficulty": 9.58524589,
+        "stability": 10.62068621
+      }
+    ],
+    [
+      {
+        "day": 0,
+        "g": 3,
+        "difficulty": 2.11810397,
+        "stability": 2.3065
+      },
+      {
+        "day": 2,
+        "g": 3,
+        "difficulty": 2.11121424,
+        "stability": 10.96433194
+      },
+      {
+        "day": 10,
+        "g": 4,
+        "difficulty": 1,
+        "stability": 63.22246796
+      },
+      {
+        "day": 35,
+        "g": 3,
+        "difficulty": 1,
+        "stability": 145.62026352
+      },
+      {
+        "day": 120,
+        "g": 4,
+        "difficulty": 1,
+        "stability": 571.88952394
+      }
+    ],
+    [
+      {
+        "day": 0,
+        "g": 4,
+        "difficulty": 1,
+        "stability": 8.2956
+      },
+      {
+        "day": 8,
+        "g": 4,
+        "difficulty": 1,
+        "stability": 65.62422648
+      },
+      {
+        "day": 40,
+        "g": 1,
+        "difficulty": 7.02698957,
+        "stability": 3.29333387
+      },
+      {
+        "day": 41,
+        "g": 2,
+        "difficulty": 8.01160551,
+        "stability": 4.62939526
+      },
+      {
+        "day": 42,
+        "g": 3,
+        "difficulty": 7.99882227,
+        "stability": 6.26729237
+      },
+      {
+        "day": 60,
+        "g": 3,
+        "difficulty": 7.98605182,
+        "stability": 20.69024034
+      }
+    ],
+    [
+      {
+        "day": 0,
+        "g": 2,
+        "difficulty": 5.11217071,
+        "stability": 1.2931
+      },
+      {
+        "day": 1,
+        "g": 2,
+        "difficulty": 6.74045952,
+        "stability": 3.24941173
+      },
+      {
+        "day": 2,
+        "g": 2,
+        "difficulty": 7.8213935,
+        "stability": 4.68264235
+      },
+      {
+        "day": 3,
+        "g": 2,
+        "difficulty": 8.53896785,
+        "stability": 5.72948557
+      },
+      {
+        "day": 4,
+        "g": 1,
+        "difficulty": 9.50499704,
+        "stability": 0.88049191
+      },
+      {
+        "day": 4,
+        "g": 1,
+        "difficulty": 9.82252427,
+        "stability": 0.3152391
+      },
+      {
+        "day": 5,
+        "g": 3,
+        "difficulty": 9.80793012,
+        "stability": 0.80873665
+      }
+    ],
+    [
+      {
+        "day": 0,
+        "g": 1,
+        "difficulty": 6.4133,
+        "stability": 0.212
+      },
+      {
+        "day": 1,
+        "g": 1,
+        "difficulty": 8.80630447,
+        "stability": 0.10088579
+      },
+      {
+        "day": 4,
+        "g": 1,
+        "difficulty": 9.59286876,
+        "stability": 0.06513971
+      },
+      {
+        "day": 30,
+        "g": 1,
+        "difficulty": 9.85140709,
+        "stability": 0.05824864
+      },
+      {
+        "day": 200,
+        "g": 1,
+        "difficulty": 9.93638689,
+        "stability": 0.05543686
+      }
+    ],
+    [
+      {
+        "day": 0,
+        "g": 4,
+        "difficulty": 1,
+        "stability": 8.2956
+      },
+      {
+        "day": 0,
+        "g": 4,
+        "difficulty": 1,
+        "stability": 13.04606469
+      },
+      {
+        "day": 0,
+        "g": 4,
+        "difficulty": 1,
+        "stability": 19.91465949
+      },
+      {
+        "day": 0,
+        "g": 2,
+        "difficulty": 4.01060897,
+        "stability": 19.91465949
+      },
+      {
+        "day": 0,
+        "g": 1,
+        "difficulty": 8.01655626,
+        "stability": 5.80717549
+      },
+      {
+        "day": 0,
+        "g": 3,
+        "difficulty": 8.00376807,
+        "stability": 5.80717549
+      },
+      {
+        "day": 1,
+        "g": 3,
+        "difficulty": 7.99099267,
+        "stability": 7.41912149
+      }
+    ],
+    [
+      {
+        "day": 0,
+        "g": 2,
+        "difficulty": 5.11217071,
+        "stability": 1.2931
+      },
+      {
+        "day": 13,
+        "g": 1,
+        "difficulty": 8.37863212,
+        "stability": 0.54336944
+      },
+      {
+        "day": 19,
+        "g": 2,
+        "difficulty": 8.90888882,
+        "stability": 2.31165162
+      },
+      {
+        "day": 36,
+        "g": 2,
+        "difficulty": 9.26089792,
+        "stability": 6.3708243
+      },
+      {
+        "day": 45,
+        "g": 1,
+        "difficulty": 9.74229054,
+        "stability": 1.09906497
+      },
+      {
+        "day": 64,
+        "g": 3,
+        "difficulty": 9.72777662,
+        "stability": 4.02898744
+      },
+      {
+        "day": 93,
+        "g": 4,
+        "difficulty": 9.62204062,
+        "stability": 16.14529859
+      },
+      {
+        "day": 121,
+        "g": 1,
+        "difficulty": 9.86099569,
+        "stability": 1.8123014
+      },
+      {
+        "day": 146,
+        "g": 3,
+        "difficulty": 9.84636306,
+        "stability": 5.56629002
+      },
+      {
+        "day": 151,
+        "g": 1,
+        "difficulty": 9.93472895,
+        "stability": 0.96158296
+      },
+      {
+        "day": 172,
+        "g": 3,
+        "difficulty": 9.92002259,
+        "stability": 3.33617319
+      },
+      {
+        "day": 195,
+        "g": 4,
+        "difficulty": 9.87852624,
+        "stability": 11.97500027
+      }
+    ],
+    [
+      {
+        "day": 0,
+        "g": 1,
+        "difficulty": 6.4133,
+        "stability": 0.212
+      },
+      {
+        "day": 13,
+        "g": 3,
+        "difficulty": 6.40211507,
+        "stability": 3.9233297
+      },
+      {
+        "day": 34,
+        "g": 4,
+        "difficulty": 5.18509795,
+        "stability": 41.78531983
+      },
+      {
+        "day": 35,
+        "g": 1,
+        "difficulty": 8.40260281,
+        "stability": 2.27213499
+      },
+      {
+        "day": 53,
+        "g": 1,
+        "difficulty": 9.46017478,
+        "stability": 0.76081686
+      },
+      {
+        "day": 78,
+        "g": 4,
+        "difficulty": 9.26501872,
+        "stability": 6.64477641
+      },
+      {
+        "day": 104,
+        "g": 1,
+        "difficulty": 9.74364502,
+        "stability": 1.30555809
+      },
+      {
+        "day": 133,
+        "g": 2,
+        "difficulty": 9.81504799,
+        "stability": 3.48893126
+      },
+      {
+        "day": 147,
+        "g": 3,
+        "difficulty": 9.80046131,
+        "stability": 7.62927116
+      },
+      {
+        "day": 156,
+        "g": 3,
+        "difficulty": 9.78588922,
+        "stability": 11.57540499
+      },
+      {
+        "day": 168,
+        "g": 2,
+        "difficulty": 9.84309166,
+        "stability": 14.68215758
+      },
+      {
+        "day": 178,
+        "g": 1,
+        "difficulty": 9.93365367,
+        "stability": 1.55127591
+      }
+    ],
+    [
+      {
+        "day": 0,
+        "g": 4,
+        "difficulty": 1,
+        "stability": 8.2956
+      },
+      {
+        "day": 20,
+        "g": 4,
+        "difficulty": 1,
+        "stability": 111.58629425
+      },
+      {
+        "day": 22,
+        "g": 4,
+        "difficulty": 1,
+        "stability": 124.82875215
+      },
+      {
+        "day": 49,
+        "g": 1,
+        "difficulty": 7.02698957,
+        "stability": 3.99257411
+      },
+      {
+        "day": 66,
+        "g": 3,
+        "difficulty": 7.01519095,
+        "stability": 19.96992481
+      },
+      {
+        "day": 71,
+        "g": 1,
+        "difficulty": 9.00414193,
+        "stability": 1.70417696
+      },
+      {
+        "day": 98,
+        "g": 3,
+        "difficulty": 8.99036616,
+        "stability": 8.23091969
+      },
+      {
+        "day": 123,
+        "g": 3,
+        "difficulty": 8.97660416,
+        "stability": 20.7158802
+      },
+      {
+        "day": 140,
+        "g": 1,
+        "difficulty": 9.64884512,
+        "stability": 1.86473454
+      },
+      {
+        "day": 156,
+        "g": 2,
+        "difficulty": 9.7521154,
+        "stability": 4.19122341
+      },
+      {
+        "day": 163,
+        "g": 3,
+        "difficulty": 9.73759165,
+        "stability": 7.32267986
+      },
+      {
+        "day": 163,
+        "g": 2,
+        "difficulty": 9.81102948,
+        "stability": 7.32267986
+      }
+    ],
+    [
+      {
+        "day": 0,
+        "g": 3,
+        "difficulty": 2.11810397,
+        "stability": 2.3065
+      },
+      {
+        "day": 23,
+        "g": 1,
+        "difficulty": 7.39450274,
+        "stability": 0.8679765
+      },
+      {
+        "day": 42,
+        "g": 1,
+        "difficulty": 9.12881914,
+        "stability": 0.43901945
+      },
+      {
+        "day": 44,
+        "g": 3,
+        "difficulty": 9.11491869,
+        "stability": 1.67249273
+      },
+      {
+        "day": 49,
+        "g": 2,
+        "difficulty": 9.39767016,
+        "stability": 3.52329287
+      },
+      {
+        "day": 75,
+        "g": 4,
+        "difficulty": 9.18162796,
+        "stability": 17.30448465
+      },
+      {
+        "day": 93,
+        "g": 1,
+        "difficulty": 9.71623504,
+        "stability": 1.75971888
+      },
+      {
+        "day": 119,
+        "g": 4,
+        "difficulty": 9.60664238,
+        "stability": 9.66229414
+      },
+      {
+        "day": 148,
+        "g": 2,
+        "difficulty": 9.72409925,
+        "stability": 15.57529848
+      },
+      {
+        "day": 169,
+        "g": 1,
+        "difficulty": 9.89454167,
+        "stability": 1.72233566
+      },
+      {
+        "day": 192,
+        "g": 3,
+        "difficulty": 9.8798755,
+        "stability": 5.17804166
+      },
+      {
+        "day": 218,
+        "g": 2,
+        "difficulty": 9.90548413,
+        "stability": 8.80665251
+      }
+    ],
+    [
+      {
+        "day": 0,
+        "g": 2,
+        "difficulty": 5.11217071,
+        "stability": 1.2931
+      },
+      {
+        "day": 14,
+        "g": 4,
+        "difficulty": 3.4641143,
+        "stability": 26.59642813
+      },
+      {
+        "day": 28,
+        "g": 2,
+        "difficulty": 5.64640287,
+        "stability": 49.60859358
+      },
+      {
+        "day": 37,
+        "g": 4,
+        "difficulty": 4.17686196,
+        "stability": 83.43075951
+      },
+      {
+        "day": 42,
+        "g": 4,
+        "difficulty": 2.21626896,
+        "stability": 106.65751669
+      },
+      {
+        "day": 53,
+        "g": 1,
+        "difficulty": 7.42676891,
+        "stability": 3.50521885
+      },
+      {
+        "day": 77,
+        "g": 2,
+        "difficulty": 8.27699766,
+        "stability": 13.0428363
+      },
+      {
+        "day": 82,
+        "g": 3,
+        "difficulty": 8.26394903,
+        "stability": 18.907247
+      },
+      {
+        "day": 85,
+        "g": 2,
+        "difficulty": 8.83275683,
+        "stability": 21.10205983
+      },
+      {
+        "day": 103,
+        "g": 2,
+        "difficulty": 9.21035796,
+        "stability": 29.04372235
+      },
+      {
+        "day": 108,
+        "g": 2,
+        "difficulty": 9.46102719,
+        "stability": 31.25791577
+      },
+      {
+        "day": 137,
+        "g": 4,
+        "difficulty": 9.26615596,
+        "stability": 57.17406231
+      }
+    ],
+    [
+      {
+        "day": 0,
+        "g": 4,
+        "difficulty": 1,
+        "stability": 8.2956
+      },
+      {
+        "day": 3,
+        "g": 2,
+        "difficulty": 4.01060897,
+        "stability": 16.7466921
+      },
+      {
+        "day": 4,
+        "g": 4,
+        "difficulty": 1.99446196,
+        "stability": 22.9654736
+      },
+      {
+        "day": 7,
+        "g": 2,
+        "difficulty": 4.67077916,
+        "stability": 30.04868524
+      },
+      {
+        "day": 7,
+        "g": 1,
+        "difficulty": 8.23354972,
+        "stability": 8.5282947
+      },
+      {
+        "day": 12,
+        "g": 4,
+        "difficulty": 7.62851272,
+        "stability": 19.64770649
+      },
+      {
+        "day": 34,
+        "g": 3,
+        "difficulty": 7.61611258,
+        "stability": 43.18217077
+      },
+      {
+        "day": 46,
+        "g": 2,
+        "difficulty": 8.40269281,
+        "stability": 52.17076439
+      },
+      {
+        "day": 56,
+        "g": 3,
+        "difficulty": 8.38951849,
+        "stability": 61.78066186
+      },
+      {
+        "day": 69,
+        "g": 3,
+        "difficulty": 8.37635734,
+        "stability": 73.88891014
+      },
+      {
+        "day": 83,
+        "g": 4,
+        "difficulty": 7.81904,
+        "stability": 97.93147187
+      },
+      {
+        "day": 85,
+        "g": 4,
+        "difficulty": 7.07549317,
+        "stability": 102.23109305
+      }
+    ],
+    [
+      {
+        "day": 0,
+        "g": 3,
+        "difficulty": 2.11810397,
+        "stability": 2.3065
+      },
+      {
+        "day": 16,
+        "g": 1,
+        "difficulty": 7.39450274,
+        "stability": 0.81876974
+      },
+      {
+        "day": 36,
+        "g": 3,
+        "difficulty": 7.38233661,
+        "stability": 8.0660118
+      },
+      {
+        "day": 52,
+        "g": 2,
+        "difficulty": 8.24750143,
+        "stability": 18.53317845
+      },
+      {
+        "day": 78,
+        "g": 1,
+        "difficulty": 9.40919401,
+        "stability": 1.89647277
+      },
+      {
+        "day": 80,
+        "g": 2,
+        "difficulty": 9.59302383,
+        "stability": 2.8089383
+      },
+      {
+        "day": 108,
+        "g": 2,
+        "difficulty": 9.71505862,
+        "stability": 6.40917686
+      },
+      {
+        "day": 114,
+        "g": 4,
+        "difficulty": 9.60507286,
+        "stability": 12.22421626
+      },
+      {
+        "day": 126,
+        "g": 4,
+        "difficulty": 9.45833498,
+        "stability": 23.41334786
+      },
+      {
+        "day": 129,
+        "g": 4,
+        "difficulty": 9.26256414,
+        "stability": 27.18178559
+      },
+      {
+        "day": 148,
+        "g": 3,
+        "difficulty": 9.24852995,
+        "stability": 38.42780704
+      },
+      {
+        "day": 170,
+        "g": 1,
+        "difficulty": 9.73822527,
+        "stability": 2.34966082
+      }
+    ],
+    [
+      {
+        "day": 0,
+        "g": 4,
+        "difficulty": 1,
+        "stability": 8.2956
+      },
+      {
+        "day": 11,
+        "g": 3,
+        "difficulty": 1,
+        "stability": 46.47643997
+      },
+      {
+        "day": 26,
+        "g": 4,
+        "difficulty": 1,
+        "stability": 146.76898383
+      },
+      {
+        "day": 53,
+        "g": 1,
+        "difficulty": 7.02698957,
+        "stability": 4.2044469
+      },
+      {
+        "day": 66,
+        "g": 2,
+        "difficulty": 8.01160551,
+        "stability": 12.76433645
+      },
+      {
+        "day": 88,
+        "g": 3,
+        "difficulty": 7.99882227,
+        "stability": 32.11165534
+      },
+      {
+        "day": 92,
+        "g": 4,
+        "difficulty": 7.3153503,
+        "stability": 41.40678155
+      },
+      {
+        "day": 92,
+        "g": 1,
+        "difficulty": 9.10280227,
+        "stability": 11.50656812
+      },
+      {
+        "day": 115,
+        "g": 3,
+        "difficulty": 9.08892784,
+        "stability": 23.835154
+      },
+      {
+        "day": 138,
+        "g": 3,
+        "difficulty": 9.07506728,
+        "stability": 37.93884007
+      },
+      {
+        "day": 164,
+        "g": 1,
+        "difficulty": 9.68120927,
+        "stability": 2.37806399
+      },
+      {
+        "day": 173,
+        "g": 4,
+        "difficulty": 9.55991263,
+        "stability": 8.47309372
+      }
+    ],
+    [
+      {
+        "day": 0,
+        "g": 2,
+        "difficulty": 5.11217071,
+        "stability": 1.2931
+      },
+      {
+        "day": 18,
+        "g": 3,
+        "difficulty": 5.10228691,
+        "stability": 15.98257657
+      },
+      {
+        "day": 37,
+        "g": 4,
+        "difficulty": 3.4509278,
+        "stability": 83.63930514
+      },
+      {
+        "day": 58,
+        "g": 1,
+        "difficulty": 7.83259287,
+        "stability": 3.21293404
+      },
+      {
+        "day": 84,
+        "g": 2,
+        "difficulty": 8.54640252,
+        "stability": 11.60783365
+      },
+      {
+        "day": 112,
+        "g": 3,
+        "difficulty": 8.53308449,
+        "stability": 29.51687547
+      },
+      {
+        "day": 115,
+        "g": 1,
+        "difficulty": 9.50306322,
+        "stability": 1.93991906
+      },
+      {
+        "day": 140,
+        "g": 3,
+        "difficulty": 9.48878853,
+        "stability": 7.04756268
+      },
+      {
+        "day": 165,
+        "g": 2,
+        "difficulty": 9.64586238,
+        "stability": 12.41897272
+      },
+      {
+        "day": 189,
+        "g": 1,
+        "difficulty": 9.86882574,
+        "stability": 1.62145636
+      },
+      {
+        "day": 210,
+        "g": 2,
+        "difficulty": 9.89814879,
+        "stability": 3.62368089
+      },
+      {
+        "day": 216,
+        "g": 4,
+        "difficulty": 9.84934323,
+        "stability": 8.18603224
+      }
+    ],
+    [
+      {
+        "day": 0,
+        "g": 2,
+        "difficulty": 5.11217071,
+        "stability": 1.2931
+      },
+      {
+        "day": 16,
+        "g": 4,
+        "difficulty": 3.4641143,
+        "stability": 27.76920056
+      },
+      {
+        "day": 39,
+        "g": 2,
+        "difficulty": 5.64640287,
+        "stability": 61.73288579
+      },
+      {
+        "day": 45,
+        "g": 2,
+        "difficulty": 7.09510771,
+        "stability": 68.98688953
+      },
+      {
+        "day": 74,
+        "g": 3,
+        "difficulty": 7.08324097,
+        "stability": 105.42278299
+      },
+      {
+        "day": 96,
+        "g": 1,
+        "difficulty": 9.02650951,
+        "stability": 3.32330971
+      },
+      {
+        "day": 118,
+        "g": 1,
+        "difficulty": 9.66524867,
+        "stability": 0.94466906
+      },
+      {
+        "day": 132,
+        "g": 4,
+        "difficulty": 9.53861875,
+        "stability": 5.84180861
+      },
+      {
+        "day": 145,
+        "g": 1,
+        "difficulty": 9.83357549,
+        "stability": 1.11258349
+      },
+      {
+        "day": 163,
+        "g": 3,
+        "difficulty": 9.81897028,
+        "stability": 3.80333027
+      },
+      {
+        "day": 192,
+        "g": 4,
+        "difficulty": 9.74370695,
+        "stability": 14.76891912
+      },
+      {
+        "day": 199,
+        "g": 1,
+        "difficulty": 9.90098659,
+        "stability": 1.50939785
+      }
+    ],
+    [
+      {
+        "day": 0,
+        "g": 3,
+        "difficulty": 2.11810397,
+        "stability": 2.3065
+      },
+      {
+        "day": 28,
+        "g": 1,
+        "difficulty": 7.39450274,
+        "stability": 0.89555004
+      },
+      {
+        "day": 51,
+        "g": 1,
+        "difficulty": 9.12881914,
+        "stability": 0.4610549
+      },
+      {
+        "day": 78,
+        "g": 4,
+        "difficulty": 8.82293946,
+        "stability": 5.8280499
+      },
+      {
+        "day": 97,
+        "g": 1,
+        "difficulty": 9.59833658,
+        "stability": 1.18263589
+      },
+      {
+        "day": 112,
+        "g": 1,
+        "difficulty": 9.85320434,
+        "stability": 0.50671446
+      },
+      {
+        "day": 131,
+        "g": 1,
+        "difficulty": 9.93697764,
+        "stability": 0.29738507
+      },
+      {
+        "day": 146,
+        "g": 2,
+        "difficulty": 9.94339119,
+        "stability": 0.95554563
+      },
+      {
+        "day": 150,
+        "g": 2,
+        "difficulty": 9.94764881,
+        "stability": 1.72544225
+      },
+      {
+        "day": 171,
+        "g": 2,
+        "difficulty": 9.95047521,
+        "stability": 3.64729578
+      },
+      {
+        "day": 185,
+        "g": 1,
+        "difficulty": 9.9689499,
+        "stability": 0.91214323
+      },
+      {
+        "day": 197,
+        "g": 4,
+        "difficulty": 9.94380278,
+        "stability": 4.44899109
+      }
+    ],
+    [
+      {
+        "day": 0,
+        "g": 2,
+        "difficulty": 5.11217071,
+        "stability": 1.2931
+      },
+      {
+        "day": 18,
+        "g": 4,
+        "difficulty": 3.4641143,
+        "stability": 28.80502068
+      },
+      {
+        "day": 43,
+        "g": 2,
+        "difficulty": 5.64640287,
+        "stability": 65.05671162
+      },
+      {
+        "day": 62,
+        "g": 1,
+        "difficulty": 8.5542306,
+        "stability": 2.85377283
+      },
+      {
+        "day": 62,
+        "g": 4,
+        "difficulty": 8.05635021,
+        "stability": 4.81442818
+      },
+      {
+        "day": 72,
+        "g": 4,
+        "difficulty": 7.39210139,
+        "stability": 22.54481405
+      },
+      {
+        "day": 99,
+        "g": 1,
+        "difficulty": 9.12802983,
+        "stability": 2.04554007
+      },
+      {
+        "day": 113,
+        "g": 4,
+        "difficulty": 8.82188641,
+        "stability": 11.97715217
+      },
+      {
+        "day": 116,
+        "g": 4,
+        "difficulty": 8.41344412,
+        "stability": 17.6188264
+      },
+      {
+        "day": 144,
+        "g": 2,
+        "difficulty": 8.93199864,
+        "stability": 30.13799983
+      },
+      {
+        "day": 159,
+        "g": 1,
+        "difficulty": 9.63418359,
+        "stability": 2.10173678
+      },
+      {
+        "day": 161,
+        "g": 3,
+        "difficulty": 9.61977778,
+        "stability": 3.42041469
+      }
+    ],
+    [
+      {
+        "day": 0,
+        "g": 4,
+        "difficulty": 1,
+        "stability": 8.2956
+      },
+      {
+        "day": 21,
+        "g": 2,
+        "difficulty": 4.01060897,
+        "stability": 42.38033353
+      },
+      {
+        "day": 40,
+        "g": 2,
+        "difficulty": 6.0091915,
+        "stability": 69.95833797
+      },
+      {
+        "day": 50,
+        "g": 4,
+        "difficulty": 4.66087764,
+        "stability": 103.61651292
+      },
+      {
+        "day": 64,
+        "g": 4,
+        "difficulty": 2.86202012,
+        "stability": 159.87693628
+      },
+      {
+        "day": 73,
+        "g": 4,
+        "difficulty": 1,
+        "stability": 204.69965231
+      },
+      {
+        "day": 97,
+        "g": 4,
+        "difficulty": 1,
+        "stability": 341.64827119
+      },
+      {
+        "day": 98,
+        "g": 1,
+        "difficulty": 7.02698957,
+        "stability": 5.40218742
+      },
+      {
+        "day": 110,
+        "g": 2,
+        "difficulty": 8.01160551,
+        "stability": 14.19840382
+      },
+      {
+        "day": 133,
+        "g": 1,
+        "difficulty": 9.33165663,
+        "stability": 1.70824568
+      },
+      {
+        "day": 149,
+        "g": 2,
+        "difficulty": 9.54155089,
+        "stability": 4.46623075
+      },
+      {
+        "day": 149,
+        "g": 2,
+        "difficulty": 9.68088848,
+        "stability": 4.46623075
+      }
+    ],
+    [
+      {
+        "day": 0,
+        "g": 4,
+        "difficulty": 1,
+        "stability": 8.2956
+      },
+      {
+        "day": 7,
+        "g": 4,
+        "difficulty": 1,
+        "stability": 60.28892953
+      },
+      {
+        "day": 17,
+        "g": 1,
+        "difficulty": 7.02698957,
+        "stability": 3.00527086
+      },
+      {
+        "day": 43,
+        "g": 1,
+        "difficulty": 9.00802006,
+        "stability": 0.93925031
+      },
+      {
+        "day": 55,
+        "g": 2,
+        "difficulty": 9.32670586,
+        "stability": 3.16619723
+      },
+      {
+        "day": 68,
+        "g": 3,
+        "difficulty": 9.31260752,
+        "stability": 8.61803851
+      },
+      {
+        "day": 78,
+        "g": 2,
+        "difficulty": 9.52890521,
+        "stability": 12.27155277
+      },
+      {
+        "day": 80,
+        "g": 3,
+        "difficulty": 9.51460467,
+        "stability": 13.67467872
+      },
+      {
+        "day": 95,
+        "g": 3,
+        "difficulty": 9.50031843,
+        "stability": 21.23113618
+      },
+      {
+        "day": 101,
+        "g": 3,
+        "difficulty": 9.48604648,
+        "stability": 24.95165687
+      },
+      {
+        "day": 112,
+        "g": 2,
+        "difficulty": 9.64404208,
+        "stability": 28.73972302
+      },
+      {
+        "day": 120,
+        "g": 4,
+        "difficulty": 9.5103259,
+        "stability": 36.74094613
+      }
+    ],
+    [
+      {
+        "day": 0,
+        "g": 2,
+        "difficulty": 5.11217071,
+        "stability": 1.2931
+      },
+      {
+        "day": 22,
+        "g": 1,
+        "difficulty": 8.37863212,
+        "stability": 0.5901968
+      },
+      {
+        "day": 47,
+        "g": 2,
+        "difficulty": 8.90888882,
+        "stability": 3.35424879
+      },
+      {
+        "day": 57,
+        "g": 1,
+        "difficulty": 9.62658754,
+        "stability": 0.83779432
+      },
+      {
+        "day": 82,
+        "g": 1,
+        "difficulty": 9.86249023,
+        "stability": 0.43945356
+      },
+      {
+        "day": 98,
+        "g": 3,
+        "difficulty": 9.84785611,
+        "stability": 1.94520033
+      },
+      {
+        "day": 98,
+        "g": 4,
+        "difficulty": 9.78224509,
+        "stability": 3.36544418
+      },
+      {
+        "day": 111,
+        "g": 3,
+        "difficulty": 9.76769121,
+        "stability": 7.41929348
+      },
+      {
+        "day": 127,
+        "g": 2,
+        "difficulty": 9.83101097,
+        "stability": 10.91292572
+      },
+      {
+        "day": 156,
+        "g": 4,
+        "difficulty": 9.75977108,
+        "stability": 26.93030958
+      },
+      {
+        "day": 171,
+        "g": 2,
+        "difficulty": 9.82575321,
+        "stability": 30.93595834
+      },
+      {
+        "day": 174,
+        "g": 4,
+        "difficulty": 9.75275642,
+        "stability": 33.71596503
+      }
+    ],
+    [
+      {
+        "day": 0,
+        "g": 1,
+        "difficulty": 6.4133,
+        "stability": 0.212
+      },
+      {
+        "day": 25,
+        "g": 2,
+        "difficulty": 7.60420977,
+        "stability": 2.73625543
+      },
+      {
+        "day": 36,
+        "g": 4,
+        "difficulty": 6.78887669,
+        "stability": 20.90066159
+      },
+      {
+        "day": 52,
+        "g": 3,
+        "difficulty": 6.77731618,
+        "stability": 44.37367001
+      },
+      {
+        "day": 58,
+        "g": 1,
+        "difficulty": 8.92595411,
+        "stability": 2.34955938
+      },
+      {
+        "day": 68,
+        "g": 2,
+        "difficulty": 9.27222665,
+        "stability": 5.57342428
+      },
+      {
+        "day": 75,
+        "g": 1,
+        "difficulty": 9.74601422,
+        "stability": 1.00416334
+      },
+      {
+        "day": 96,
+        "g": 1,
+        "difficulty": 9.90174497,
+        "stability": 0.48151901
+      },
+      {
+        "day": 101,
+        "g": 2,
+        "difficulty": 9.9200021,
+        "stability": 1.13720943
+      },
+      {
+        "day": 112,
+        "g": 3,
+        "difficulty": 9.90531047,
+        "stability": 3.27690101
+      },
+      {
+        "day": 124,
+        "g": 4,
+        "difficulty": 9.85889801,
+        "stability": 9.77971693
+      },
+      {
+        "day": 140,
+        "g": 3,
+        "difficulty": 9.84426748,
+        "stability": 15.50688504
+      }
+    ]
+  ]
+}

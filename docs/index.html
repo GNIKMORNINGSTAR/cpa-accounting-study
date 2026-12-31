@@ -40,7 +40,7 @@ button{font-family:inherit;cursor:pointer}
 .tag.build{background:var(--amber-soft);color:var(--amber)}
 .tag.red{background:var(--red-soft);color:var(--red)}
 /* bottom nav */
-.bottomnav{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--surface);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom)}
+.bottomnav{min-height:calc(52px + env(safe-area-inset-bottom));position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--surface);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom)}
 .bottomnav button{flex:1;border:0;background:transparent;padding:14px 0 12px;font-size:15px;color:var(--muted);position:relative}
 .bottomnav button.on{color:var(--main);font-weight:700}
 .bottomnav .bdg{position:absolute;top:7px;margin-left:3px;background:var(--red);color:#fff;font-size:11px;font-weight:700;min-width:19px;height:19px;line-height:19px;border-radius:999px;padding:0 5px;display:inline-block}
@@ -233,8 +233,11 @@ pre.note{white-space:pre-wrap;font-family:inherit;line-height:1.85;background:va
 
 .followup{margin-top:14px;padding:14px;border:1px solid var(--line,#d4ded8);border-radius:16px;background:rgba(125,125,125,.045)}
 .followup h3{margin:0 0 6px;font-size:16px}.followup details{border-top:1px solid var(--line,#d4ded8);padding:9px 0}.followup details:first-of-type{margin-top:10px}.followup summary{font-weight:650;cursor:pointer;line-height:1.55}.followup .fu-body{font-size:14px;line-height:1.75;margin-top:8px}.followup .fu-body p{margin:8px 0}.followup a{overflow-wrap:anywhere}.followup .fu-label{font-size:12px;font-weight:700;display:inline-block;margin-right:6px;color:var(--green,#1e5c46)}
-.cloze-prompt{font-size:clamp(18px,3vw,24px);line-height:2.15;font-weight:650;padding:12px 0;overflow-wrap:anywhere}.cloze-in{display:inline-block;width: min(15em,100%);vertical-align:middle;font:inherit;line-height:1.4;border:0;border-bottom:2px solid currentColor;background:rgba(120,130,125,.08);padding:6px 9px;max-width:100%}.cloze-result{background:rgba(40,155,97,.09);border-radius:12px;padding:12px;margin:12px 0;line-height:1.8}.cloze-rate{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.cloze-rate button{min-height:48px}.cloze-priority{font-size:12px;color:var(--green,#1e5c46)}
+.cloze-prompt{font-size:clamp(18px,3vw,24px);line-height:2.15;font-weight:650;padding:12px 0;overflow-wrap:anywhere}.cloze-in{display:inline-block;width: min(15em,100%);vertical-align:middle;font:inherit;line-height:1.4;border:0;border-bottom:2px solid currentColor;background:rgba(120,130,125,.08);padding:6px 9px;max-width:100%}.cloze-result{background:rgba(40,155,97,.09);border-radius:12px;padding:12px;margin:12px 0;line-height:1.8}.cloze-rate{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.cloze-rate button{min-height:48px}.cloze-rate button small{display:block;font-weight:400;font-size:12px}.cloze-priority{font-size:12px;color:var(--green,#1e5c46)}
 .study-card{padding:clamp(16px,4vw,30px);min-height:212px;border:1px solid var(--line);background:var(--surface);border-radius:20px;box-shadow:var(--shadow)}.study-card .card-front{font-size:clamp(18px,3vw,23px);line-height:1.85;font-weight:650;margin:22px 0}.study-card .card-back{padding:12px;margin:12px 0;background:var(--soft);border-radius:14px;font-size:16px;line-height:1.8;overflow-wrap:anywhere}.card-back h4{margin:12px 0 3px;font-size:14px}.card-back p{margin:4px 0 12px}
+.quiz-card{padding-bottom:118px}.quiz-actions{position:fixed;z-index:39;bottom:calc(52px + env(safe-area-inset-bottom) + 8px);left:50%;transform:translateX(-50%);width:min(1040px,calc(100% - 24px));background:var(--surface);border:1px solid var(--line);box-shadow:0 8px 28px rgba(0,0,0,.18);border-radius:18px;padding:10px 16px;margin:0;gap:8px;align-items:center}.quiz-actions .spacer{display:none}.quiz-actions .quiz-progress{order:-2;margin-right:auto}.quiz-actions .quiz-exit{order:-1}.quiz-actions .btn{min-height:44px;padding:10px 20px}.quiz-actions .quiz-next{min-width:116px}.quiz-actions .quiz-self{font-size:12px;font-weight:600}
+@media(min-width:900px){.quiz-card .pa-layout.pa-revealed .pa-question{position:sticky;top:78px;max-height:calc(100dvh - 190px);overflow-y:auto;scrollbar-width:thin;padding:0 4px 10px}}
+@media(max-width:620px){.quiz-actions{padding:7px 10px;gap:6px}.quiz-actions .quiz-progress{flex-basis:100%;margin-right:0;font-size:11px;line-height:1.35}.quiz-actions .quiz-exit{margin-right:auto;font-size:12px;padding:8px 12px}.quiz-actions .quiz-next{flex:1;min-width:92px}.quiz-actions .btn{min-height:44px;padding:8px 12px;font-size:14px}.quiz-actions .quiz-self{display:none}.quiz-card{padding-bottom:126px}}
 </style><link rel="stylesheet" href="annotate.css"></head><body>
 <header class="topbar"><div class="topbar-in" id="topbar"></div></header>
 <div class="offline-banner" aria-live="polite"><div class="offline-line"><span class="offline-label" id="offline-label">正在检查离线包…</span><button class="offline-action" id="offline-action" type="button">准备离线</button></div><div class="offline-help" id="offline-help" hidden><span id="offline-detail"></span></div></div>
@@ -242,6 +245,7 @@ pre.note{white-space:pre-wrap;font-family:inherit;line-height:1.85;background:va
 <nav class="bottomnav" id="bottomNav"></nav>
 <div class="toast" id="toast"></div>
 
+<script src="fsrs-day.js"></script>
 <script src="pages-sync.js"></script>
 <script src="question-bank.js"></script>
 <script src="annotate.js"></script>
@@ -284,7 +288,7 @@ let syncEngine=null,store=null;
 const studyScope=()=>exam==='acca'?(subject.startsWith('FM')?'acca-fm':'acca-fr'):(exam==='cpa'&&subject==='会计'?'cpa-accounting':'other');
 const reviewLeft=()=>Math.max(0,REVIEW_CAP-(store?.reviewHistory?.[today()]||0));
 function newScope(){if(syncEngine)store=syncEngine.view(studyScope())}
-function save(meta){if(!syncEngine)return;try{store=syncEngine.commit(store,studyScope(),meta)}catch(e){toast('本机学习记录保存失败，请先导出备份');console.error('study save failed')}} // no credentials or raw user records in logs
+function save(meta){if(!syncEngine)return false;try{store=syncEngine.commit(store,studyScope(),meta);return true}catch(e){toast('本机学习记录保存失败，请先导出备份');console.error('study save failed');return false}} // no credentials or raw user records in logs
 function syncPill(s){return s?.busy?'同步中':s?.warning?'需备份':s?.configured?(s.pending?'待同步':'已同步'):'本机'}
 function syncStatus(s){const line=(s.status||'本机模式')+(s.pending?' · 本机有待确认记录':'')+(s.warning?' · '+s.warning:'');const el=$('#sync-status');if(el)el.textContent=line;const pill=$('#sync-pill');if(pill){pill.textContent=syncPill(s);pill.title=line}}
 function initSync(){
@@ -754,10 +758,7 @@ function renderReviewRun(){
      ?`<button onclick="rateReview(1)">忘了<small>明天再来</small></button>
        <button onclick="rateReview(3)">有点模糊<small>3 天后</small></button>
        <button onclick="rateReview(0)">记住了<small>间隔顺延</small></button>`
-     :`<button onclick="rateReview(1)">忘了<small>明天</small></button>
-       <button onclick="rateReview(3)">有点难<small>3 天后</small></button>
-       <button onclick="rateReview(7)">记住了<small>7 天后</small></button>
-       <button onclick="rateReview(15)">太简单<small>15 天后</small></button>`}
+     :cardRatingButtons(it.c._id,'rateReview')}
    </div>`
   :`</div><p class="muted">先在心里作答，再揭示答案。</p>
     <div class="qfoot"><button class="btn" onclick="reviewRevealed=true;renderReviewRun()">揭示答案</button>
@@ -765,6 +766,27 @@ function renderReviewRun(){
     <button class="btn ghost" onclick="goReview('queue')">退出复习</button></div>`}
  </div>`;
  renderTop();
+}
+const cardRatingCodes=[1,3,7,15],cardRatingNames=['忘了','费力答对','记住了','很轻松'];
+function cardRatingButtons(key,handler,cloze=false){
+ const choices=window.CPAFSRS?.preview(store.cardMemory?.[key]||null,today());
+ return cardRatingCodes.map((code,i)=>{
+  const interval=choices?.[code]?.interval??code;
+  const label=interval===1?'明天':interval+'天后';
+  const action=handler==='rateCard'?"rateCard('"+key+"',"+code+")":handler+'('+code+')';
+  return '<button '+(cloze?'class="btn '+(i<2?'ghost':i===3?'outline':'')+'" ':'')+'onclick="'+action+'">'+cardRatingNames[i]+'<small>'+label+'</small></button>';
+ }).join('');
+}
+function commitCardReview(key,code){
+ if(!cardRatingCodes.includes(code))return false;
+ const old=store.cards[key],model=window.CPAFSRS;
+ const result=model?.review(store.cardMemory?.[key]||null,code,today());
+ if(!result){toast('复习算法尚未加载，请刷新页面，原进度已保留');return false}
+ store.cards[key]={due:result.due,reps:(old?.reps||0)+1,lapses:(old?.lapses||0)+(code===1?1:0)};
+ if(!save({kind:'review',ref:key,reviewKind:'card',rating:code,scheduler:model.VERSION})){
+  if(old)store.cards[key]=old;else delete store.cards[key];return false;
+ }
+ return true;
 }
 function rateReview(days){
  if(!reviewRevealed)return;
@@ -777,11 +799,9 @@ function rateReview(days){
    if(r>=GAPS.length)delete store.wrong[it.q.id];
    else store.wrong[it.q.id]={reps:r,due:addDays(today(),GAPS[r])};
   }else store.wrong[it.q.id]={reps:0,due:addDays(today(),days)};
- }else{
-  const old=store.cards[it.c._id]||{};
-  store.cards[it.c._id]={due:addDays(today(),days),reps:(old.reps||0)+1,lapses:(old.lapses||0)+(days===1?1:0)};
- }
- save({kind:'review',ref:it.kind==='wrong'?it.q.id:it.c._id,reviewKind:it.kind,rating:days});reviewIdx++;reviewRevealed=false;renderReviewRun();
+  if(!save({kind:'review',ref:it.q.id,reviewKind:'wrong',rating:days}))return;
+ }else if(!commitCardReview(it.c._id,days))return;
+ reviewIdx++;reviewRevealed=false;renderReviewRun();
 }
 function renderWrong(){
  const qs=wrongList()
@@ -825,7 +845,7 @@ function renderCards(){
  const c=cardList[cardIdx],due=dueCards().length;
  const kinds=['知识卡','挖空卡','对比卡','案例卡'];
  $('#reviewBody').innerHTML=`
-  <p class="muted" style="margin-top:0">共 ${allCards().length} 张 · 今日到期 ${due} · 自评后自动安排下次复习</p>
+  <p class="muted" style="margin-top:0">共 ${allCards().length} 张 · 今日到期 ${due} · FSRS 智能复习 · 目标记忆率90% · 下次实际评分时更新间隔</p>
   <div class="filters">
    <select aria-label="卡片类型" onchange="cardKind=this.value;resetCardFilter()"><option value="">全部卡型</option>${kinds.map(k=>'<option '+(cardKind===k?'selected':'')+'>'+esc(k)+'</option>').join('')}</select>
    <select aria-label="卡片章节" onchange="cardChapter=this.value;resetCardFilter()"><option value="">全部章节</option>${D.chapters.map(ch=>'<option '+(cardChapter===ch?'selected':'')+'>'+esc(ch)+'</option>').join('')}</select>
@@ -837,15 +857,13 @@ function renderCards(){
    <article class="study-card"><div class="qhead"><span class="badge">${cardType(c)}</span><span class="muted small">${esc(D.knowledgePoints.find(k=>k.id===c.kpId)?.title||c.topic)}</span></div>
    <div class="card-front">${esc(c.front)}</div>
    ${cardFlipped?`<div class="card-back"><h3>答案与记忆要点</h3>${explainHTML(c.back)}</div>`:'<p class="muted small">先主动回忆，再展开答案。</p>'}
-   ${cardFlipped?`<div class="rate"><button onclick="rateCard('${c.key}',1)">忘了<small>明天</small></button><button onclick="rateCard('${c.key}',3)">有点难<small>3 天后</small></button><button onclick="rateCard('${c.key}',7)">记住了<small>7 天后</small></button><button onclick="rateCard('${c.key}',15)">太简单<small>15 天后</small></button></div>`:`<div class="row"><button class="btn" onclick="cardFlipped=true;renderCards()">显示答案</button><button class="btn ghost" onclick="cardIdx++;cardFlipped=false;renderCards()">跳过</button></div>`}
+   ${cardFlipped?`<div class="rate">${cardRatingButtons(c.key,'rateCard')}</div>`:`<div class="row"><button class="btn" onclick="cardFlipped=true;renderCards()">显示答案</button><button class="btn ghost" onclick="cardIdx++;cardFlipped=false;renderCards()">跳过</button></div>`}
    </article>`:'<div class="card empty"><b>当前筛选无待复习卡片</b><p>可取消「仅到期」继续浏览，或更换章节与卡型。</p></div>'}`;
 }
 function rateCard(id,days){
  if(!cardFlipped||cardList[cardIdx]?.key!==id)return;
  if(reviewLeft()<=0){toast('今日复习额度已用完');return}
- const old=store.cards[id]||{};
- store.cards[id]={due:addDays(today(),days),reps:(old.reps||0)+1,lapses:(old.lapses||0)+(days===1?1:0)};
- save({kind:'review',ref:id,reviewKind:'card',rating:days});
+ if(!commitCardReview(id,days))return;
  cardIdx++;cardFlipped=false;
  if(cardIdx>=cardList.length){toast('本轮卡片复习完成');cardList=[];cardIdx=0}
  renderTop();renderCards();
@@ -868,7 +886,7 @@ function chartHTML(days,fn){
 function renderCurve(){
  $('#reviewBody').innerHTML=`
   <div class="card"><h3>未来 7 天到期量</h3>
-   <p class="muted" style="margin:0">错题 + 记忆卡到期分布；答对按 1/3/7/15/30 天间隔顺延，强度不足 85% 的知识点优先进队列。</p>
+   <p class="muted" style="margin:0">错题与记忆卡到期分布。记忆卡按 FSRS（目标90%）动态计算间隔，旧日期待下次评分更新；错题按原连对间隔复习。</p>
    ${chartHTML(7,'due')}</div>
   <div class="card" style="margin-top:16px"><h3>复习构成</h3>
    <div class="compose"><div class="nums">
@@ -1252,7 +1270,7 @@ function renderCloze(){
  <div class="bar"><i style="width:${r.index/r.cards.length*100}%"></i></div>
  <div class="cloze-prompt">${esc(parts[0])}<input id="cloze-response" class="cloze-in" autocomplete="off" aria-label="填空答案" placeholder="想想这里是什么" value="${esc(r.response)}" ${r.revealed?'disabled':''} onkeydown="if(event.key==='Enter')revealCloze()">${esc(parts.slice(1).join('【___】'))}</div>
  ${r.revealed?`<div class="cloze-result"><b>标准答案与解析</b><p>${esc(c.back)}</p>${r.response?'<p>你的作答：'+esc(r.response)+'</p>':''}<p class="muted small">对照关键含义自行判断，避免同义表达被机器错判。</p></div>
- ${reviewLeft()>0?`<div class="cloze-rate"><button class="btn ghost" onclick="rateCloze(1)">忘了 · 明天</button><button class="btn ghost" onclick="rateCloze(3)">有点难 · 3天</button><button class="btn" onclick="rateCloze(7)">记住了 · 7天</button><button class="btn outline" onclick="rateCloze(15)">太简单 · 15天</button></div>`:'<p class="muted">今日额度已用完，本题不自动新增复习记录。</p><button class="btn" onclick="advanceCloze()">下一题</button>'}`:'<div class="row"><button class="btn" onclick="revealCloze()">揭晓答案</button><button class="btn ghost" onclick="advanceCloze()">跳过</button></div><p class="muted small">可以不输入，先在心里回忆再揭晓。</p>'}</div>`;
+ ${reviewLeft()>0?`<div class="cloze-rate">${cardRatingButtons(c.key,'rateCloze',true)}</div>`:'<p class="muted">今日额度已用完，本题不自动新增复习记录。</p><button class="btn" onclick="advanceCloze()">下一题</button>'}`:'<div class="row"><button class="btn" onclick="revealCloze()">揭晓答案</button><button class="btn ghost" onclick="advanceCloze()">跳过</button></div><p class="muted small">可以不输入，先在心里回忆再揭晓。</p>'}</div>`;
 }
 function revealCloze(){
  const r=clozeRun;if(!r||r.revealed||!r.cards[r.index])return;
@@ -1266,18 +1284,15 @@ function rateCloze(days){
  const r=clozeRun,c=r?.cards[r.index];
  if(!r?.revealed||!c||![1,3,7,15].includes(days))return;
  if(reviewLeft()<=0){toast('今日复习额度已用完');renderCloze();return}
- r.revealed=false;
- const old=store.cards[c.key]||{};
- store.cards[c.key]={due:addDays(today(),days),reps:(old.reps||0)+1,lapses:(old.lapses||0)+(days===1?1:0)};
- save({kind:'review',ref:c.key,reviewKind:'card',rating:days});
- r.rated++;advanceCloze();renderTop();
+ if(!commitCardReview(c.key,days))return;
+ r.revealed=false;r.rated++;advanceCloze();renderTop();
 }
 function isCorrect(){return sel.size===cur.answerIndexes.length&&[...sel].every(i=>cur.answerIndexes.includes(i))}
 function renderQ(){
  const q=cur,opts=q.options||[],isAcca=q.chapter.startsWith('ACCA');
  const pa=window.CPAAnnot,paNotes=revealed&&pa?pa.build(q,D.knowledgePoints.find(k=>k.id===q.kpId),opts.length?sel:null):[];
  const paText=(txt,target,opt)=>revealed&&pa?.enabled?pa.mark(txt,paNotes,target,opt):esc(txt);
- $('#view').innerHTML=`<div class="card" style="margin-top:18px">
+ $('#view').innerHTML=`<div class="card quiz-card" style="margin-top:18px">
   <div class="qhead">
    <span class="badge ${isAcca?'red':''}">${esc(mode)}</span>
    <span class="muted">${qi+1} / ${queue.length}</span>
@@ -1304,15 +1319,15 @@ function renderQ(){
    <div class="answer-box">${esc(q.standardAnswer||'（见解析）')}</div>
    ${pa?pa.heading(paNotes,'renderQ'):''}
    <h3>完整解析</h3><div class="explain">${explainHTML(q.explanation)}</div>${followupHTML(q)}</section>`:''}</div>
-  <div class="qfoot">
-   ${!revealed?`<button class="btn" onclick="submitQ()">提交</button>`
-     :(opts.length||recorded?`<button class="btn" onclick="nextQ()">${qi+1>=queue.length?'完成本组':'下一题'}</button>`
-       :`<span class="muted small">自评：</span>
+  <div class="qfoot quiz-actions" role="region" aria-label="答题操作">
+   ${!revealed?`<button class="btn quiz-next" onclick="submitQ()">提交</button>`
+     :(opts.length||recorded?`<button class="btn quiz-next" onclick="nextQ()">${qi+1>=queue.length?'完成本组':'下一题'}</button>`
+       :`<span class="muted small quiz-self">自评：</span>
          <button class="btn" onclick="selfRate(true)">答对了</button>
          <button class="btn ghost" onclick="selfRate(false)">答错了</button>`)}
    <span class="spacer"></span>
-   <span class="muted small">本组 ${sessionDone} 题 · 对 ${sessionRight}</span>
-   <button class="btn ghost" onclick="cur=null;saveDraft();render()">退出（进度已存）</button>
+   <span class="muted small quiz-progress">本组 ${sessionDone} 题 · 对 ${sessionRight}</span>
+   <button class="btn ghost quiz-exit" title="退出（进度已存）" onclick="cur=null;saveDraft();render()">退出 · 已存</button>
   </div></div>`;
 }
 function pick(i){
@@ -1346,6 +1361,7 @@ function submitQ(){
 }
 function selfRate(ok){if(record(ok))nextQ()}
 function nextQ(){
+ if(!cur||!revealed||!recorded)return;
  qi++;
  if(qi>=queue.length){
   cur=null;store.draft=null;save();

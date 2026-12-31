@@ -11,7 +11,7 @@ function makeEnv(){
  const context={console,document,localStorage:storage,crypto:webcrypto,TextEncoder,TextDecoder,btoa,atob,JSON,Date,fetch:async()=>{throw Error('fixture blocks network')},setTimeout:()=>1,clearTimeout(){},setInterval:()=>1,clearInterval(){},navigator:{clipboard:{writeText:async()=>{}}},scrollTo(){},addEventListener(){},removeEventListener(){},testData:data};
  context.window=context;
  vm.createContext(context);
- for(const file of ['pages-sync.js','question-bank.js','annotate.js','followup-cards.js','followup-model.js','followup-rank.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),context);
+ for(const file of ['fsrs-day.js','pages-sync.js','question-bank.js','annotate.js','followup-cards.js','followup-model.js','followup-rank.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),context);
  vm.runInContext(source,context);vm.runInContext('D=testData;initSync();render()',context);
  return {run:s=>vm.runInContext(s,context),html:()=>document.querySelector('#view').innerHTML,header:()=>document.querySelector('#topbar'),event:(name,e)=>(listeners[name]||[]).forEach(fn=>fn(e))};
 }
@@ -81,3 +81,11 @@ assert(!a.run("document.querySelector('#reviewBody').innerHTML").includes('答�
 const cardKey=a.run('cardList[cardIdx].key'),before=a.run('store.reviewCount');a.run('rateCard('+JSON.stringify(cardKey)+',7)');
 assert.equal(a.run('store.reviewCount'),before+1);assert(a.run('!!store.cards['+JSON.stringify(cardKey)+']'));
 console.log('PASS: 10 advanced challenge questions, reveal gate, standard review IDs, typed card filter and one rating.');
+
+assert(a.run('!!store.cardMemory["cloze-01a"]'));
+assert.equal(a.run('store.cards["cloze-01a"].due'),a.run("CPAFSRS.addDay(today(),2)"));
+assert(a.run('JSON.parse(syncEngine.backup()).events&&Object.values(JSON.parse(syncEngine.backup()).events).some(e=>e.scheduler===CPAFSRS.VERSION)'));
+a.run("startQueue(D.questions.slice(0,2),'fixture sticky actions');pick(1);submitQ()");
+assert(a.html().includes('quiz-actions')&&a.html().includes('下一题'));
+assert.equal(a.run('qi'),0);a.run('nextQ();nextQ()');assert.equal(a.run('qi'),1);assert(!a.run('revealed'));
+console.log('PASS: FSRS actual grading labels and card update, sticky quiz action markup, duplicate next guard.');

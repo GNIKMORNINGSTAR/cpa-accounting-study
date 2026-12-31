@@ -1,3 +1,4 @@
+require('../docs/fsrs-day.js');
 require('../docs/pages-sync.js');
 
 const assert=require('node:assert/strict');
@@ -59,6 +60,21 @@ async function mockFetch(url,opts){assert.ok(url.startsWith('https://api.github.
  await Promise.all([A.syncNow(),B.syncNow()]);await A.syncNow();await B.syncNow();
  assert.equal(A.view().reviewCount,30);assert.equal(B.view().reviewCount,30);
  assert.equal(A.view().attemptCount,2); assert.equal(B.view().attemptCount,2);
+ // Two offline devices review the same existing card based on the same old state.
+ const F=global.CPAFSRS,key=S.LEGACY_KEYS[0],d0=new Date(),date=d0.getFullYear()+'-'+String(d0.getMonth()+1).padStart(2,'0')+'-'+String(d0.getDate()).padStart(2,'0');
+ const beforeCard=A.view().cards[key];assert.equal(beforeCard.due,'2027-01-07','old fixed due remains before next rating');
+ for(const [engine,rating] of [[A,7],[B,1]]){
+  const v=engine.view(),old=v.cards[key],p=F.review(v.cardMemory[key],rating,date);
+  v.cards[key]={due:p.due,reps:old.reps+1,lapses:old.lapses+(rating===1?1:0)};
+  engine.commit(v,'cpa-accounting',{kind:'review',ref:key,rating,reviewKind:'card',scheduler:F.VERSION});
+ }
+ gh.conflict=true;gh.ambiguous=true;
+ await Promise.all([A.syncNow(),B.syncNow()]);await A.syncNow();await B.syncNow();
+ assert.deepEqual(A.view().cards[key],B.view().cards[key]);assert.deepEqual(A.view().cardMemory[key],B.view().cardMemory[key]);
+ assert.equal(A.view().cards[key].reps,beforeCard.reps+2);assert.equal(A.view().reviewCount,32);
+ const cloud=await S.unseal(gh.file,c);assert.equal(Object.values(cloud.events).filter(e=>e.scheduler===F.VERSION).length,2);
+ const lastWrites=gh.writes;await A.syncNow();assert.equal(gh.writes,lastWrites);
+ console.log('PASS: FSRS concurrent same card ratings, real encrypted CAS merge, idempotent retry and convergent schedule.');
  const fresh=makeStorage();const C=S.open(options(fresh));
  const wrongCode=S.generateCode(token);const safeBefore=gh.file;
  assert.equal(await C.connect(wrongCode,true,false),false);assert.equal(gh.file,safeBefore);assert.equal(C.view().attemptCount,0);

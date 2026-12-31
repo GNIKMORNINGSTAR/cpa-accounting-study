@@ -69,7 +69,7 @@ function decodeLegacy(s){
 }
 function project(doc,device,scope){
  validate(doc);
- const state={done:plain(),wrong:plain(),cards:plain(),history:plain(),reviewHistory:plain(),plan:[],draft:null,examDate:'',attemptCount:0,reviewCount:0,legacyConflictCount:0,legacyDevices:0,legacyOrphanCards:0};
+ const state={done:plain(),wrong:plain(),cards:plain(),cardMemory:plain(),history:plain(),reviewHistory:plain(),plan:[],draft:null,examDate:'',attemptCount:0,reviewCount:0,legacyConflictCount:0,legacyDevices:0,legacyOrphanCards:0};
  const plans=plain(), drafts=plain(), conflicts=new Set();
  for(const [lid,snap] of Object.entries(doc.legacy).sort(([a],[b])=>a.localeCompare(b))){
   const v=decodeLegacy(snap);if(!obj(v))continue;state.legacyDevices++;
@@ -98,7 +98,21 @@ function project(doc,device,scope){
   const p=e.patch;
   for(const [id,v] of entries(p.done))if(typeof v==='boolean')state.done[id]=v;
   for(const [id,v] of entries(p.wrong)){if(v===null)delete state.wrong[id];else{const n=normWrong(v,e.day);if(n)state.wrong[id]=n}}
+  // Replay only real, dated card rating events. Legacy snapshots have no review chronology.
+  const fsrs=global.CPAFSRS,cardReview=e.kind==='review'&&e.reviewKind==='card'&&e.scope==='cpa-accounting'&&safeId(e.ref)&&fsrs&&fsrs.validDay(e.day)&&[1,3,7,15].includes(e.rating);
+  const cardBefore=cardReview?state.cards[e.ref]:null;
+  let result=null;
+  if(cardReview){
+   result=fsrs.review(state.cardMemory[e.ref]||null,e.rating,e.day);
+   if(result)state.cardMemory[e.ref]=result.memory;
+  }
   for(const [id,v] of entries(p.cards)){if(v===null)delete state.cards[id];else{const n=normCard(v,e.day);if(n)state.cards[id]=n}}
+  // Marked events are recomputed after all known prior events, not from stale device patches.
+  // Old clients read the ordinary due/reps/lapses patch; old events preserve their original dates.
+  if(result&&e.scheduler===fsrs.VERSION){
+   const n=state.cards[e.ref]||{};
+   state.cards[e.ref]={due:result.due,reps:Math.max(count(n.reps),count(cardBefore?.reps)+1),lapses:Math.max(count(n.lapses),count(cardBefore?.lapses)+(e.rating===1?1:0))};
+  }
   for(const [id,v] of entries(p.plan)){if(v===null)delete plans[id];else{const n=normPlan(v,id);if(n)plans[id]=n}}
   if(own(p,'examDate')&&(day(p.examDate)||p.examDate===''))state.examDate=p.examDate;
   if(own(p,'draft'))drafts[e.device+':'+e.scope]=normalizeDraft(p.draft);
@@ -196,7 +210,7 @@ function open(opts={}){
   const uid='e-'+random(), ts=Object.values(doc.events).reduce((max,e)=>Math.max(max,e.ts+1),Date.now());
   const e={uid,device,scope,ts,day:dateNow(),kind,patch};
   if(kind==='answer'){e.ref=meta.ref;e.ok=!!meta.ok}
-  if(kind==='review'){e.ref=meta.ref;e.rating=Number.isFinite(meta.rating)?meta.rating:null;e.reviewKind=meta.reviewKind||'wrong'}
+  if(kind==='review'){e.ref=meta.ref;e.rating=Number.isFinite(meta.rating)?meta.rating:null;e.reviewKind=meta.reviewKind||'wrong';if(e.reviewKind==='card'&&scope==='cpa-accounting'&&global.CPAFSRS&&meta.scheduler===global.CPAFSRS.VERSION&&[1,3,7,15].includes(e.rating))e.scheduler=meta.scheduler}
   const local=empty();local.events[uid]=e;doc=merge(doc,local);
   pending=true;persist();schedule();return view(scope);
  }
