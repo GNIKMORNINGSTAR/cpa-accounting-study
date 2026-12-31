@@ -13,7 +13,7 @@ function makeEnv(){
  const context={console,document,localStorage:storage,crypto:webcrypto,TextEncoder,TextDecoder,btoa,atob,JSON,Date,fetch:async()=>{throw Error('fixture blocks network')},setTimeout:()=>1,clearTimeout(){},setInterval:()=>1,clearInterval(){},navigator:{clipboard:{writeText:async()=>{}}},scrollTo(){},addEventListener(){},removeEventListener(){},testData:data,testPack:fullPack};
  context.window=context;
  vm.createContext(context);
- for(const file of ['fsrs-day.js','card-details.js','card-visuals.js','study-dock.js','tax-data.js','cpa-subjects.js','cpa-subject-ui.js','tax-archive.js','pages-sync.js','question-bank.js','annotate.js','followup-cards.js','followup-model.js','followup-rank.js','language-learning.js','course-lessons.js','course-depth.js','course-ui.js','study-stats.js','acca-full.js','journal-entry.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),context);
+ for(const file of ['fsrs-day.js','card-details.js','card-visuals.js','study-dock.js','tax-data.js','cpa-subjects.js','cpa-subject-ui.js','related-practice.js','tax-archive.js','pages-sync.js','question-bank.js','annotate.js','followup-cards.js','followup-model.js','followup-rank.js','language-learning.js','course-lessons.js','course-depth.js','course-ui.js','study-stats.js','acca-full.js','journal-entry.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),context);
  vm.runInContext(source,context);vm.runInContext('D=testData;initSync();render()',context);
  return {run:s=>vm.runInContext(s,context),html:()=>document.querySelector('#view').innerHTML,header:()=>document.querySelector('#topbar'),event:(name,e)=>(listeners[name]||[]).forEach(fn=>fn(e))};
 }
@@ -308,3 +308,19 @@ a.run('setSubject("财务成本管理")');assert.equal(a.run('store.draft'),null
 a.run('go("mine");setMyScope("cpa-audit")');assert.equal(a.run('statsContent().questions.length'),24);
 a.run('setMyScope("all")');assert.equal(a.run('statsContent().questions.length'),5754);
 console.log('PASS: CPA five new curricula, all six scopes, question bank, answer and FSRS persistence, isolated drafts and stats');
+
+// Related wrong-answer practice inserts verified contrasting items and one original retry, without losing pending items.
+values.clear();values.set('ls-v2',legacy);a=makeEnv();
+a.run("startQueue(['acc04-q4','acc01-q1','acc02-q4','acc01-q2'].map(qById),'fixture');pick(0);submitQ()");
+assert(a.html().includes('关联考点 · 辨析强化'));assert(a.html().includes('立即辨析 · 4+1 道'));assert.equal(a.run('store.attemptCount'),1);
+a.run('insertRelatedPractice()');
+assert.equal(a.run('cur.id'),'acc02-q4');
+assert.equal(a.run('store.attemptCount'),1);assert.equal(a.run('queue.filter(q=>q.id==="acc02-q4").length'),1);
+assert.equal(a.run('queue.filter(q=>q.id==="acc04-q4").length'),2);
+assert(a.run('queue.some(q=>q.id==="acc01-q1")&&queue.some(q=>q.id==="acc01-q2")'));
+const queued=a.run('JSON.stringify(store.draft.ids)');
+a=makeEnv();a.run('resumeDraft()');assert.equal(a.run('JSON.stringify(store.draft.ids)'),queued);assert.equal(a.run('cur.id'),'acc02-q4');
+assert(!a.html().includes('先查看易混条件对照'));
+a.run('insertRelatedPractice()');assert.equal(a.run('JSON.stringify(store.draft.ids)'),queued);
+assert.equal(a.run('store.attemptCount'),1);
+console.log('PASS related practice moves pending related IDs forward, preserves original draft, hides answers before reveal, records only actual answer, resumes after refresh.');

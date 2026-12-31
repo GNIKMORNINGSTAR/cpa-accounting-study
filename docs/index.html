@@ -7,7 +7,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#7F1D2D">
-<meta name="study-build" content="v20">
+<meta name="study-build" content="v21">
 <meta name="description" content="学习空间：CPA《会计》今日队列、学习队列、复习队列、课程、错题本、记忆卡、知识点、笔记、ACCA">
 <style>
 :root{
@@ -268,7 +268,7 @@ pre.note{white-space:pre-wrap;overflow-wrap:anywhere;font-family:inherit;line-he
 @media(max-width:480px){#studyDock{width:calc(100% - 16px);padding:6px 8px;border-radius:12px}#studyDock .rate button,#studyDock .cloze-rate button{border-radius:10px}}
 </style><link rel="stylesheet" href="annotate.css"><link rel="stylesheet" href="language-learning.css"><link rel="stylesheet" href="course-ui.css"><link rel="stylesheet" href="course-depth.css"><link rel="stylesheet" href="study-stats.css"><link rel="stylesheet" href="mobile-compact.css"><link rel="stylesheet" href="journal-entry.css"></head><body>
 <header class="topbar"><div class="topbar-in" id="topbar"></div></header>
-<div class="offline-banner" aria-live="polite"><div class="offline-line"><span class="offline-label" id="offline-label">正在检查离线包…</span><span class="muted small" style="font-size:10px">v20</span><button class="offline-action" id="offline-action" type="button">准备离线</button></div><div class="offline-help" id="offline-help" hidden><span id="offline-detail"></span></div></div>
+<div class="offline-banner" aria-live="polite"><div class="offline-line"><span class="offline-label" id="offline-label">正在检查离线包…</span><span class="muted small" style="font-size:10px">v21</span><button class="offline-action" id="offline-action" type="button">准备离线</button></div><div class="offline-help" id="offline-help" hidden><span id="offline-detail"></span></div></div>
 <div class="wrap" id="view"><div class="empty">加载题库中…</div></div>
 <div id="studyDock" role="region" aria-label="固定学习操作" hidden></div>
 <nav class="bottomnav" id="bottomNav"></nav>
@@ -281,6 +281,7 @@ pre.note{white-space:pre-wrap;overflow-wrap:anywhere;font-family:inherit;line-he
 <script src="tax-data.js"></script>
 <script src="cpa-subjects.js"></script>
 <script src="cpa-subject-ui.js"></script>
+<script src="related-practice.js"></script>
 <script src="tax-archive.js"></script>
 <script src="pages-sync.js"></script>
 <script src="question-bank.js"></script>
@@ -909,6 +910,7 @@ function renderWrong(){
     <div class="row">
      <button class="btn ghost" style="padding:9px 18px" onclick="document.getElementById('wc-${q.id}').classList.toggle('open')">看答案解析</button>
      <button class="btn ghost" style="padding:9px 18px" onclick="startQueue([qById('${q.id}')],'错题重做')">重练</button>
+     ${relatedPlan(q).items.length?'<button class="btn" style="padding:9px 18px" onclick="startWrongRelated(&quot;'+esc(q.id)+'&quot;)">关联辨析</button>':''}
      <button class="btn outline" style="padding:9px 18px" onclick="masterWrong('${q.id}')">标记掌握</button>
     </div>
     <div class="detail">
@@ -1316,7 +1318,7 @@ function refreshStudyApp(){
 function renderSettings(){
  $('#mineBody').innerHTML=`
   <div class="card">
-   <h3>应用更新 <span class="muted small">v20</span></h3>
+   <h3>应用更新 <span class="muted small">v21</span></h3>
    <p class="muted small">iPhone 主屏幕和电脑均可从这里检查、刷新到最新版。已保存的学习记录及已记住的同步配置不受影响；英日课程尚未保存的本次会话进度会在刷新后重置。</p>
    <button class="btn" type="button" onclick="refreshStudyApp()">刷新／检查更新</button>
   </div>
@@ -1470,6 +1472,34 @@ function rateCloze(days){
  if(!commitCardReview(c.key,days))return;
  r.revealed=false;r.rated++;advanceCloze();renderTop();
 }
+// Keyword / stable knowledge-point ranking plus curated confusable cases.
+function relationPool(q){return q.chapter?.startsWith('ACCA')?D.accaQuestions.filter(x=>x.chapter===q.chapter):scopeQs().filter(x=>CPAExtra.subjectForQuestion(x.id)===CPAExtra.subjectForQuestion(q.id))}
+function relatedPlan(q,ignore=[]){return window.CPARelated?.related(q,relationPool(q),D.knowledgePoints,ignore,4)||{items:[],group:null}}
+function relatedPending(){const past=new Set(queue.slice(0,qi+1).map(q=>q.id));return queue.slice(qi+1).some(q=>past.has(q.id))}
+function canInsertRelated(q){return q===cur&&revealed&&recorded&&q.options?.length&&!isCorrect()&&!relatedPending()&&!queue.slice(0,qi).some(x=>x.id===q.id)&&queue.length<995}
+function relatedPracticeHTML(q){
+ if(!canInsertRelated(q))return '';
+ const p=relatedPlan(q,queue.slice(0,qi).map(x=>x.id));if(!p.items.length)return '';
+ const g=p.group;
+ return '<section class="card" style="margin:12px 0;padding:14px"><h3 style="margin:0 0 6px">关联考点 · 辨析强化</h3><p class="small muted" style="margin:0 0 10px">'+esc(g?.title||'同知识点与关键词匹配')+' · '+p.items.length+' 道关联题；先练差异，再重做本题。原题组剩余题目保留。</p><button class="btn" style="width:100%;min-height:44px" onclick="insertRelatedPractice()">立即辨析 · '+p.items.length+'+1 道</button>'+(g?'<details style="margin-top:9px"><summary>先查看易混条件对照（含答案线索）</summary>'+g.rows.map(([k,v])=>'<div style="border-top:1px solid var(--line);padding:9px 0"><b>'+esc(k)+'</b><p class="small" style="margin:3px 0">'+esc(v)+'</p></div>').join('')+g.refs.map(([k,u])=>'<p class="small"><a href="'+esc(u)+'" target="_blank" rel="noopener noreferrer">'+esc(k)+'</a></p>').join('')+'</details>':'<p class="small muted" style="margin:8px 0 0">按稳定考点及同章关键词匹配，不跨科目。</p>')+'</section>';
+}
+function insertRelatedPractice(){
+ if(!canInsertRelated(cur))return;
+ const p=relatedPlan(cur,queue.slice(0,qi).map(x=>x.id));if(!p.items.length)return;
+ const chosen=p.items.map(r=>r.q),ids=new Set(chosen.map(x=>x.id)),originalQueue=queue,originalDraft=store.draft;
+ // Move already queued related questions forward; preserve completed prefix and every other pending question.
+ // Exactly one intentional retry of the original. The existing draft schema persists the sequence across reload.
+ queue=[...queue.slice(0,qi+1),...chosen,cur,...queue.slice(qi+1).filter(x=>!ids.has(x.id))];
+ store.draft=currentDraft();
+ if(!save()){queue=originalQueue;store.draft=originalDraft;return}
+ nextQ();
+}
+function startWrongRelated(id){
+ const q=qById(id);if(!q||!scopeQs().some(x=>x.id===id))return;
+ if(store.draft){toast('已有未完成题组，请先继续原题组，避免覆盖断点');return}
+ const p=relatedPlan(q);if(!p.items.length){toast('暂无可靠关联题');return}
+ startQueue([q,...p.items.map(r=>r.q)],'错题辨析强化');
+}
 function isCorrect(){return sel.size===cur.answerIndexes.length&&[...sel].every(i=>cur.answerIndexes.includes(i))}
 function renderQ(){
  clearStudyDock();
@@ -1500,6 +1530,7 @@ function renderQ(){
   </section>
   ${revealed?`
    <section class="pa-analysis">${opts.length?`<div class="verdict ${isCorrect()?'ok':'bad'}">${isCorrect()?'✓ 回答正确':'✗ 回答错误，已加入错题本并排明天复习'}</div>`:''}
+   ${relatedPracticeHTML(q)}
    <h3 style="margin-top:16px">标准答案</h3>
    <div class="answer-box">${esc(q.standardAnswer||'（见解析）')}</div>
    ${pa?pa.heading(paNotes,'renderQ'):''}
