@@ -16,7 +16,7 @@ function bank(data,exam){
  const questions=Array.isArray(acca?data.accaQuestions:data.questions)?(acca?data.accaQuestions:data.questions):[];
  const chapters=acca?Array.from(new Set(questions.map(q=>q.chapter))):Array.from(new Set([...(data.chapters||[]),...questions.map(q=>q.chapter)]));
  const rank=new Map(chapters.map((chapter,i)=>[chapter,i]));
- return {title:acca?'ACCA FR / FM':(data.title||'CPA《会计》'),questions:questions.slice().sort((a,b)=>(rank.get(a.chapter)??999)-(rank.get(b.chapter)??999)),chapters};
+ return {title:acca?'ACCA 全科':(data.title||'CPA《会计》'),questions:questions.slice().sort((a,b)=>(rank.get(a.chapter)??999)-(rank.get(b.chapter)??999)),chapters};
 }
 function filtered(questions,filters={}){
  const words=String(filters.query||'').trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
@@ -51,6 +51,7 @@ function docxParts(questions,options={}){
   if(q.chapter!==chapter){chapter=q.chapter;body.push(p(chapter,'Heading1'));}
   body.push(p((i+1)+'. '+(types[q.type]||q.type||'题目')+'｜'+diffLabel(q)+'｜'+q.id,'Heading2'));
   if(q.topic)body.push(p('考点：'+q.topic,'Meta'));
+  if(q.questionKind)body.push(p(q.questionKind+(q.marks?' · '+q.marks+'分':''),'Meta'));
   body.push(p(q.stem));
   optionText(q).forEach(line=>body.push(p(line)));
   if(includeAnswers){
@@ -72,6 +73,7 @@ function docxParts(questions,options={}){
  };
 }
 function utf8(s){
+ if(typeof TextEncoder==='function')return new TextEncoder().encode(String(s));
  const out=[];for(const char of String(s)){let c=char.codePointAt(0);if(c>=0xD800&&c<=0xDFFF)c=0xFFFD;
   if(c<128)out.push(c);
   else if(c<2048)out.push(0xC0|(c>>6),0x80|(c&63));
@@ -110,7 +112,7 @@ function download(questions,options){
 function mount(host,data,options={}){
  const selected=bank(data,options.exam);
  const total=selected.questions.length;
- const chapterInitial=options.exam==='acca'?(String(options.subject||'').startsWith('FM')?'ACCA FM':String(options.subject||'').startsWith('FR')?'ACCA FR':''):'';
+ const chapterInitial=options.exam==='acca'?(String(options.subject||'').trim()?'ACCA '+String(options.subject).split(' ')[0]:''):'';
  host.innerHTML='<div class="qb-shell"><button class="btn outline qb-back" data-qb-back>‹ 返回课程</button><div class="title-row"><h1>题库总览</h1><span class="badge">'+esc(selected.title)+'</span></div><p class="muted">全库 '+total+' 道原创题 · 支持搜索、筛选与 Word 导出；浏览不会改变做题记录。</p>'+
  '<div class="card qb-controls"><div class="qb-filter-grid"><label>搜索题干、考点或题号<input data-qb-query type="search" placeholder="例如：存货跌价 / acc01-q1" autocomplete="off"></label>'+
  '<label>章节<select data-qb-chapter><option value="">全部章节</option>'+selected.chapters.map(ch=>'<option value="'+esc(ch)+'"'+(ch===chapterInitial?' selected':'')+'>'+esc(ch)+'</option>').join('')+'</select></label>'+
@@ -129,7 +131,7 @@ function mount(host,data,options={}){
   prev.disabled=!current.length||page===0;next.disabled=!current.length||page>=pages-1;
   filteredBtn.disabled=!current.length;allBtn.disabled=!total;
   results.innerHTML=current.length?current.slice(page*PAGE_SIZE,(page+1)*PAGE_SIZE).map((item,i)=>
-    '<article class="card qb-question"><div class="qb-qhead"><span class="badge">'+esc(types[item.type]||item.type)+'</span><span class="badge grey">'+esc(diffLabel(item))+'</span><span class="muted small">#'+esc(item.id)+'</span></div><p class="muted small qb-chapter">'+esc(item.chapter)+' · '+esc(item.topic||'')+'</p><div class="qb-stem"><b>'+(page*PAGE_SIZE+i+1)+'.</b> '+esc(item.stem)+'</div>'+
+    '<article class="card qb-question"><div class="qb-qhead"><span class="badge">'+esc(types[item.type]||item.type)+'</span><span class="badge grey">'+esc(diffLabel(item))+'</span>'+(item.questionKind?'<span class="badge grey">'+esc(item.questionKind)+'</span>':'')+'<span class="muted small">#'+esc(item.id)+'</span></div><p class="muted small qb-chapter">'+esc(item.chapter)+' · '+esc(item.topic||'')+'</p><div class="qb-stem"><b>'+(page*PAGE_SIZE+i+1)+'.</b> '+esc(item.stem)+'</div>'+
     (optionText(item).length?'<ul class="qb-options">'+optionText(item).map(o=>'<li>'+esc(o)+'</li>').join('')+'</ul>':'')+
     '<details class="qb-detail"><summary>查看标准答案与解析</summary><p class="qb-answer"><b>标准答案：</b>'+esc(answer(item))+'</p><div class="qb-explanation">'+esc(item.explanation||'暂无解析')+'</div></details></article>').join(''):'<div class="card empty"><b>没有匹配题目</b><p>试试调整搜索词或重置筛选。</p></div>';
  }

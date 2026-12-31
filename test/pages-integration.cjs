@@ -1,6 +1,8 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),{webcrypto}=require('node:crypto');
 const root=path.resolve(__dirname,'../docs');
 const data=JSON.parse(fs.readFileSync(path.join(root,'data.json'),'utf8'));
+const packEncoded=fs.readFileSync(path.join(root,'acca-bank-pack.js'),'utf8').match(/"([A-Za-z0-9+/=]+)";/)[1];
+const fullPack=JSON.parse(require('node:zlib').gunzipSync(Buffer.from(packEncoded,'base64')));
 const source=fs.readFileSync(path.join(root,'index.html'),'utf8').split('<script>')[1].split('</script>')[0].split("fetch('data.json')")[0];
 const legacy=JSON.stringify({done:{},wrong:{},cards:{},history:{},plan:[]}), values=new Map([['ls-v2',legacy]]);
 const storage={getItem:k=>values.get(k)??null,setItem:(k,v)=>values.set(k,String(v)),removeItem:k=>values.delete(k)};
@@ -8,10 +10,10 @@ function makeEnv(){
  const elements=new Map(), listeners={};
  function element(){return {innerHTML:'',textContent:'',title:'',value:'',checked:true,disabled:false,classList:{add(){},remove(){},toggle(){}},addEventListener(){},querySelector(){return element()},querySelectorAll(){return []},scrollIntoView(){}}}
  const document={querySelector:s=>{if(!elements.has(s))elements.set(s,element());return elements.get(s)},addEventListener(name,fn){(listeners[name]||(listeners[name]=[])).push(fn)},removeEventListener(){},body:{classList:{toggle(){},add(){},remove(){}}}};
- const context={console,document,localStorage:storage,crypto:webcrypto,TextEncoder,TextDecoder,btoa,atob,JSON,Date,fetch:async()=>{throw Error('fixture blocks network')},setTimeout:()=>1,clearTimeout(){},setInterval:()=>1,clearInterval(){},navigator:{clipboard:{writeText:async()=>{}}},scrollTo(){},addEventListener(){},removeEventListener(){},testData:data};
+ const context={console,document,localStorage:storage,crypto:webcrypto,TextEncoder,TextDecoder,btoa,atob,JSON,Date,fetch:async()=>{throw Error('fixture blocks network')},setTimeout:()=>1,clearTimeout(){},setInterval:()=>1,clearInterval(){},navigator:{clipboard:{writeText:async()=>{}}},scrollTo(){},addEventListener(){},removeEventListener(){},testData:data,testPack:fullPack};
  context.window=context;
  vm.createContext(context);
- for(const file of ['fsrs-day.js','card-details.js','card-visuals.js','study-dock.js','tax-data.js','tax-archive.js','pages-sync.js','question-bank.js','annotate.js','followup-cards.js','followup-model.js','followup-rank.js','language-learning.js','course-lessons.js','course-ui.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),context);
+ for(const file of ['fsrs-day.js','card-details.js','card-visuals.js','study-dock.js','tax-data.js','tax-archive.js','pages-sync.js','question-bank.js','annotate.js','followup-cards.js','followup-model.js','followup-rank.js','language-learning.js','course-lessons.js','course-ui.js','study-stats.js','acca-full.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),context);
  vm.runInContext(source,context);vm.runInContext('D=testData;initSync();render()',context);
  return {run:s=>vm.runInContext(s,context),html:()=>document.querySelector('#view').innerHTML,header:()=>document.querySelector('#topbar'),event:(name,e)=>(listeners[name]||[]).forEach(fn=>fn(e))};
 }
@@ -174,3 +176,39 @@ let sectionDraft=a.run('JSON.stringify(store.draft)');
 a.run("openLesson(2);practiceSection('kp03-2')");assert.equal(a.run('JSON.stringify(store.draft)'),sectionDraft);
 assert.equal(a.run('store.attemptCount'),0);
 console.log('PASS: 30 structured chapter pages, 120 cases, actual visual, version warning, section practice + existing draft guard; reading does not touch sync storage.');
+a.run("setExam('cpa');go('mine')");
+assert(a.run("document.querySelector('#mineBody').innerHTML").includes('学习活动热力图'));
+assert.equal(a.run("(document.querySelector('#mineBody').innerHTML.match(/data-stat-day=/g)||[]).length"),365);
+const beforeStats=a.run('syncEngine.backup()');
+a.run("statRange=365;renderStats();statChapter=D.chapters[0];renderStats()");
+assert(a.run("document.querySelector('#mineBody').innerHTML").includes('未来365天'));
+assert.equal(a.run('syncEngine.backup()'),beforeStats);
+a.run("setSubject('税法');go('mine')");
+assert(a.run("document.querySelector('#mineBody').innerHTML").includes('税法 · 学习报告'));
+a.run("setExam('acca');go('mine')");
+assert(a.run("document.querySelector('#mineBody').innerHTML").includes('ACCA FR'));
+console.log('PASS heatmap, range and chapter filter, tax and ACCA report, no ledger writes.');
+// Actual 5040-item pack, original 36 FR/FM preserved, all 16 scopes and UI routes.
+a.run("CPAAcca.install(D,testPack);EXAMS.acca.subjects=CPAAcca.subjects.map(([c,n])=>[c+' '+n,1]);");
+assert.equal(a.run('D.accaQuestions.length'),5076);
+for(const c of ['BT','MA','FA','LW','PM','TX','FR','AA','FM','SBL','SBR','AFM','APM','ATX','AAA','SDS']){
+ a.run("setExam('acca');selectAcca("+JSON.stringify(c)+")");
+ assert.equal(a.run('studyScope()'),'acca-'+c.toLowerCase());
+ assert(a.run('accaCurrent().length')>0);
+ assert(a.html().includes('分考点练习'));assert(a.html().includes('全部科目'));
+ a.run("accaPractice('independent')");
+ assert(a.run('queue.length')>0&&a.run('queue.length')<=20);
+ assert(a.run('queue.every(q=>q.chapter===accaChapter())'));
+ a.run('submitQ()');assert(a.html().includes('标准答案'));
+ a.run('selfRate(true)');
+ const id=a.run('queue[0].id');assert.equal(a.run('store.done['+JSON.stringify(id)+']'),true);
+ assert(a.run('Object.values(JSON.parse(syncEngine.backup()).events).some(e=>e.scope===studyScope()&&e.ref==='+JSON.stringify(id)+')'));
+ a.run("go('mine');mineSeg='stats';render()");assert(a.run("document.querySelector('#mineBody').innerHTML").includes('学习活动热力图'));
+}
+a.run("selectAcca('BT');accaPractice('variant')");
+assert(a.run("queue.every(q=>q.questionKind==='参数化变式')"));
+const answer=a.run('cur.answerIndexes[0]');a.run('pick('+answer+');submitQ()');assert(a.html().includes('回答正确'));
+a.run("go('review')");assert(a.html().includes('ACCA BT'));
+a.run("goCourse('questionBank')");assert(a.html().includes('5076 道原创题'));
+assert.equal(a.run('D.questions.length'),566);
+console.log('PASS all 16 ACCA scopes, real 5076 questions, independent and variant practice, scoring, reports, no CPA bank changes.');

@@ -1,0 +1,17 @@
+const assert=require('node:assert/strict');
+const S=require('../docs/study-stats.js');
+const today='2026-12-31';
+const questions=[{id:'q1',chapter:'甲',type:'single'},{id:'q2',chapter:'甲',type:'judge'},{id:'q3',chapter:'乙',type:'single'}];
+const cardList=[{key:'c1',topic:'甲'},{key:'c2',topic:'甲'},{key:'c3',topic:'乙'}];
+const input={today,questions,cardList,chapters:['甲','乙'],scope:'cpa-accounting',range:30,history:{'2026-12-30':3,'2026-12-31':7},done:{q1:true,q2:false},wrong:{q2:{due:'2026-12-29'}},cards:{c1:{due:'2027-01-01'},c3:{due:today}},events:{a:{kind:'answer',scope:'cpa-accounting',ref:'q1',ok:true,day:today},b:{kind:'answer',scope:'cpa-accounting',ref:'q2',ok:false,day:today},c:{kind:'answer',scope:'cpa-tax',ref:'q3',ok:true,day:today}}};
+const snapshot=JSON.stringify(input);const m=S.model(input);
+assert.equal(JSON.stringify(input),snapshot);
+assert.equal(m.heat.length,365);assert.equal(m.heat[0].date,'2026-01-01');assert.equal(m.heat.at(-1).date,today);assert.equal(m.daysActive,2);assert.equal(m.total,10);assert.equal(m.peak,7);
+assert.equal(m.due.overdue,1);assert.equal(m.due.today,1);assert.equal(m.due.new,1);assert.equal(m.due.days[0].date,'2027-01-01');assert.equal(m.due.days[0].card,1);
+assert.equal(m.allAttempts,2);assert.equal(m.allRight,1);assert.equal(m.accuracy.at(-1).total,2);assert.equal(m.answered,2);assert.equal(m.right,1);assert.equal(m.progress[1].answered,0);assert.equal(m.types.judge,1);
+const ch=S.model({...input,chapter:'甲'});assert.equal(ch.due.today,0);assert.equal(ch.questionTotal,2);assert.equal(ch.progress.length,1);assert.equal(ch.total,10,'heatmap stays all subjects');
+const html=S.html(m,{today,range:30,chapter:'',chapters:input.chapters,typeName:{judge:'判断'},subject:'会计'});
+assert.equal((html.match(/data-stat-day=/g)||[]).length,365);assert(html.includes('未来到期'));assert(html.includes('正确率趋势'));assert(html.includes('章节掌握度'));assert(html.includes('错题题型分布'));
+const empty=S.model({today,questions,cardList,chapters:['甲','乙'],scope:'cpa-accounting',range:365});assert.equal(empty.due.new,3);assert.equal(empty.due.overdue,0);assert.equal(empty.daysActive,0);assert.equal(empty.allAttempts,0);
+assert(S.html(empty,{today,range:365,chapter:'',chapters:input.chapters,typeName:{},subject:'会计'}).includes('暂无有日期的答题记录'));
+console.log('PASS read-only daily heatmap, year boundary, real answer accuracy, separate overdue/today/new and forecast, chapter filter and empty state.');
