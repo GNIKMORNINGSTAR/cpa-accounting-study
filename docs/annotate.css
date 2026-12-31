@@ -1,0 +1,34 @@
+/* Pen accents, not a bitmap. Text in the original question remains selectable. */
+.pa-layout{display:block}
+.pa-revealed .pa-analysis{border-top:1px solid var(--line);margin-top:22px;padding-top:16px;min-width:0}
+.pa-question{min-width:0}
+.pa-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:20px 0 10px;flex-wrap:wrap}
+.pa-toolbar h3{font-family:"Kaiti SC",STKaiti,KaiTi,serif;font-size:19px;margin:0;color:var(--main);letter-spacing:.035em}
+.pa-toolbar small{font-size:11.5px;color:var(--muted)}
+.pa-toolbar .btn{font-size:12px;padding:6px 9px;min-height:32px}
+.pa-trap{--pen:#ba3527;--pen-surface:rgba(186,53,39,.08)}
+.pa-key{--pen:#9a6206;--pen-surface:rgba(217,153,20,.10)}
+.pa-support{--pen:#216b56;--pen-surface:rgba(33,107,86,.09)}
+.pa-mark{color:inherit;position:relative;border:1.6px solid var(--pen);border-radius:42% 23% 33% 30% / 40% 52% 35% 48%;padding:1px 3px;background:var(--pen-surface);-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.pa-mark.pa-key{border:0;border-bottom:2px solid var(--pen);border-radius:13% 22% 47% 28%;padding-bottom:2px}
+.pa-mark.pa-support{border-style:solid;border-width:0 0 2px;border-radius:0 0 38% 21%}
+.pa-mark sup{font-family:"Kaiti SC",KaiTi,serif;font-size:10px;line-height:0;font-weight:bold;color:var(--pen);margin-left:2px;vertical-align:super}
+.pa-notes{list-style:none;padding:0;margin:0 0 17px;border:1px dashed var(--line);border-radius:14px;background:var(--surface)}
+.pa-note{display:flex;align-items:flex-start;gap:10px;padding:11px 12px;border-bottom:1px dashed var(--line);min-width:0}
+.pa-note:last-child{border-bottom:none}
+.pa-index{flex:none;display:inline-grid;place-items:center;width:24px;height:23px;border:1.6px solid var(--pen);color:var(--pen);border-radius:50% 43% 49% 46%;font-family:"Kaiti SC",KaiTi,serif;font-size:14px;font-weight:700;transform:rotate(-7deg)}
+.pa-note>div{min-width:0;flex:1}
+.pa-label{font-size:11px;color:var(--pen);display:block;letter-spacing:.02em;font-weight:700}
+.pa-note strong{color:var(--pen);font-family:"Kaiti SC",STKaiti,KaiTi,serif;font-size:15px;font-weight:650;line-height:1.55;overflow-wrap:anywhere}
+.pa-note p{font-family:"Kaiti SC",STKaiti,KaiTi,"Songti SC",serif;font-size:14px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;margin:4px 0;color:var(--ink)}
+.pa-note small{font-size:10px;color:var(--muted);display:block}
+.pa-empty{font-size:13px;color:var(--muted);margin:9px 0 17px}
+@media(min-width:900px){
+ .pa-layout.pa-revealed{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);align-items:start;gap:24px}
+ .pa-layout.pa-revealed .pa-analysis{border-top:0;border-left:1px solid var(--line);padding:0 0 0 23px;margin:10px 0 0}
+}
+@media(prefers-color-scheme:dark){
+ .pa-trap{--pen:#f48778;--pen-surface:rgba(244,135,120,.09)}
+ .pa-key{--pen:#e8c078;--pen-surface:rgba(232,192,120,.08)}
+ .pa-support{--pen:#79c6a9;--pen-surface:rgba(121,198,169,.09)}
+}

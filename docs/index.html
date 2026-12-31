@@ -2,7 +2,10 @@
 <html lang="zh-CN"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>学习空间</title>
+<title>学习空间 · 学无止境</title>
+<link rel="icon" type="image/svg+xml" href="logo.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<meta name="theme-color" content="#7F1D2D">
 <meta name="description" content="学习空间：CPA《会计》今日队列、学习队列、复习队列、课程、错题本、记忆卡、知识点、笔记、ACCA">
 <style>
 :root{
@@ -25,6 +28,7 @@ button{font-family:inherit;cursor:pointer}
 .topbar-in{max-width:1080px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:12px;position:relative}
 .capsule{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 18px;font-size:15px;font-weight:700;color:var(--ink);display:flex;gap:6px;align-items:center}
 .capsule .car{color:var(--faint);font-size:11px}
+.brand-icon{width:38px;height:38px;border:0;padding:0;background:transparent;flex:none;display:grid;place-items:center}.brand-icon img{display:block;width:38px;height:38px}.brand-mark{display:flex;align-items:center;gap:8px}.brand-tag{font-size:13px;font-weight:800;color:var(--main);letter-spacing:.04em;white-space:nowrap}@media(max-width:860px){.topbar-in{gap:7px;padding:10px 12px}.brand-tag{display:none}.brand-icon,.brand-icon img{width:34px;height:34px}.topbar .capsule{padding:8px 10px;white-space:nowrap;font-size:13px;max-width:40%;overflow:hidden}.topbar .sync-pill{margin-left:auto;padding:7px 8px;font-size:11px}}
 .top-date{flex:1;text-align:center;color:var(--muted);font-size:14px}
 .menu{position:absolute;top:56px;background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:0 16px 40px rgba(0,0,0,.14);padding:8px;min-width:230px;z-index:50}
 .menu.left{left:20px}.menu.right{right:20px}
@@ -196,19 +200,42 @@ pre.note{white-space:pre-wrap;font-family:inherit;line-height:1.85;background:va
  .qitem{border-radius:20px}
  .strength{display:none}
 }
-</style></head><body>
+
+/* Question bank: keeps filters usable on small screens and long questions readable. */
+.qb-shell .qb-back{margin:10px 0 4px;padding:8px 16px}
+.qb-filter-grid{display:grid;grid-template-columns:2fr 1.4fr 1fr 1fr;gap:12px}
+.qb-filter-grid label{min-width:0;font-size:13px;font-weight:700;color:var(--muted);display:flex;flex-direction:column;gap:6px}
+.qb-filter-grid input,.qb-filter-grid select{width:100%;min-width:0}
+.qb-meta{margin:14px 0 0;justify-content:space-between}
+.qb-export{padding-top:14px;border-top:1px solid var(--line);margin-bottom:0}
+.qb-export .row{margin-top:12px}
+.qb-check{display:flex;gap:8px;align-items:flex-start;font-size:14px}
+.qb-check input{width:18px;height:18px;accent-color:var(--main);flex:none}
+.qb-question{margin-bottom:14px;overflow-wrap:anywhere}
+.qb-qhead{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.qb-chapter{margin:8px 0 14px}.qb-stem{white-space:pre-wrap;line-height:1.75}
+.qb-options{list-style:none;margin:14px 0;padding:0}.qb-options li{background:var(--surface2);border-radius:12px;margin:8px 0;padding:10px 12px;white-space:pre-wrap}
+.qb-detail{margin-top:12px;border-top:1px solid var(--line);padding-top:12px}.qb-detail summary{cursor:pointer;color:var(--main);font-weight:700;padding:6px 0}
+.qb-explanation,.qb-answer{white-space:pre-wrap;line-height:1.75}.qb-answer{color:var(--main)}.qb-explanation{font-size:14px}
+[data-qb-results]{scroll-margin-top:85px}.qb-pager{justify-content:space-between;gap:8px}
+@media(max-width:720px){.qb-filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.qb-filter-grid label:first-child{grid-column:1/-1}.qb-controls,.qb-question{padding:16px}.qb-export .row button{flex:1;min-width:134px;padding:12px 10px}.qb-pager button{padding:10px 16px}}
+.sync-pill{font-size:12px;color:var(--main);border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 11px;white-space:nowrap;font-weight:650}.sync-fields{display:grid;gap:10px;margin:12px 0}.sync-fields input[type=password]{width:100%;min-width:0}.sync-fields label{display:flex;gap:8px;align-items:center}.sync-fields details{border-top:1px solid var(--line);padding-top:12px}.sync-fields summary{cursor:pointer;font-weight:650;color:var(--main)}
+</style><link rel="stylesheet" href="annotate.css"></head><body>
 <header class="topbar"><div class="topbar-in" id="topbar"></div></header>
 <div class="wrap" id="view"><div class="empty">加载题库中…</div></div>
 <nav class="bottomnav" id="bottomNav"></nav>
 <div class="toast" id="toast"></div>
 
+<script src="pages-sync.js"></script>
+<script src="question-bank.js"></script>
+<script src="annotate.js"></script>
 <script>
 /* ============ state ============ */
 let D=null;
 let exam='cpa', subject='会计', tab='home', menuOpen=null;
 let reviewSeg='queue', mineSeg='stats', courseSub=null;
-let queue=[],qi=0,mode='',cur=null,sel=new Set(),revealed=false,sessionRight=0,sessionDone=0,queueKind='';
-let reviewItems=[],reviewIdx=0,reviewRevealed=false;
+let queue=[],qi=0,mode='',cur=null,sel=new Set(),revealed=false,recorded=false,sessionRight=0,sessionDone=0,queueKind='';
+let reviewItems=[],reviewIdx=0,reviewRevealed=false,reviewRunning=false;
 let cardList=[],cardIdx=0,cardFlipped=false,cardKw='';
 let noteCh=0,noteLayer='basic',noteKw='';
 let kpKw='',kpLevel='',wrongKw='',wrongType='';
@@ -233,19 +260,40 @@ const EXAMS={
 };
 const ACCA_SUBJECTS=['BT 商业与技术','MA 管理会计','FA 财务会计','LW 公司法与商法','PM 业绩管理','TX 税务','FR 财务报告','AA 审计与鉴证','FM 财务管理','SBL 战略商业领袖','SBR 战略商业报告','选修（4选2）'];
 
-let store;
-try{store=JSON.parse(localStorage.getItem('ls-v2')||'null')}catch(e){store=null}
-if(!store){
- let old={};try{old=JSON.parse(localStorage.getItem('ls-v1')||'{}')}catch(e){}
- store={done:old.done||{},wrong:{},cards:{},draft:null,history:{},plan:[],examDate:''};
- Object.keys(old.wrong||{}).forEach(id=>store.wrong[id]={due:today(),reps:0});
+let syncEngine=null,store=null;
+const studyScope=()=>exam==='acca'?(subject.startsWith('FM')?'acca-fm':'acca-fr'):(exam==='cpa'&&subject==='会计'?'cpa-accounting':'other');
+const reviewLeft=()=>Math.max(0,REVIEW_CAP-(store?.reviewHistory?.[today()]||0));
+function newScope(){if(syncEngine)store=syncEngine.view(studyScope())}
+function save(meta){if(!syncEngine)return;try{store=syncEngine.commit(store,studyScope(),meta)}catch(e){toast('本机学习记录保存失败，请先导出备份');console.error('study save failed')}} // no credentials or raw user records in logs
+function syncPill(s){return s?.busy?'同步中':s?.warning?'需备份':s?.configured?(s.pending?'待同步':'已同步'):'本机'}
+function syncStatus(s){const line=(s.status||'本机模式')+(s.pending?' · 本机有待确认记录':'')+(s.warning?' · '+s.warning:'');const el=$('#sync-status');if(el)el.textContent=line;const pill=$('#sync-pill');if(pill){pill.textContent=syncPill(s);pill.title=line}}
+function initSync(){
+ syncEngine=CpaPagesSync.open({onStatus:syncStatus,onChange(next){store=next;if(D&&!cur&&!reviewRunning&&!(tab==='review'&&reviewSeg==='cards')&&!(tab==='mine'&&mineSeg==='settings'))render();}});
+ store=syncEngine.view(studyScope());syncEngine.start();
 }
-store.history=store.history||{};store.plan=store.plan||[];
-const save=()=>{try{localStorage.setItem('ls-v2',JSON.stringify(store))}catch(e){}};
+function openSync(){tab='mine';mineSeg='settings';cur=null;reviewRunning=false;render()}
+function rememberDevice(){return $('#remember-sync')?.checked===true}
+async function connectSync(init=false){
+ const input=$(init?'#first-token':'#sync-code');let value=input?.value.trim()||'';if(input)input.value='';
+ if(!value){toast(init?'请输入 GitHub 细粒度令牌':'请输入同步码');return}
+ try{const code=init?syncEngine.generateCode(value):value;value='';const ok=await syncEngine.connect(code,rememberDevice(),init);toast(ok?'同步连接成功':'同步未完成，请查看状态');}
+ catch(e){toast(e.message||'同步连接失败')}
+}
+async function copySyncCode(){
+ const code=syncEngine.copyCode();if(!code){toast('先生成或连接同步码');return}
+ try{await navigator.clipboard.writeText(code);toast('已复制同步码，请仅用于自己的设备')}
+ catch{toast('浏览器禁止剪贴板访问，请使用支持剪贴板的浏览器')}
+}
+async function rotateSyncToken(){const el=$('#new-sync-token');const token=el?.value.trim()||'';if(el)el.value='';if(!token){toast('请输入新令牌');return}try{const previous=CpaPagesSync.readCode(syncEngine.copyCode());const code=CpaPagesSync.encodeCode({...previous,token});const ok=await syncEngine.connect(code,rememberDevice(),false);toast(ok?'已更新令牌，学习数据保留':'令牌未验证，请查看状态')}catch(e){toast(e.message||'令牌更新失败')}}
+async function syncManual(){const ok=await syncEngine.syncNow();toast(ok?'已确认云端同步':'同步未完成，请查看状态')}
+async function importStudyBackup(el){const file=el.files?.[0];el.value='';if(!file)return;try{if(file.size>30*1024*1024)throw Error('备份文件过大');syncEngine.importBackup(await file.text());toast('已合并备份，原记录保留');render()}catch(e){toast(e.message||'备份文件无法识别')}}
+function downloadRawLocal(){const raw={};for(const k of ['ls-v1','ls-v2','ls-pages-ledger-v1'])try{raw[k]=localStorage.getItem(k)}catch{};downloadJSON(raw,'学习记录本机恢复备份')}
+function downloadJSON(data,name){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([typeof data==='string'?data:JSON.stringify(data,null,2)],{type:'application/json'}));a.download=name+'-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2300)}
 
 /* ============ data helpers ============ */
-const allCards=()=>[...D.presetCards,...D.clozeCards].map((c,i)=>({...c,_id:'card'+i}));
+const allCards=()=>[...D.presetCards,...D.clozeCards].map(c=>({...c,_id:c.key}));
 const pool=()=>[...D.questions,...D.accaQuestions];
 const qById=id=>pool().find(q=>q.id===id);
 const dueWrong=()=>D.questions.filter(q=>store.wrong[q.id]&&store.wrong[q.id].due<=today())
@@ -288,9 +336,16 @@ function todayQueue(){
  if(store.draft&&store.draft.ids&&store.draft.ids.length)
   items.push({title:'断点续做：'+store.draft.mode,detail:'上次做到第 '+(store.draft.qi+1)+' / '+store.draft.ids.length+' 题',
    btn:'继续做',act:"resumeDraft()"});
+ if(exam==='acca'){
+  const ch=subject.startsWith('FM')?'ACCA FM':'ACCA FR';
+  const wrong=D.accaQuestions.filter(q=>q.chapter===ch&&store.done[q.id]===false);
+  if(wrong.length)items.push({title:'重练错题 '+wrong.length+' 道',detail:ch+' · 当前科目',btn:'复习',act:"startQueue(D.accaQuestions.filter(q=>q.chapter==='"+ch+"'&&store.done[q.id]===false),'"+ch+" 错题')"});
+  items.push({title:'继续 '+ch+' 练习',detail:'英文题干 · 中文解析',btn:'开始做',act:"startQueue(D.accaQuestions.filter(q=>q.chapter==='"+ch+"'),'"+ch+" 组卷')"});
+  return items;
+ }
  const rq=reviewQueueItems();
- if(rq.length)
-  items.push({title:'到期复习 '+Math.min(rq.length,REVIEW_CAP)+' 项',
+ if(rq.length&&reviewLeft()>0)
+  items.push({title:'到期复习 '+Math.min(rq.length,reviewLeft())+' 项',
    detail:'错题 '+dueWrong().length+' · 记忆卡 '+dueCards().length+'，逾期最久排前',
    btn:'开始复习',act:"goReview('queue')"});
  store.plan.filter(p=>!p.done&&p.date<=today()).slice(0,3).forEach(p=>
@@ -312,16 +367,18 @@ function isBuilt(){const s=EXAMS[exam].subjects.find(x=>x[0]===subject);return s
 function renderTop(){
  const d=new Date(),wk=['日','一','二','三','四','五','六'][d.getDay()];
  $('#topbar').innerHTML=`
+  <div class="brand-mark"><button class="brand-icon" onclick="go('home')" title="学无止境 · 首页" aria-label="学无止境 首页"><img src="logo.svg" alt=""></button><span class="brand-tag">学无止境</span></div>
   <button class="capsule" onclick="toggleMenu('exam')">${EXAMS[exam].name}<span class="car">▾</span></button>
   <div class="top-date">${d.getMonth()+1}月${d.getDate()}日 · 星期${wk}${store.examDate?' · 距考试 '+Math.max(0,Math.round((new Date(store.examDate)-new Date(today()))/864e5))+' 天':''}</div>
   <button class="capsule" onclick="toggleMenu('subject')">${esc(subject)}<span class="car">▾</span></button>
+  <button class="sync-pill" id="sync-pill" onclick="openSync()" title="学习数据同步">${syncPill(syncEngine?.status())}</button>
   ${menuOpen==='exam'?`<div class="menu left">${Object.keys(EXAMS).map(k=>
     `<button class="${exam===k?'on':''}" onclick="setExam('${k}')">${EXAMS[k].name}
      <span class="tag ${EXAMS[k].subjects.some(s=>s[1])?'':'build'}">${EXAMS[k].subjects.some(s=>s[1])?'已建成':'建设中'}</span></button>`).join('')}</div>`:''}
   ${menuOpen==='subject'?`<div class="menu right">${EXAMS[exam].subjects.map(([n,b])=>
     `<button class="${subject===n?'on':''}" onclick="setSubject('${esc(n)}')">${esc(n)}
      <span class="tag ${b?'':'build'}">${b?'已建成':'建设中'}</span></button>`).join('')}</div>`:''}`;
- const rq=Math.min(reviewQueueItems().length,REVIEW_CAP);
+ const rq=exam==='acca'?D.accaQuestions.filter(q=>q.chapter===(subject.startsWith('FM')?'ACCA FM':'ACCA FR')&&store.done[q.id]===false).length:studyScope()==='cpa-accounting'?Math.min(reviewQueueItems().length,reviewLeft()):0;
  $('#bottomNav').innerHTML=[['home','首页'],['course','课程'],['review','复习'],['mine','我的']]
   .map(([k,n])=>`<button class="${tab===k?'on':''}" onclick="go('${k}')">${n}${k==='review'&&rq?`<span class="bdg">${rq}</span>`:''}</button>`).join('');
 }
@@ -332,12 +389,12 @@ document.addEventListener('click',e=>{
 function setExam(e){
  exam=e;subject=EXAMS[e].subjects[0][0];menuOpen=null;
  document.body.classList.toggle('acca',e==='acca');
- tab='home';cur=null;courseSub=null;render();
+ tab='home';cur=null;courseSub=null;reviewRunning=false;newScope();render();
 }
-function setSubject(s){subject=s;menuOpen=null;tab='home';cur=null;render()}
-function go(t){tab=t;cur=null;courseSub=null;render();window.scrollTo({top:0})}
-function goReview(seg){tab='review';reviewSeg=seg;cur=null;render();window.scrollTo({top:0})}
-function goCourse(sub){tab='course';courseSub=sub;cur=null;render();window.scrollTo({top:0})}
+function setSubject(s){subject=s;menuOpen=null;tab='home';cur=null;courseSub=null;reviewRunning=false;newScope();render()}
+function go(t){tab=t;cur=null;courseSub=null;reviewRunning=false;render();window.scrollTo({top:0})}
+function goReview(seg){tab='review';reviewSeg=seg;cur=null;reviewRunning=false;render();window.scrollTo({top:0})}
+function goCourse(sub){tab='course';courseSub=sub;cur=null;reviewRunning=false;render();window.scrollTo({top:0})}
 
 /* ============ home ============ */
 function progRow(label,val,total,cls){
@@ -367,10 +424,10 @@ function renderHome(){
      ${progRow('深度解析',deepCount(),556)}
     </div>
     <button class="btn full" style="margin-top:16px" onclick="${first.act}">立即开始：${esc(first.btn)} ›</button>
-    <div class="home-foot"><span>今日 ${store.history[today()]||0} 题</span><span>·</span>
+    <div class="home-foot"><span>今日 ${store.history[today()]||0} 项</span><span>·</span>
      <span>累计 ${done}</span><span>·</span>
      <span>正确率 ${done?Math.round(right/done*100):0}%</span><span>·</span>
-     <button class="due" onclick="goReview('queue')">待复习 ${Math.min(rq.length,REVIEW_CAP)} ›</button></div>
+     <button class="due" onclick="goReview('queue')">待复习 ${Math.min(rq.length,reviewLeft())} ›</button></div>
    </div>
    <div>
     <div class="today-head"><b>今天做什么 · 前 3 项</b>
@@ -384,10 +441,10 @@ function renderHome(){
      <div class="nums">
       <div><b>${dueWrong().length}</b><span>到期错题</span></div>
       <div><b>${dueCards().length}</b><span>到期记忆卡</span></div>
-      <div><b>${Math.min(rq.length,REVIEW_CAP)}</b><span>今日走（封顶30）</span></div>
+      <div><b>${Math.min(rq.length,reviewLeft())}</b><span>今日剩余（封顶30）</span></div>
      </div>
-     <p class="muted" style="margin:0 0 14px">${rq.length>REVIEW_CAP?'超出 30 项的部分自动顺延到明天，逾期最久排前。':'在每日上限之内，今天能清完。'}</p>
-     <button class="btn full" ${rq.length?'':'disabled'} onclick="goReview('queue')">开始复习</button>
+     <p class="muted" style="margin:0 0 14px">${rq.length>reviewLeft()?'超出今日剩余额度的部分顺延到下一天，逾期最久排前。':'在每日上限之内，今天能清完。'}</p>
+     <button class="btn full" ${rq.length&&reviewLeft()>0?'':'disabled'} onclick="goReview('queue')">开始复习</button>
     </div>
    </div>
   </div>`;
@@ -429,8 +486,9 @@ function renderAccaHome(){
     <div class="divider"></div>
     <div class="next-kicker">下一步 · 不用做决定</div>
     <div class="next-title">${esc(tq[0].title)}</div>
-    <button class="btn full" onclick="startQueue(D.accaQuestions.filter(q=>q.chapter==='${ch}'),'${ch} 组卷')">立即开始：${ch} 组卷 ›</button>
+    <button class="btn full" onclick="${tq[0].act}">立即开始：${esc(tq[0].btn)} ›</button>
     <div class="home-foot"><span>英文题干 · 中文解析</span><span>·</span><span>与 CPA 数据隔离</span></div>
+    <button class="btn ghost full" style="margin-top:12px" onclick="goCourse('questionBank')">题库总览 · Word 导出</button>
    </div>
    <div>
     <div class="today-head"><b>今天做什么 · 前 3 项</b><button class="linkbtn" onclick="goCourse('acca')">ACCA 系统</button></div>
@@ -443,7 +501,14 @@ function renderAccaHome(){
 }
 
 /* ============ course ============ */
+function renderQuestionBank(){
+ if(!window.CPAQuestionBank){$('#view').innerHTML='<div class="card empty"><b>题库总览加载失败</b><p>请刷新页面后重试。</p><button class="btn outline" onclick="goCourse(null)">返回课程</button></div>';return}
+ window.CPAQuestionBank.mount($('#view'),D,{exam:exam==='acca'?'acca':'cpa',subject,onBack:()=>goCourse(exam==='acca'?'acca':null),onNotice:toast});
+}
 function renderCourse(){
+ if(!isBuilt())return renderBuilding();
+ if(courseSub==='questionBank')return renderQuestionBank();
+ if(exam==='acca')return renderAcca();
  if(courseSub==='kp')return renderKp();
  if(courseSub==='notes')return renderNotes();
  if(courseSub==='acca')return renderAcca();
@@ -469,6 +534,8 @@ function renderCourse(){
     <div class="s">${nc?'本章剩 '+nc.left+' 题 · 全书未做 '+undone().length+' 题 · 一次 20 题，断点自动保存':'去复习队列巩固错题与记忆卡'}</div>
    </div>
   </div>
+
+  <div class="section"><button class="lib-card" style="width:100%;text-align:left" onclick="goCourse('questionBank')"><b>题库总览 · Word 导出</b><p class="muted" style="margin:6px 0 0">${exam==='acca'?D.accaQuestions.length:D.questions.length} 道原创题 · 搜索、筛选、查看解析 · 导出全部或筛选题目</p></button></div>
 
   <div class="section"><h2>专项练习</h2>
    <div class="card">
@@ -561,6 +628,13 @@ function renderChapters(){
 
 /* ============ review ============ */
 function renderReview(){
+ if(!isBuilt())return renderBuilding();
+ if(exam==='acca'){
+  const ch=subject.startsWith('FM')?'ACCA FM':'ACCA FR';
+  const wrong=D.accaQuestions.filter(q=>q.chapter===ch&&store.done[q.id]===false);
+  $('#view').innerHTML='<h1>复习 · '+esc(ch)+'</h1><div class="card"><h3>当前科目错题 '+wrong.length+' 道</h3><p class="muted">这里仅显示 ACCA 当前科目错题，不混入 CPA 的记忆卡和复习额度。</p><button class="btn" '+(wrong.length?'':'disabled')+' onclick="startAccaWrong()">重练错题</button></div>';
+  return;
+ }
  const segs=[['queue','复习队列'],['wrong','错题本'],['cards','记忆卡'],['curve','记忆曲线']];
  $('#view').innerHTML=`
   <h1>复习</h1>
@@ -569,12 +643,13 @@ function renderReview(){
   <div id="reviewBody"></div>`;
  ({queue:renderReviewQueue,wrong:renderWrong,cards:renderCards,curve:renderCurve}[reviewSeg])();
 }
+function startAccaWrong(){const ch=subject.startsWith('FM')?'ACCA FM':'ACCA FR';startQueue(D.accaQuestions.filter(q=>q.chapter===ch&&store.done[q.id]===false),ch+' 错题')}
 function renderReviewQueue(){
- const items=reviewQueueItems(),n=Math.min(items.length,REVIEW_CAP);
+ const items=reviewQueueItems(),n=Math.min(items.length,reviewLeft());
  $('#reviewBody').innerHTML=`
   <div class="review-hero">
    <div class="big">今天先走 ${n} 项${items.length>n?'（共到期 '+items.length+' 项）':''}</div>
-   <p style="opacity:.85;margin:8px 0 0">错题 ${dueWrong().length} · 记忆卡 ${dueCards().length} · 逾期最久排前，其余顺延 · 每日封顶 30</p>
+   <p style="opacity:.85;margin:8px 0 0">错题 ${dueWrong().length} · 记忆卡 ${dueCards().length} · 逾期最久排前，其余顺延 · 每日已复习 ${store.reviewHistory[today()]||0} / 30</p>
    <button class="btn" ${n?'':'disabled'} onclick="startReviewRun()">开始复习</button>
   </div>
   ${items.length?`<div class="card" style="margin-top:16px;padding:10px 24px">
@@ -591,13 +666,14 @@ function renderReviewQueue(){
   :'<div class="card empty" style="margin-top:16px"><b>今日复习已清完</b>去课程页学新内容，或明天再来。</div>'}`;
 }
 function startReviewRun(){
- reviewItems=reviewQueueItems().slice(0,REVIEW_CAP);
+ reviewItems=reviewQueueItems().slice(0,reviewLeft());
  reviewIdx=0;reviewRevealed=false;
- if(!reviewItems.length){toast('没有到期复习');return}
- renderReviewRun();
+ if(!reviewItems.length){toast(reviewLeft()?'没有到期复习':'今日复习额度已用完');return}
+ reviewRunning=true;renderReviewRun();
 }
 function renderReviewRun(){
  if(reviewIdx>=reviewItems.length){
+  reviewRunning=false;
   const next=[...wrongList().map(q=>store.wrong[q.id].due),
               ...allCards().filter(c=>store.cards[c._id]).map(c=>store.cards[c._id].due)]
              .filter(d=>d>today()).sort()[0];
@@ -610,6 +686,8 @@ function renderReviewRun(){
  }
  const it=reviewItems[reviewIdx];
  const isWrong=it.kind==='wrong';
+ const pa=window.CPAAnnot,paNotes=isWrong&&reviewRevealed&&pa?pa.build(it.q,D.knowledgePoints.find(k=>k.id===it.q.kpId),null):[];
+ const paText=(txt,target,opt)=>isWrong&&reviewRevealed&&pa?.enabled?pa.mark(txt,paNotes,target,opt):esc(txt);
  $('#view').innerHTML=`<div class="card">
   <div class="qhead">
    <span class="badge ${isWrong?'red':''}">${isWrong?'错题':'记忆卡'}</span>
@@ -618,14 +696,16 @@ function renderReviewRun(){
    ${it.overdue?`<span class="badge red">逾期 ${it.overdue} 天</span>`:''}
   </div>
   <div class="bar"><i style="width:${reviewIdx/reviewItems.length*100}%"></i></div>
-  <p class="qstem">${esc(it.title)}</p>
+   <div class="pa-layout ${isWrong&&reviewRevealed?'pa-revealed':''}"><section class="pa-question">
+   <p class="qstem">${paText(it.title,'stem')}</p>
   ${isWrong&&it.q.options&&it.q.options.length?it.q.options.map((o,i)=>
     `<button class="opt ${reviewRevealed&&it.q.answerIndexes.includes(i)?'right':''}" disabled>
-     <span class="letter">${'ABCDEFGH'[i]}</span><span>${esc(o)}</span></button>`).join(''):''}
+     <span class="letter">${'ABCDEFGH'[i]}</span><span>${paText(o,'option',i)}</span></button>`).join(''):''}</section>
   ${reviewRevealed?`
+   <section class="pa-analysis">
    <h3 style="margin-top:16px">答案</h3>
    <div class="answer-box">${esc(isWrong?(it.q.standardAnswer||'见解析'):it.c.back)}</div>
-   ${isWrong?`<div class="explain">${explainHTML(it.q.explanation)}</div>`:''}
+   ${isWrong?`${pa?pa.heading(paNotes,'renderReviewRun'):''}<h3>完整解析</h3><div class="explain">${explainHTML(it.q.explanation)}</div>`:''}</section></div>
    <div class="rate" style="grid-template-columns:repeat(${isWrong?3:4},1fr)">
     ${isWrong
      ?`<button onclick="rateReview(1)">忘了<small>明天再来</small></button>
@@ -636,7 +716,7 @@ function renderReviewRun(){
        <button onclick="rateReview(7)">记住了<small>7 天后</small></button>
        <button onclick="rateReview(15)">太简单<small>15 天后</small></button>`}
    </div>`
-  :`<p class="muted">先在心里作答，再揭示答案。</p>
+  :`</div><p class="muted">先在心里作答，再揭示答案。</p>
     <div class="qfoot"><button class="btn" onclick="reviewRevealed=true;renderReviewRun()">揭示答案</button>
     <span class="spacer"></span>
     <button class="btn ghost" onclick="goReview('queue')">退出复习</button></div>`}
@@ -644,18 +724,21 @@ function renderReviewRun(){
  renderTop();
 }
 function rateReview(days){
- const it=reviewItems[reviewIdx];
+ if(!reviewRevealed)return;
+ if(reviewLeft()<=0){toast('今日复习额度已用完');goReview('queue');return}
+ const it=reviewItems[reviewIdx];if(!it)return;
  if(it.kind==='wrong'){
+  if(!store.wrong[it.q.id]){reviewIdx++;reviewRevealed=false;renderReviewRun();return}
   if(days===0){
    const r=(store.wrong[it.q.id].reps||0)+1;
    if(r>=GAPS.length)delete store.wrong[it.q.id];
    else store.wrong[it.q.id]={reps:r,due:addDays(today(),GAPS[r])};
   }else store.wrong[it.q.id]={reps:0,due:addDays(today(),days)};
-  store.history[today()]=(store.history[today()]||0)+1;
  }else{
-  store.cards[it.c._id]={due:addDays(today(),days)};
+  const old=store.cards[it.c._id]||{};
+  store.cards[it.c._id]={due:addDays(today(),days),reps:(old.reps||0)+1,lapses:(old.lapses||0)+(days===1?1:0)};
  }
- save();reviewIdx++;reviewRevealed=false;renderReviewRun();
+ save({kind:'review',ref:it.kind==='wrong'?it.q.id:it.c._id,reviewKind:it.kind,rating:days});reviewIdx++;reviewRevealed=false;renderReviewRun();
 }
 function renderWrong(){
  const qs=wrongList()
@@ -730,7 +813,11 @@ function renderCards(){
   </div>`;
 }
 function rateCard(id,days){
- store.cards[id]={due:addDays(today(),days)};save();
+ if(!cardFlipped)return;
+ if(reviewLeft()<=0){toast('今日复习额度已用完');return}
+ const old=store.cards[id]||{};
+ store.cards[id]={due:addDays(today(),days),reps:(old.reps||0)+1,lapses:(old.lapses||0)+(days===1?1:0)};
+ save({kind:'review',ref:id,reviewKind:'card',rating:days});
  cardIdx++;cardFlipped=false;
  if(cardIdx>=cardList.length){toast('本轮卡片复习完成');cardList=[];cardIdx=0}
  renderTop();renderCards();
@@ -863,6 +950,7 @@ function renderAcca(){
   <button class="linkbtn" onclick="goCourse(null)">‹ 课程</button>
   <h1 style="color:#B42318">ACCA 学习系统</h1>
   <p class="muted">与 CPA 数据隔离 · 原创变式题，英文题干中文解析 · FR / FM 可练习</p>
+  <button class="btn ghost" onclick="if(exam!=='acca')setExam('acca');goCourse('questionBank')">题库总览 · Word 导出</button>
   ${store.draft&&store.draft.mode.startsWith('ACCA')?`<div class="amber-card" style="margin-top:14px">
     <h3>断点续做</h3><p class="muted" style="margin:0 0 12px">${esc(store.draft.mode)} · 第 ${store.draft.qi+1}/${store.draft.ids.length} 题</p>
     <button class="btn red" onclick="resumeDraft()">继续上次</button></div>`:''}
@@ -930,13 +1018,13 @@ function renderStats(){
   <div class="stats-grid">
    <div class="stat"><b>${done}</b><span>累计作答</span></div>
    <div class="stat"><b>${done?Math.round(right/done*100):0}%</b><span>正确率</span></div>
-   <div class="stat"><b>${store.history[today()]||0}</b><span>今日题量</span></div>
+   <div class="stat"><b>${store.history[today()]||0}</b><span>今日学习项</span></div>
    <div class="stat"><b>${streakDays()} 天</b><span>连续学习</span></div>
    <div class="stat"><b>${wrongList().length}</b><span>错题本</span></div>
    <div class="stat"><b>${chaptersDone()}/30</b><span>章节已学完</span></div>
   </div>
   <div class="card" style="margin-top:16px">
-   <div class="row" style="justify-content:space-between"><h3>近 ${chartDays} 天题量</h3>
+   <div class="row" style="justify-content:space-between"><h3>近 ${chartDays} 天学习项</h3>
     <div class="row">
      <button class="btn ${chartDays===7?'':'ghost'}" style="padding:7px 16px" onclick="chartDays=7;renderStats()">7 天</button>
      <button class="btn ${chartDays===30?'':'ghost'}" style="padding:7px 16px" onclick="chartDays=30;renderStats()">30 天</button>
@@ -998,7 +1086,7 @@ function renderPlan(){
 function addPlan(){
  const t=$('#planTitle').value.trim(),d=$('#planDate').value||today();
  if(!t){toast('先写任务内容');return}
- store.plan.push({id:'p'+Date.now(),title:t,date:d,done:false});save();render();
+ store.plan.push({id:'p-'+crypto.randomUUID(),title:t,date:d,done:false});save();render();
 }
 function donePlan(id){const p=store.plan.find(x=>x.id===id);if(p)p.done=true;save();toast('计划已完成');render()}
 function delPlan(id){store.plan=store.plan.filter(x=>x.id!==id);save();render()}
@@ -1013,11 +1101,29 @@ function renderSettings(){
    </div>
   </div>
   <div class="card" style="margin-top:16px">
-   <h3>数据</h3>
-   <p class="muted">网页版记录存在本机浏览器（localStorage），与 Muse 学习空间不自动同步；换设备前先导出备份。</p>
+   <h3>学习同步</h3>
+   <p class="muted" id="sync-status" role="status" aria-live="polite">${esc(syncEngine.status().status+(syncEngine.status().warning?' · '+syncEngine.status().warning:''))}</p>
+   <p class="muted small">手机和电脑使用同一个同步码，学习记录自动合并到专用 GitHub 私有库。已加载页面断网仍可做题，联网后补传；离线重启或首次加载需网络（尚未安装离线网页缓存）。登录码仅在你选择记住设备时留在浏览器。与原 Cloudflare 及 Muse 独立，不写入旧站。同步码含访问令牌，请勿分享、截图或发到聊天。</p>
+   <div class="sync-fields">
+    <input id="sync-code" type="password" autocomplete="off" spellcheck="false" placeholder="粘贴 CPS1 同步码" aria-label="同步码">
+    <label><input id="remember-sync" type="checkbox" checked> 记住本机设备（仅限可信设备）</label>
+    <div class="row"><button class="btn" onclick="connectSync(false)">连接同步</button><button class="btn ghost" onclick="syncManual()">立即同步</button><button class="btn ghost" onclick="copySyncCode()">复制同步码</button></div>
+    <details><summary>第一台设备：生成同步码</summary>
+     <p class="muted small">仅为 GNIKMORNINGSTAR/cpa-study-data 创建 Fine-grained personal access token → Repository access 仅选该私有库，Contents: Read and write，其他权限不授予。已有同步码请勿重新生成密钥。<a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">打开 GitHub 令牌设置</a></p>
+     <input id="first-token" type="password" autocomplete="off" spellcheck="false" placeholder="专用仓库细粒度令牌" aria-label="专用仓库令牌">
+     <button class="btn" onclick="connectSync(true)">生成并初始化</button>
+    </details>
+    <details><summary>管理本机连接</summary><p class="muted small">更换已撤销的令牌时，沿用已有同步码内的加密密钥。旧码更换令牌后，其他设备需粘贴更新后的同步码。</p>
+     <input id="new-sync-token" type="password" autocomplete="off" spellcheck="false" placeholder="新的专用仓库令牌" aria-label="新的专用仓库令牌">
+     <div class="row"><button class="btn ghost" onclick="rotateSyncToken()">更新令牌</button><button class="btn outline" onclick="syncEngine.disconnect();toast('已退出同步，学习记录保留')">退出同步</button></div>
+    </details>
+   </div>
+   <div class="divider"></div>
+   <h3>备份与恢复</h3>
+   <p class="muted small">原有本机记录已保留；旧版本缺少唯一答题流水，因此历史日计数取多设备最大值以免重复统计。原始快照均保留（旧记录来源 ${store.legacyDevices}，状态冲突 ${store.legacyConflictCount}，未匹配旧卡片 ${store.legacyOrphanCards}）。新版每次答题与复习有独立记录 ID。导入备份仅合并，不清空记录。复习额度联网后统一统计，完全离线的两台设备可能暂时超过每日额度。</p>
    <div class="row">
     <button class="btn ghost" onclick="exportData()">导出记录 JSON</button>
-    <button class="btn outline" style="color:var(--red)" onclick="if(confirm('清空本机全部作答/错题/卡片记录？')){localStorage.removeItem('ls-v2');localStorage.removeItem('ls-v1');location.reload()}">清空记录</button>
+    <label class="btn outline" style="cursor:pointer">导入并合并备份<input type="file" accept=".json,application/json" onchange="importStudyBackup(this)" hidden></label>
    </div>
   </div>
   <div class="card" style="margin-top:16px">
@@ -1025,26 +1131,26 @@ function renderSettings(){
    <p class="muted" style="margin-bottom:0">CPA《会计》30 章 · 556 道原创题（深度解析 ${deepCount()}/556）· 120 知识点 · ${allCards().length} 记忆卡 · ACCA ${D.accaQuestions.length} 题。笔记来自 CacinieP/CICPA-Learning，CC BY-NC-SA 4.0。</p>
   </div>`;
 }
-function exportData(){
- const blob=new Blob([JSON.stringify(store,null,2)],{type:'application/json'});
- const a=document.createElement('a');a.href=URL.createObjectURL(blob);
- a.download='学习空间记录-'+today()+'.json';a.click();URL.revokeObjectURL(a.href);
-}
+function exportData(){try{downloadJSON(syncEngine.backup(),'学习空间记录')}catch(e){downloadRawLocal()}}
 
 /* ============ question runner ============ */
 function startQueue(qs,m){
  if(!qs||!qs.length){toast('没有题目');return}
- queue=qs;qi=0;mode=m;sessionRight=0;sessionDone=0;
- cur=queue[0];sel=new Set();revealed=false;saveDraft();render();
+ const isAcca=qs[0].chapter?.startsWith('ACCA');
+ if(isAcca&&(exam!=='acca'||subject!==(qs[0].chapter==='ACCA FM'?'FM 财务管理':'FR 财务报告'))){exam='acca';subject=qs[0].chapter==='ACCA FM'?'FM 财务管理':'FR 财务报告';document.body.classList.add('acca');newScope();}
+ else if(!isAcca&&(exam!=='cpa'||subject!=='会计')){exam='cpa';subject='会计';document.body.classList.remove('acca');newScope();}
+ queue=qs;qi=0;mode=m;sessionRight=0;sessionDone=0;reviewRunning=false;
+ cur=queue[0];sel=new Set();revealed=false;recorded=false;saveDraft();render();
  window.scrollTo({top:0});
 }
-function saveDraft(){store.draft={ids:queue.map(q=>q.id),qi,mode};save()}
+function currentDraft(){return {ids:queue.map(q=>q.id),qi,mode,revealed,recorded,sel:[...sel],sessionRight,sessionDone}}
+function saveDraft(){store.draft=currentDraft();save()}
 function resumeDraft(){
  if(!store.draft)return;
- queue=store.draft.ids.map(qById).filter(Boolean);
- if(!queue.length){store.draft=null;save();render();return}
- qi=Math.min(store.draft.qi,queue.length-1);mode=store.draft.mode;
- sessionRight=0;sessionDone=0;cur=queue[qi];sel=new Set();revealed=false;render();
+ const draft=store.draft,mapped=draft.ids.map(qById);
+ if(!mapped.length||mapped.some(q=>!q)){toast('题库暂缺断点中的题目，原断点已保留');return}
+ queue=mapped;qi=Math.min(draft.qi,queue.length-1);mode=draft.mode;
+ sessionRight=draft.sessionRight||0;sessionDone=draft.sessionDone||0;cur=queue[qi];sel=new Set(draft.sel||[]);revealed=!!draft.revealed;recorded=!!draft.recorded;render();
 }
 function explainHTML(text){
  if(!text)return'<p class="muted">暂无解析。</p>';
@@ -1059,6 +1165,8 @@ function explainHTML(text){
 function isCorrect(){return sel.size===cur.answerIndexes.length&&[...sel].every(i=>cur.answerIndexes.includes(i))}
 function renderQ(){
  const q=cur,opts=q.options||[],isAcca=q.chapter.startsWith('ACCA');
+ const pa=window.CPAAnnot,paNotes=revealed&&pa?pa.build(q,D.knowledgePoints.find(k=>k.id===q.kpId),opts.length?sel:null):[];
+ const paText=(txt,target,opt)=>revealed&&pa?.enabled?pa.mark(txt,paNotes,target,opt):esc(txt);
  $('#view').innerHTML=`<div class="card" style="margin-top:18px">
   <div class="qhead">
    <span class="badge ${isAcca?'red':''}">${esc(mode)}</span>
@@ -1070,22 +1178,25 @@ function renderQ(){
    ${q.type==='multiple'?'<span class="muted small">多选，选全再提交</span>':''}
   </div>
   <div class="bar"><i style="width:${queue.length?qi/queue.length*100:0}%"></i></div>
-  <p class="qstem">${esc(q.stem)}</p>
+  <div class="pa-layout ${revealed?'pa-revealed':''}"><section class="pa-question">
+  <p class="qstem">${paText(q.stem,'stem')}</p>
   ${opts.map((o,i)=>{
     let cls='';
     if(revealed&&q.answerIndexes.includes(i))cls='right';
     else if(revealed&&sel.has(i))cls='wrong';
     else if(sel.has(i))cls='sel';
-    return `<button class="opt ${cls}" onclick="pick(${i})"><span class="letter">${'ABCDEFGH'[i]}</span><span>${esc(o)}</span></button>`}).join('')}
+    return `<button class="opt ${cls}" onclick="pick(${i})"><span class="letter">${'ABCDEFGH'[i]}</span><span>${paText(o,'option',i)}</span></button>`}).join('')}
   ${!opts.length&&!revealed?'<p class="muted">先在纸上写出分录 / 计算过程，再提交看标准答案自评。</p>':''}
+  </section>
   ${revealed?`
-   ${opts.length?`<div class="verdict ${isCorrect()?'ok':'bad'}">${isCorrect()?'✓ 回答正确':'✗ 回答错误，已加入错题本并排明天复习'}</div>`:''}
+   <section class="pa-analysis">${opts.length?`<div class="verdict ${isCorrect()?'ok':'bad'}">${isCorrect()?'✓ 回答正确':'✗ 回答错误，已加入错题本并排明天复习'}</div>`:''}
    <h3 style="margin-top:16px">标准答案</h3>
    <div class="answer-box">${esc(q.standardAnswer||'（见解析）')}</div>
-   <h3>解析</h3><div class="explain">${explainHTML(q.explanation)}</div>`:''}
+   ${pa?pa.heading(paNotes,'renderQ'):''}
+   <h3>完整解析</h3><div class="explain">${explainHTML(q.explanation)}</div></section>`:''}</div>
   <div class="qfoot">
    ${!revealed?`<button class="btn" onclick="submitQ()">提交</button>`
-     :(opts.length?`<button class="btn" onclick="nextQ()">${qi+1>=queue.length?'完成本组':'下一题'}</button>`
+     :(opts.length||recorded?`<button class="btn" onclick="nextQ()">${qi+1>=queue.length?'完成本组':'下一题'}</button>`
        :`<span class="muted small">自评：</span>
          <button class="btn" onclick="selfRate(true)">答对了</button>
          <button class="btn ghost" onclick="selfRate(false)">答错了</button>`)}
@@ -1101,8 +1212,8 @@ function pick(i){
  renderQ();
 }
 function record(ok){
- store.done[cur.id]=ok;
- store.history[today()]=(store.history[today()]||0)+1;
+ if(!cur||recorded)return false;
+ const id=cur.id;recorded=true;store.done[id]=ok;
  sessionDone++;if(ok)sessionRight++;
  if(!cur.chapter.startsWith('ACCA')){
   if(ok){
@@ -1113,16 +1224,17 @@ function record(ok){
    }
   }else store.wrong[cur.id]={reps:0,due:addDays(today(),1)};
  }
- save();
+ store.draft=currentDraft();save({kind:'answer',ref:id,ok});return true;
 }
 function submitQ(){
+ if(!cur||revealed||recorded)return;
  if(cur.options&&cur.options.length){
   if(sel.size===0){toast('先选一个选项');return}
   revealed=true;record(isCorrect());
- }else revealed=true;
+ }else{revealed=true;saveDraft()}
  renderQ();renderTop();
 }
-function selfRate(ok){record(ok);nextQ()}
+function selfRate(ok){if(record(ok))nextQ()}
 function nextQ(){
  qi++;
  if(qi>=queue.length){
@@ -1130,7 +1242,7 @@ function nextQ(){
   toast('本组完成：'+sessionDone+' 题，对 '+sessionRight+' 题');
   render();return;
  }
- cur=queue[qi];sel=new Set();revealed=false;saveDraft();render();
+ cur=queue[qi];sel=new Set();revealed=false;recorded=false;saveDraft();render();
  window.scrollTo({top:0});
 }
 
@@ -1142,6 +1254,7 @@ function render(){
  ({home:renderHome,course:renderCourse,review:renderReview,mine:renderMine}[tab]||renderHome)();
 }
 fetch('data.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()})
- .then(d=>{D=d;render()})
- .catch(e=>{$('#view').innerHTML='<div class="card empty" style="margin-top:30px"><b>数据加载失败</b>'+esc(e.message)+'，请刷新重试。</div>'});
+ .then(d=>{D=d;initSync();render()})
+ .catch(e=>{$('#view').innerHTML='<div class="card empty" style="margin-top:30px"><b>学习空间加载失败</b>'+esc(e.message||'请刷新重试')+'<p>未清空任何本机记录。</p><button class="btn" onclick="downloadRawLocal()">导出本机恢复备份</button></div>'});
 </script></body></html>
+

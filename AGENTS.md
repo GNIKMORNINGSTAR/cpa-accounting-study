@@ -87,3 +87,12 @@ GitHub 本仓库 = 代码与题库源文件（src/data.json）的版本备份
 - 不抄商业题库/教材原题/付费课程题目；新增题目必须原创并标注章节、知识点、难度、题型。
 - 不把用户密码、初始化码、同步令牌写进仓库或发到外部渠道；不替用户设置/重置密码。
 - 不裸奔接口：新增 API 必须鉴权（Cookie 或 Bearer 令牌）。
+
+
+## 2026-12-31 新版独立 GitHub Pages 学习空间（用户确认）
+
+- 新主入口 https://gnikmorningstar.github.io/cpa-accounting-study/，源码位于 `docs/`；用户确认独立网页不再与原 Cloudflare Worker 或 Muse 空间同步。本次网页改动不要触碰旧站 Worker、D1 或 Muse 数据。
+- 新网页同步使用专用私有仓库 `GNIKMORNINGSTAR/cpa-study-data`，只保存 AES-GCM 密文。用户在自己的设备输入专库限定的细粒度令牌，生成共享同步码；不可把令牌/码/加密密钥写入源码、项目仓库、日志、聊天或同步密文正文。不得加载第三方脚本。
+- 旧网页 `ls-v1`/`ls-v2` 本地记录保留原样并作为带来源的快照合并；旧记录没有事件 ID，不能伪造逐题历史；新答题和复习以独立 UID 追加合并。冲突重读 SHA、幂等、禁止覆盖未知或解密失败的云端文档。
+- Cards 按原始稳定 key，题库 ID、知识点 ID 不动；不恢复计时。改动结构时仍按用户确认的迁移方案执行。
+- 网页发布前至少执行 `node test/mock.mjs`、`node test/pages-sync.test.cjs`、`node test/pages-integration.cjs`、`node test/question-bank.test.mjs`、`node test/test-annotate.cjs` 和脚本语法检查。详见 README-web.md、README-pages-sync.md。
