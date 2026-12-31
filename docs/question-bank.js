@@ -16,7 +16,7 @@ function bank(data,exam){
  const questions=Array.isArray(acca?data.accaQuestions:data.questions)?(acca?data.accaQuestions:data.questions):[];
  const chapters=acca?Array.from(new Set(questions.map(q=>q.chapter))):Array.from(new Set([...(data.chapters||[]),...questions.map(q=>q.chapter)]));
  const rank=new Map(chapters.map((chapter,i)=>[chapter,i]));
- return {title:acca?'ACCA FR / FM':'CPA《会计》',questions:questions.slice().sort((a,b)=>(rank.get(a.chapter)??999)-(rank.get(b.chapter)??999)),chapters};
+ return {title:acca?'ACCA FR / FM':(data.title||'CPA《会计》'),questions:questions.slice().sort((a,b)=>(rank.get(a.chapter)??999)-(rank.get(b.chapter)??999)),chapters};
 }
 function filtered(questions,filters={}){
  const words=String(filters.query||'').trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);

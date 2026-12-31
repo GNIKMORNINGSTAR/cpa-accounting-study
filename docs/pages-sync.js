@@ -99,7 +99,7 @@ function project(doc,device,scope){
   for(const [id,v] of entries(p.done))if(typeof v==='boolean')state.done[id]=v;
   for(const [id,v] of entries(p.wrong)){if(v===null)delete state.wrong[id];else{const n=normWrong(v,e.day);if(n)state.wrong[id]=n}}
   // Replay only real, dated card rating events. Legacy snapshots have no review chronology.
-  const fsrs=global.CPAFSRS,cardReview=e.kind==='review'&&e.reviewKind==='card'&&e.scope==='cpa-accounting'&&safeId(e.ref)&&fsrs&&fsrs.validDay(e.day)&&[1,3,7,15].includes(e.rating);
+  const fsrs=global.CPAFSRS,cardReview=e.kind==='review'&&e.reviewKind==='card'&&['cpa-accounting','cpa-tax'].includes(e.scope)&&safeId(e.ref)&&fsrs&&fsrs.validDay(e.day)&&[1,3,7,15].includes(e.rating);
   const cardBefore=cardReview?state.cards[e.ref]:null;
   let result=null;
   if(cardReview){
@@ -210,7 +210,7 @@ function open(opts={}){
   const uid='e-'+random(), ts=Object.values(doc.events).reduce((max,e)=>Math.max(max,e.ts+1),Date.now());
   const e={uid,device,scope,ts,day:dateNow(),kind,patch};
   if(kind==='answer'){e.ref=meta.ref;e.ok=!!meta.ok}
-  if(kind==='review'){e.ref=meta.ref;e.rating=Number.isFinite(meta.rating)?meta.rating:null;e.reviewKind=meta.reviewKind||'wrong';if(e.reviewKind==='card'&&scope==='cpa-accounting'&&global.CPAFSRS&&meta.scheduler===global.CPAFSRS.VERSION&&[1,3,7,15].includes(e.rating))e.scheduler=meta.scheduler}
+  if(kind==='review'){e.ref=meta.ref;e.rating=Number.isFinite(meta.rating)?meta.rating:null;e.reviewKind=meta.reviewKind||'wrong';if(e.reviewKind==='card'&&['cpa-accounting','cpa-tax'].includes(scope)&&global.CPAFSRS&&meta.scheduler===global.CPAFSRS.VERSION&&[1,3,7,15].includes(e.rating))e.scheduler=meta.scheduler}
   const local=empty();local.events[uid]=e;doc=merge(doc,local);
   pending=true;persist();schedule();return view(scope);
  }

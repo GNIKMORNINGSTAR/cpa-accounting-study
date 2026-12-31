@@ -11,7 +11,7 @@ function makeEnv(){
  const context={console,document,localStorage:storage,crypto:webcrypto,TextEncoder,TextDecoder,btoa,atob,JSON,Date,fetch:async()=>{throw Error('fixture blocks network')},setTimeout:()=>1,clearTimeout(){},setInterval:()=>1,clearInterval(){},navigator:{clipboard:{writeText:async()=>{}}},scrollTo(){},addEventListener(){},removeEventListener(){},testData:data};
  context.window=context;
  vm.createContext(context);
- for(const file of ['fsrs-day.js','pages-sync.js','question-bank.js','annotate.js','followup-cards.js','followup-model.js','followup-rank.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),context);
+ for(const file of ['fsrs-day.js','card-details.js','tax-data.js','tax-archive.js','pages-sync.js','question-bank.js','annotate.js','followup-cards.js','followup-model.js','followup-rank.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),context);
  vm.runInContext(source,context);vm.runInContext('D=testData;initSync();render()',context);
  return {run:s=>vm.runInContext(s,context),html:()=>document.querySelector('#view').innerHTML,header:()=>document.querySelector('#topbar'),event:(name,e)=>(listeners[name]||[]).forEach(fn=>fn(e))};
 }
@@ -89,3 +89,16 @@ a.run("startQueue(D.questions.slice(0,2),'fixture sticky actions');pick(1);submi
 assert(a.html().includes('quiz-actions')&&a.html().includes('下一题'));
 assert.equal(a.run('qi'),0);a.run('nextQ();nextQ()');assert.equal(a.run('qi'),1);assert(!a.run('revealed'));
 console.log('PASS: FSRS actual grading labels and card update, sticky quiz action markup, duplicate next guard.');
+
+// Current tax bank and private archival input retain separate learning scopes.
+values.clear();values.set('ls-v2',legacy);a=makeEnv();
+a.run("setSubject('税法')");assert(a.html().includes('CPA 税法'));assert.equal(a.run('studyScope()'),'cpa-tax');
+assert.equal(a.run('scopeQs().length'),10);
+a.run("startQueue([taxData().questions[0]],'税法原创进阶')");assert.equal(a.run('studyScope()'),'cpa-tax');assert(!a.html().includes('33.8万元'));a.run('submitQ()');assert(a.html().includes('33.8万元'));a.run('selfRate(true)');assert(a.run("store.done['tax-new-vat-01']"));
+a.run("goReview('cards');cardKind='';cardChapter='';cardDueOnly=false;resetCardFilter()");assert(a.run("cardList.every(c=>c.key.startsWith('tax-card-'))"));a.run('cardFlipped=true;renderCards()');assert(a.run("document.querySelector('#reviewBody').innerHTML.includes('具体案例')"));a.run("rateCard(cardList[cardIdx].key,7)");assert(a.run("!!store.cardMemory['tax-card-vat-01']"));
+a.run("setSubject('会计');goReview('cards');cardDueOnly=false;cardKind='';cardChapter='';resetCardFilter()");assert(!a.run("cardList.some(c=>c.key.startsWith('tax-card-'))"));assert(a.run("D.questions.find(q=>q.id==='acc03-q3').answerIndexes[0]===0"));
+a.run("cardKw='固定资产折旧时点口诀';resetCardFilter();cardFlipped=true;renderCards()");assert(a.run("document.querySelector('#reviewBody').innerHTML.includes('2000元')"));
+a.run("setSubject('税法');goCourse('archive')");assert(a.html().includes('历史题库'));
+const fixture={format:'cpa-tax-archive-v1',questions:[{id:'tax-hist-fixture-single-01',stem:'<script>unsafe</script>',type:'single',options:['a','b'],standardAnswer:'A',explanation:'历史',chapter:'增值税',policyNote:'待复核',policyStatus:'review',gradable:false}]};
+assert.equal(a.run('CPATaxArchive.importPack('+JSON.stringify(JSON.stringify(fixture))+').added'),1);assert.equal(a.run('CPATaxArchive.importPack('+JSON.stringify(JSON.stringify(fixture))+').added'),0);a.run('renderTax()');assert(a.html().includes('&lt;script&gt;'));assert(!a.html().includes('<script>unsafe</script>'));assert.equal(a.run('store.attemptCount'),1);
+console.log('PASS: scope-isolated tax practice and FSRS, repaired accounting answer/card, archived imported fixture idempotent and escaped, no historical scoring.');

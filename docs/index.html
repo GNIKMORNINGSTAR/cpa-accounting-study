@@ -238,6 +238,7 @@ pre.note{white-space:pre-wrap;font-family:inherit;line-height:1.85;background:va
 .quiz-card{padding-bottom:118px}.quiz-actions{position:fixed;z-index:39;bottom:calc(52px + env(safe-area-inset-bottom) + 8px);left:50%;transform:translateX(-50%);width:min(1040px,calc(100% - 24px));background:var(--surface);border:1px solid var(--line);box-shadow:0 8px 28px rgba(0,0,0,.18);border-radius:18px;padding:10px 16px;margin:0;gap:8px;align-items:center}.quiz-actions .spacer{display:none}.quiz-actions .quiz-progress{order:-2;margin-right:auto}.quiz-actions .quiz-exit{order:-1}.quiz-actions .btn{min-height:44px;padding:10px 20px}.quiz-actions .quiz-next{min-width:116px}.quiz-actions .quiz-self{font-size:12px;font-weight:600}
 @media(min-width:900px){.quiz-card .pa-layout.pa-revealed .pa-question{position:sticky;top:78px;max-height:calc(100dvh - 190px);overflow-y:auto;scrollbar-width:thin;padding:0 4px 10px}}
 @media(max-width:620px){.quiz-actions{padding:7px 10px;gap:6px}.quiz-actions .quiz-progress{flex-basis:100%;margin-right:0;font-size:11px;line-height:1.35}.quiz-actions .quiz-exit{margin-right:auto;font-size:12px;padding:8px 12px}.quiz-actions .quiz-next{flex:1;min-width:92px}.quiz-actions .btn{min-height:44px;padding:8px 12px;font-size:14px}.quiz-actions .quiz-self{display:none}.quiz-card{padding-bottom:126px}}
+ .card-detail{margin:16px 0;padding:14px 18px;border:1px solid var(--line,#36423b);border-radius:14px;line-height:1.7}.card-detail h4{margin:10px 0 4px;font-size:15px;color:var(--accent,#54b58f)}.card-detail p{margin:4px 0 12px;white-space:pre-line}.card-detail details{padding:10px 0;border-top:1px solid var(--line,#36423b)}.card-detail summary{cursor:pointer;font-weight:600}
 </style><link rel="stylesheet" href="annotate.css"></head><body>
 <header class="topbar"><div class="topbar-in" id="topbar"></div></header>
 <div class="offline-banner" aria-live="polite"><div class="offline-line"><span class="offline-label" id="offline-label">正在检查离线包…</span><button class="offline-action" id="offline-action" type="button">准备离线</button></div><div class="offline-help" id="offline-help" hidden><span id="offline-detail"></span></div></div>
@@ -246,6 +247,9 @@ pre.note{white-space:pre-wrap;font-family:inherit;line-height:1.85;background:va
 <div class="toast" id="toast"></div>
 
 <script src="fsrs-day.js"></script>
+<script src="card-details.js"></script>
+<script src="tax-data.js"></script>
+<script src="tax-archive.js"></script>
 <script src="pages-sync.js"></script>
 <script src="question-bank.js"></script>
 <script src="annotate.js"></script>
@@ -276,7 +280,7 @@ const isDeep=q=>q.explanation&&q.explanation.length>200;
 const GAPS=[1,3,7,15,30],REVIEW_CAP=30;
 
 const EXAMS={
- cpa:{name:'CPA',subjects:[['会计',1],['审计',0],['税法',0],['财务成本管理',0],['经济法',0],['公司战略与风险管理',0]]},
+ cpa:{name:'CPA',subjects:[['会计',1],['审计',0],['税法',1],['财务成本管理',0],['经济法',0],['公司战略与风险管理',0]]},
  zhongji:{name:'中级会计师',subjects:[['中级会计实务',0],['财务管理',0],['经济法',0]]},
  gaoji:{name:'高级会计师',subjects:[['高级会计实务',0]]},
  cfa:{name:'CFA',subjects:[['一级',0],['二级',0],['三级',0]]},
@@ -285,7 +289,7 @@ const EXAMS={
 const ACCA_SUBJECTS=['BT 商业与技术','MA 管理会计','FA 财务会计','LW 公司法与商法','PM 业绩管理','TX 税务','FR 财务报告','AA 审计与鉴证','FM 财务管理','SBL 战略商业领袖','SBR 战略商业报告','选修（4选2）'];
 
 let syncEngine=null,store=null;
-const studyScope=()=>exam==='acca'?(subject.startsWith('FM')?'acca-fm':'acca-fr'):(exam==='cpa'&&subject==='会计'?'cpa-accounting':'other');
+const studyScope=()=>exam==='acca'?(subject.startsWith('FM')?'acca-fm':'acca-fr'):(exam==='cpa'&&subject==='会计'?'cpa-accounting':exam==='cpa'&&subject==='税法'?'cpa-tax':'other');
 const reviewLeft=()=>Math.max(0,REVIEW_CAP-(store?.reviewHistory?.[today()]||0));
 function newScope(){if(syncEngine)store=syncEngine.view(studyScope())}
 function save(meta){if(!syncEngine)return false;try{store=syncEngine.commit(store,studyScope(),meta);return true}catch(e){toast('本机学习记录保存失败，请先导出备份');console.error('study save failed');return false}} // no credentials or raw user records in logs
@@ -317,13 +321,17 @@ function downloadJSON(data,name){const a=document.createElement('a');a.href=URL.
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2300)}
 
 /* ============ data helpers ============ */
-const allCards=()=>[...D.presetCards,...D.clozeCards].map(c=>({...c,_id:c.key}));
-const pool=()=>[...D.questions,...D.accaQuestions];
+const isTax=()=>studyScope()==='cpa-tax';
+const taxData=()=>window.CPATaxData||{questions:[],cards:[],chapters:[]};
+const scopeQs=()=>isTax()?taxData().questions:D.questions;
+const scopeChapters=()=>isTax()?taxData().chapters:D.chapters;
+const allCards=()=>(isTax()?taxData().cards:[...D.presetCards,...D.clozeCards]).map(c=>({...c,_id:c.key}));
+const pool=()=>[...D.questions,...D.accaQuestions,...taxData().questions];
 const qById=id=>pool().find(q=>q.id===id);
-const dueWrong=()=>D.questions.filter(q=>store.wrong[q.id]&&store.wrong[q.id].due<=today())
+const dueWrong=()=>scopeQs().filter(q=>store.wrong[q.id]&&store.wrong[q.id].due<=today())
   .sort((a,b)=>store.wrong[a.id].due<store.wrong[b.id].due?-1:1);
 const dueCards=()=>allCards().filter(c=>!store.cards[c._id]||store.cards[c._id].due<=today());
-const wrongList=()=>D.questions.filter(q=>store.wrong[q.id]);
+const wrongList=()=>scopeQs().filter(q=>store.wrong[q.id]);
 const undone=()=>D.questions.filter(q=>!(q.id in store.done));
 const doneQs=()=>D.questions.filter(q=>q.id in store.done);
 const rightQs=()=>D.questions.filter(q=>store.done[q.id]);
@@ -402,7 +410,7 @@ function renderTop(){
   ${menuOpen==='subject'?`<div class="menu right">${EXAMS[exam].subjects.map(([n,b])=>
     `<button class="${subject===n?'on':''}" onclick="setSubject('${esc(n)}')">${esc(n)}
      <span class="tag ${b?'':'build'}">${b?'已建成':'建设中'}</span></button>`).join('')}</div>`:''}`;
- const rq=exam==='acca'?D.accaQuestions.filter(q=>q.chapter===(subject.startsWith('FM')?'ACCA FM':'ACCA FR')&&store.done[q.id]===false).length:studyScope()==='cpa-accounting'?Math.min(reviewQueueItems().length,reviewLeft()):0;
+ const rq=exam==='acca'?D.accaQuestions.filter(q=>q.chapter===(subject.startsWith('FM')?'ACCA FM':'ACCA FR')&&store.done[q.id]===false).length:(studyScope()==='cpa-accounting'||isTax())?Math.min(reviewQueueItems().length,reviewLeft()):0;
  $('#bottomNav').innerHTML=[['home','首页'],['course','课程'],['review','复习'],['mine','我的']]
   .map(([k,n])=>`<button class="${tab===k?'on':''}" onclick="go('${k}')">${n}${k==='review'&&rq?`<span class="bdg">${rq}</span>`:''}</button>`).join('');
 }
@@ -418,11 +426,11 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&menuOpen){menuOpen=null;renderTop()}
 });
 function setExam(e){
- exam=e;subject=EXAMS[e].subjects[0][0];menuOpen=null;
+ cardList=[];cardIdx=0;cardFlipped=false;cardChapter='';cardKind='';exam=e;subject=EXAMS[e].subjects[0][0];menuOpen=null;
  document.body.classList.toggle('acca',e==='acca');
  tab='home';cur=null;courseSub=null;reviewRunning=false;newScope();render();
 }
-function setSubject(s){subject=s;menuOpen=null;tab='home';cur=null;courseSub=null;reviewRunning=false;newScope();render()}
+function setSubject(s){cardList=[];cardIdx=0;cardFlipped=false;cardChapter='';cardKind='';subject=s;menuOpen=null;tab='home';cur=null;courseSub=null;reviewRunning=false;newScope();render()}
 function go(t){tab=t;cur=null;courseSub=null;reviewRunning=false;render();window.scrollTo({top:0})}
 function goReview(seg){tab='review';reviewSeg=seg;cur=null;reviewRunning=false;render();window.scrollTo({top:0})}
 function goCourse(sub){tab='course';courseSub=sub;cur=null;reviewRunning=false;render();window.scrollTo({top:0})}
@@ -751,7 +759,7 @@ function renderReviewRun(){
   ${reviewRevealed?`
    <section class="pa-analysis">
    <h3 style="margin-top:16px">答案</h3>
-   <div class="answer-box">${isWrong?esc(it.q.standardAnswer||'见解析'):explainHTML(it.c.back)}</div>
+   <div class="answer-box">${isWrong?esc(it.q.standardAnswer||'见解析'):explainHTML(it.c.back)}</div>${!isWrong?cardDetailHTML(it.c):''}
    ${isWrong?`${pa?pa.heading(paNotes,'renderReviewRun'):''}<h3>完整解析</h3><div class="explain">${explainHTML(it.q.explanation)}</div>`:''}</section></div>
    <div class="rate" style="grid-template-columns:repeat(${isWrong?3:4},1fr)">
     ${isWrong
@@ -838,8 +846,19 @@ function renderWrong(){
 }
 function masterWrong(id){delete store.wrong[id];save();toast('已标记掌握，移出错题本');render()}
 const cardType=c=>c.key.startsWith('cloze-')?'挖空卡':c.key.startsWith('study-compare-')?'对比卡':c.key.startsWith('study-case-')?'案例卡':'知识卡';
-function filteredCards(){return allCards().filter(c=>(!cardKind||cardType(c)===cardKind)&&(!cardChapter||c.topic===cardChapter)&&(!cardDueOnly||!store.cards[c.key]||store.cards[c.key].due<=today())&&(!cardKw||[c.front,c.back,c.topic].join(' ').includes(cardKw)))}
+function filteredCards(){return allCards().filter(c=>(!cardKind||cardType(c)===cardKind)&&(!cardChapter||c.topic===cardChapter)&&(!cardDueOnly||!store.cards[c.key]||store.cards[c.key].due<=today())&&(!cardKw||[c.front,c.back,c.topic,...(c.detail||window.CPACardDetails?.[c.key]||[])].join(' ').includes(cardKw)))}
 function resetCardFilter(){cardList=[];cardIdx=0;cardFlipped=false;renderCards()}
+function cardDetailHTML(c){
+ const detail=c.detail||window.CPACardDetails?.[c.key],kp=D.knowledgePoints.find(k=>k.id===c.kpId);
+ const related=scopeQs().filter(q=>q.kpId===c.kpId).sort((a,b)=>Number(['calc','entry','comprehensive'].includes(b.type))-Number(['calc','entry','comprehensive'].includes(a.type))).slice(0,2);
+ const section=(title,body)=>body?'<h4>'+title+'</h4><p>'+esc(body)+'</p>':'';
+ const core=detail?section('为什么这样处理',detail[0])+section('具体案例',detail[1])+section('易错与边界',detail[2])+(detail[3]?'<p><a href="'+esc(detail[3])+'" target="_blank" rel="noopener noreferrer">官方法规依据</a></p>':''):'';
+ const context=kp?'<details><summary>关联知识点与理解</summary>'+section(kp.title,kp.summary)+section('延伸理解',kp.extension)+'</details>':'';
+ const examples=related.length?'<details><summary>相关例题 · 先自测再看解析（'+related.length+'）</summary>'+related.map(q=>'<div style="margin:12px 0"><b>'+esc(q.stem)+'</b>'+((q.options||[]).length?'<ol type="A">'+q.options.map(o=>'<li>'+esc(o)+'</li>').join('')+'</ol>':'')+'<details><summary>查看题解</summary>'+section('答案',q.standardAnswer)+explainHTML(q.explanation)+'</details></div>').join('')+'</details>':'';
+ return core||context||examples?'<div class="card-detail">'+core+context+examples+'</div>':'';
+}
+let cardCatalog=false;
+function jumpCard(index){cardIdx=index;cardFlipped=false;cardCatalog=false;renderCards()}
 function renderCards(){
  if(!cardList.length||cardIdx>=cardList.length){cardList=filteredCards();cardIdx=0;}
  const c=cardList[cardIdx],due=dueCards().length;
@@ -848,15 +867,16 @@ function renderCards(){
   <p class="muted" style="margin-top:0">共 ${allCards().length} 张 · 今日到期 ${due} · FSRS 智能复习 · 目标记忆率90% · 下次实际评分时更新间隔</p>
   <div class="filters">
    <select aria-label="卡片类型" onchange="cardKind=this.value;resetCardFilter()"><option value="">全部卡型</option>${kinds.map(k=>'<option '+(cardKind===k?'selected':'')+'>'+esc(k)+'</option>').join('')}</select>
-   <select aria-label="卡片章节" onchange="cardChapter=this.value;resetCardFilter()"><option value="">全部章节</option>${D.chapters.map(ch=>'<option '+(cardChapter===ch?'selected':'')+'>'+esc(ch)+'</option>').join('')}</select>
+   <select aria-label="卡片章节" onchange="cardChapter=this.value;resetCardFilter()"><option value="">全部章节</option>${scopeChapters().map(ch=>'<option '+(cardChapter===ch?'selected':'')+'>'+esc(ch)+'</option>').join('')}</select>
    <label class="muted small"><input type="checkbox" ${cardDueOnly?'checked':''} onchange="cardDueOnly=this.checked;resetCardFilter()"> 仅到期</label>
    <input type="search" placeholder="搜索卡片关键词" id="card-search" value="${esc(cardKw)}" onkeydown="if(event.key==='Enter'){cardKw=this.value;resetCardFilter()}"><button class="btn ghost" onclick="cardKw=document.querySelector('#card-search').value;resetCardFilter()">搜索</button>
   </div>
-  ${c?`<div class="bar" style="margin:12px 0"><i style="width:${cardIdx/cardList.length*100}%"></i></div>
+  <div class="row" style="margin:12px 0"><button class="btn outline" onclick="cardCatalog=!cardCatalog;renderCards()">${cardCatalog?'返回单张复习':'卡片目录 / 考点总览'}</button><span class="muted small">筛选 ${cardList.length} 张 · 已复习 ${cardList.filter(c=>store.cards[c.key]).length} 张</span></div>
+  ${cardCatalog?'<div class="card">'+cardList.map((item,i)=>'<button class="opt" onclick="jumpCard('+i+')"><span>'+esc(item.front)+'</span><span class="muted small">'+esc(item.topic||'')+' · '+(store.cards[item.key]?'下次 '+esc(store.cards[item.key].due):'未复习')+'</span></button>').join('')+'</div>':c?`<div class="bar" style="margin:12px 0"><i style="width:${cardIdx/cardList.length*100}%"></i></div>
    <p class="muted small">${cardIdx+1} / ${cardList.length} · ${esc(c.topic||'')}</p>
    <article class="study-card"><div class="qhead"><span class="badge">${cardType(c)}</span><span class="muted small">${esc(D.knowledgePoints.find(k=>k.id===c.kpId)?.title||c.topic)}</span></div>
    <div class="card-front">${esc(c.front)}</div>
-   ${cardFlipped?`<div class="card-back"><h3>答案与记忆要点</h3>${explainHTML(c.back)}</div>`:'<p class="muted small">先主动回忆，再展开答案。</p>'}
+   ${cardFlipped?`<div class="card-back"><h3>答案与记忆要点</h3>${explainHTML(c.back)}</div>${cardDetailHTML(c)}`:'<p class="muted small">先主动回忆，再展开答案。</p>'}
    ${cardFlipped?`<div class="rate">${cardRatingButtons(c.key,'rateCard')}</div>`:`<div class="row"><button class="btn" onclick="cardFlipped=true;renderCards()">显示答案</button><button class="btn ghost" onclick="cardIdx++;cardFlipped=false;renderCards()">跳过</button></div>`}
    </article>`:'<div class="card empty"><b>当前筛选无待复习卡片</b><p>可取消「仅到期」继续浏览，或更换章节与卡型。</p></div>'}`;
 }
@@ -1185,7 +1205,7 @@ function startQueue(qs,m){
  if(!qs||!qs.length){toast('没有题目');return}
  const isAcca=qs[0].chapter?.startsWith('ACCA');
  if(isAcca&&(exam!=='acca'||subject!==(qs[0].chapter==='ACCA FM'?'FM 财务管理':'FR 财务报告'))){exam='acca';subject=qs[0].chapter==='ACCA FM'?'FM 财务管理':'FR 财务报告';document.body.classList.add('acca');newScope();}
- else if(!isAcca&&(exam!=='cpa'||subject!=='会计')){exam='cpa';subject='会计';document.body.classList.remove('acca');newScope();}
+ else if(!isAcca&&(exam!=='cpa'||subject!==(qs[0].id.startsWith('tax-new-')?'税法':'会计'))){exam='cpa';subject=qs[0].id.startsWith('tax-new-')?'税法':'会计';document.body.classList.remove('acca');newScope();}
  queue=qs;qi=0;mode=m;sessionRight=0;sessionDone=0;reviewRunning=false;
  cur=queue[0];sel=new Set();revealed=false;recorded=false;saveDraft();render();
  window.scrollTo({top:0});
@@ -1210,7 +1230,7 @@ function explainHTML(text){
  }).join('');
 }
 function followupHTML(q){
- if(!revealed||q.chapter.startsWith('ACCA'))return '';
+ if(!revealed||q.chapter.startsWith('ACCA')||q.id.startsWith('tax-new-'))return '';
  const ranker=window.CPACuratedFollowups,bundle=window.CPAFollowupCards;
  if(!ranker||!bundle)return '';
  const cards=ranker.answers(bundle,D.questions,{questionId:q.id,exam:'cpa',selectedIndexes:[...sel]},3);
@@ -1269,7 +1289,7 @@ function renderCloze(){
  <div class="card"><div class="qhead"><span class="badge">挖空训练</span><span class="muted">${r.index+1} / ${r.cards.length}</span><span class="muted small">今日剩余 ${reviewLeft()} 项</span></div>
  <div class="bar"><i style="width:${r.index/r.cards.length*100}%"></i></div>
  <div class="cloze-prompt">${esc(parts[0])}<input id="cloze-response" class="cloze-in" autocomplete="off" aria-label="填空答案" placeholder="想想这里是什么" value="${esc(r.response)}" ${r.revealed?'disabled':''} onkeydown="if(event.key==='Enter')revealCloze()">${esc(parts.slice(1).join('【___】'))}</div>
- ${r.revealed?`<div class="cloze-result"><b>标准答案与解析</b><p>${esc(c.back)}</p>${r.response?'<p>你的作答：'+esc(r.response)+'</p>':''}<p class="muted small">对照关键含义自行判断，避免同义表达被机器错判。</p></div>
+ ${r.revealed?`<div class="cloze-result"><b>标准答案与解析</b><p>${esc(c.back)}</p>${cardDetailHTML(c)}${r.response?'<p>你的作答：'+esc(r.response)+'</p>':''}<p class="muted small">对照关键含义自行判断，避免同义表达被机器错判。</p></div>
  ${reviewLeft()>0?`<div class="cloze-rate">${cardRatingButtons(c.key,'rateCloze',true)}</div>`:'<p class="muted">今日额度已用完，本题不自动新增复习记录。</p><button class="btn" onclick="advanceCloze()">下一题</button>'}`:'<div class="row"><button class="btn" onclick="revealCloze()">揭晓答案</button><button class="btn ghost" onclick="advanceCloze()">跳过</button></div><p class="muted small">可以不输入，先在心里回忆再揭晓。</p>'}</div>`;
 }
 function revealCloze(){
@@ -1318,7 +1338,7 @@ function renderQ(){
    <h3 style="margin-top:16px">标准答案</h3>
    <div class="answer-box">${esc(q.standardAnswer||'（见解析）')}</div>
    ${pa?pa.heading(paNotes,'renderQ'):''}
-   <h3>完整解析</h3><div class="explain">${explainHTML(q.explanation)}</div>${followupHTML(q)}</section>`:''}</div>
+   <h3>完整解析</h3><div class="explain">${explainHTML(q.explanation)}</div>${q.policySource?'<p><a href="'+esc(q.policySource)+'" target="_blank" rel="noopener noreferrer">官方法规原文</a></p>':''}${followupHTML(q)}</section>`:''}</div>
   <div class="qfoot quiz-actions" role="region" aria-label="答题操作">
    ${!revealed?`<button class="btn quiz-next" onclick="submitQ()">提交</button>`
      :(opts.length||recorded?`<button class="btn quiz-next" onclick="nextQ()">${qi+1>=queue.length?'完成本组':'下一题'}</button>`
@@ -1372,11 +1392,34 @@ function nextQ(){
  window.scrollTo({top:0});
 }
 
+/* Tax subject, current original exercises separate from imported historical archive. */
+let taxArchiveQuery='',taxArchiveChapter='',taxArchivePage=0;
+async function importTaxArchive(el){const f=el.files?.[0];el.value='';if(!f)return;try{if(f.size>8*1024*1024)throw Error('文件过大');const r=window.CPATaxArchive.importPack(await f.text());toast('新增 '+r.added+' 道历史题，现有 '+r.total+' 道');renderTax()}catch(e){toast(e.message||'无法导入，原数据保留')}}
+function archiveHTML(){
+ const all=window.CPATaxArchive.read(),chapters=[...new Set(all.map(q=>q.chapter))].sort();
+ const list=all.filter(q=>(!taxArchiveChapter||q.chapter===taxArchiveChapter)&&(!taxArchiveQuery||(q.stem+' '+q.chapter+' '+q.sourceTitle+' '+q.policyNote).includes(taxArchiveQuery)));
+ const pages=Math.max(1,Math.ceil(list.length/12));taxArchivePage=Math.min(taxArchivePage,pages-1);
+ const badge={changed:'新旧政策需比较',retired:'历史税制·不再适用',review:'历史口径·待逐题复核','source-conflict':'原资料答案冲突'};
+ const refs=q=>(q.policySources||[]).filter(u=>typeof u==='string'&&/^https:\/\/(?:[a-z0-9-]+\.)*(?:chinatax|mof)\.gov\.cn\//.test(u)).map((u,i)=>'<a href="'+esc(u)+'" target="_blank" rel="noopener noreferrer">官方政策依据 '+(i+1)+'</a>').join(' · ');
+ return '<h1>历史题库 · 私人资料</h1><p class="muted">导入用户自有资料，仅留在本机浏览器。每台设备导入同一文件；历史参考不计入现行成绩，原答案未经逐题现行复核。</p><div class="card"><label class="btn outline">导入税法历史题包<input type="file" accept=".json,application/json" hidden onchange="importTaxArchive(this)"></label><p>已导入 '+all.length+' 道 · 保留原题号与来源，不覆盖学习数据。</p><div class="filters"><select id="tax-archive-ch" onchange="taxArchiveChapter=this.value;taxArchivePage=0;renderTax()"><option value="">全部税类</option>'+chapters.map(ch=>'<option '+(taxArchiveChapter===ch?'selected':'')+'>'+esc(ch)+'</option>').join('')+'</select><input type="search" id="tax-archive-query" placeholder="搜索题干 / 来源" value="'+esc(taxArchiveQuery)+'" onkeydown="if(event.key==='+"'Enter'"+'){taxArchiveQuery=this.value;taxArchivePage=0;renderTax()}"><button class="btn ghost" onclick="taxArchiveQuery=document.querySelector('+"'#tax-archive-query'"+').value;taxArchivePage=0;renderTax()">搜索</button></div></div><p class="muted">'+list.length+' 道 · 第 '+(taxArchivePage+1)+' / '+pages+' 页</p>'+list.slice(taxArchivePage*12,(taxArchivePage+1)*12).map(q=>'<article class="card" style="margin:12px 0"><span class="badge amber">'+esc(badge[q.policyStatus]||'历史口径')+'</span><p class="muted small">'+esc(q.sourceTitle)+' · 第 '+esc(q.sourceNumber)+' 题 · '+esc(q.chapter)+'</p><p class="qstem">'+esc(q.stem)+'</p>'+q.options.map((o,i)=>'<p>'+String.fromCharCode(65+i)+'. '+esc(o)+'</p>').join('')+'<details><summary>查看源答案、解析与政策沿革</summary><p><b>历史原资料答案：</b>'+esc(q.standardAnswer||'见源解析')+'</p>'+explainHTML(q.explanation)+'<h4>现行口径提醒</h4><p>'+esc(q.policyNote)+'</p><h4>政策怎么发展</h4><p>'+esc(q.policyHistory)+'</p><p>'+refs(q)+'</p></details></article>').join('')+'<div class="row"><button class="btn ghost" '+(taxArchivePage<=0?'disabled':'')+' onclick="taxArchivePage--;renderTax();window.scrollTo({top:0})">上一页</button><button class="btn ghost" '+(taxArchivePage>=pages-1?'disabled':'')+' onclick="taxArchivePage++;renderTax();window.scrollTo({top:0})">下一页</button></div><button class="btn outline" onclick="goCourse(null)">返回税法课程</button>';
+}
+function renderTax(){
+ const t=taxData(),done=t.questions.filter(q=>q.id in store.done).length;
+ if(tab==='review')return renderReview();
+ if(tab==='mine'){
+  if(mineSeg==='settings'){$('#view').innerHTML='<h1>税法 · 设置</h1><div id="mineBody"></div>';return renderSettings()}
+  $('#view').innerHTML='<h1>我的税法</h1><div class="card"><h3>当前科目学习进度</h3><p>已答 '+done+' / '+t.questions.length+' · 错题 '+wrongList().length+' · 记忆卡 '+allCards().length+'</p><button class="btn" onclick="openSync()">多设备同步与备份</button></div>';return;
+ }
+ if(tab==='course'&&courseSub==='archive'){$('#view').innerHTML=archiveHTML();return}
+ if(tab==='course'&&courseSub==='questionBank')return window.CPAQuestionBank.mount($('#view'),{title:'CPA《税法》',questions:t.questions,chapters:t.chapters},{exam:'cpa',onBack:()=>goCourse(null),onNotice:toast});
+ $('#view').innerHTML='<h1>CPA 税法</h1><p class="muted">原创进阶题 · 以题面日期的法规为依据；2027考试大纲未公布。</p><div class="card"><h3>已答 '+done+' / '+t.questions.length+'</h3><p>从真实业务推导税基、税率和政策目的，历史原题单独归档。</p><div class="row"><button class="btn" onclick="startQueue(taxData().questions,&quot;税法原创进阶&quot;)">开始进阶练习</button><button class="btn outline" onclick="goCourse(&quot;questionBank&quot;)">题库总览 / Word</button><button class="btn outline" onclick="goCourse(&quot;archive&quot;)">历史题库 · 私人导入</button><button class="btn ghost" onclick="goReview(&quot;cards&quot;)">税法记忆卡</button></div></div>'+(store.draft?'<div class="card"><h3>断点续做</h3><button class="btn" onclick="resumeDraft()">继续上次</button></div>':'')+'<h3>分税种学习</h3>'+t.chapters.map((ch,i)=>'<div class="card" style="margin:12px 0"><h3>'+esc(ch)+'</h3><p>'+t.questions.filter(q=>q.chapter===ch).length+' 道原创进阶题 · 带政策原理</p><button class="btn" onclick="startQueue(taxData().questions.filter(q=>q.chapter===taxData().chapters['+i+']),taxData().chapters['+i+'])">练习此税种</button></div>').join('');
+}
 /* ============ router ============ */
 function render(){
  if(!D)return;
  renderTop();
  if(cur)return renderQ();
+ if(isTax())return renderTax();
  ({home:renderHome,course:renderCourse,review:renderReview,mine:renderMine}[tab]||renderHome)();
 }
 fetch('data.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()})
