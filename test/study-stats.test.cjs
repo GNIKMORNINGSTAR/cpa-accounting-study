@@ -15,3 +15,6 @@ assert.equal((html.match(/data-stat-day=/g)||[]).length,365);assert(html.include
 const empty=S.model({today,questions,cardList,chapters:['甲','乙'],scope:'cpa-accounting',range:365});assert.equal(empty.due.new,3);assert.equal(empty.due.overdue,0);assert.equal(empty.daysActive,0);assert.equal(empty.allAttempts,0);
 assert(S.html(empty,{today,range:365,chapter:'',chapters:input.chapters,typeName:{},subject:'会计'}).includes('暂无有日期的答题记录'));
 console.log('PASS read-only daily heatmap, year boundary, real answer accuracy, separate overdue/today/new and forecast, chapter filter and empty state.');
+const mixed=S.model({today,scope:'all',questions:[{id:'q1',chapter:'会计',type:'single',statScope:'cpa-accounting'},{id:'q2',chapter:'ACCA BT',type:'single',statScope:'acca-bt'}],chapters:['会计','ACCA BT'],done:{q1:true,q2:false},history:{[today]:2},events:{a:{kind:'answer',ref:'q1',ok:true,scope:'cpa-accounting',day:today},b:{kind:'answer',ref:'q2',ok:false,scope:'acca-bt',day:today},misrouted:{kind:'answer',ref:'q1',ok:false,scope:'cpa-tax',day:today}}});
+assert.equal(mixed.allAttempts,2);assert.equal(mixed.allRight,1);assert.equal(mixed.wrongCount,1);
+console.log('PASS unified subject report aggregates only correctly scoped events; ACCA mistakes included without fictional review schedules.');

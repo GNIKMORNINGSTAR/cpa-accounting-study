@@ -9,7 +9,7 @@ function model({today,history={},done={},wrong={},cards={},questions=[],cardList
  const heat=Array.from({length:365},(_,i)=>{const date=day(today,i-364);return {date,count:number(history[date])}});
  const daysActive=heat.filter(d=>d.count>0).length, total=heat.reduce((s,d)=>s+d.count,0), peak=Math.max(0,...heat.map(d=>d.count));
  const questionsById=new Map(questions.map(q=>[q.id,q]));
- const isWrong=q=>String(scope).startsWith('acca-')?done[q.id]===false:!!wrong[q.id];
+ const isWrong=q=>String(q.statScope||scope).startsWith('acca-')?done[q.id]===false:!!wrong[q.id];
  const filtered=questions.filter(q=>!chapter||q.chapter===chapter);
  const selectedCards=cardList.filter(c=>!chapter||c.topic===chapter);
  const due={overdue:0,today:0,new:0,days:Array.from({length:range},(_,i)=>({date:day(today,i+1),wrong:0,card:0}))};
@@ -21,7 +21,8 @@ function model({today,history={},done={},wrong={},cards={},questions=[],cardList
  const byDay=new Map(accuracy.map(d=>[d.date,d]));
  let allAttempts=0, allRight=0;
  for(const e of Object.values(events)){
-  if(e.kind!=='answer'||e.scope!==scope||!questionsById.has(e.ref)||typeof e.ok!=='boolean')continue;
+  if(e.kind!=='answer'||!questionsById.has(e.ref)||typeof e.ok!=='boolean')continue;
+  const expectedScope=questionsById.get(e.ref).statScope||scope;if(expectedScope!=='all'&&e.scope!==expectedScope)continue;
   if(chapter&&questionsById.get(e.ref).chapter!==chapter)continue;
   allAttempts++;if(e.ok)allRight++;
   const row=byDay.get(e.day);if(row){row.total++;if(e.ok)row.right++;}

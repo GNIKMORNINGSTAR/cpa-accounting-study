@@ -57,3 +57,12 @@
  .menu.left{left:10px}
 }
 @media(max-width:330px){.ch-grid,.lib-grid{grid-template-columns:1fr}.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.my-domain-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:8px 0 14px}
+.my-domain.card{text-align:left;padding:14px;min-width:0;color:var(--ink);cursor:pointer}
+.my-domain span,.my-domain small{display:block;font-size:11px;color:var(--muted)}
+.my-domain b{display:block;font-size:19px;line-height:1.4;color:var(--main);overflow-wrap:anywhere}
+@media(max-width:600px){.my-domain-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.my-domain.card{padding:11px}.my-domain b{font-size:17px}}
+
+.domain-menu{min-width:240px}.domain-menu-title{margin:5px 10px 6px;color:var(--muted);font-size:12px;font-weight:700}
+.domain-menu button .tag{font-size:11px;white-space:nowrap}.brand-icon[aria-expanded=true]{outline:2px solid var(--main);outline-offset:3px;border-radius:10px}

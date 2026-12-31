@@ -62,7 +62,7 @@ for(const name of ['language-learning.js','language-learning.css']){
  assert(html.includes(name),name+' linked in page');assert(sw.includes(name),name+' precached offline')
 }
 assert(html.includes("CPALanguage.mount($('#view')"));
-assert(html.includes("if(languageView){languageView.refresh();return}"));
+assert(html.includes("else languageView.refresh()")&&html.includes("exam==='lang'")&&html.includes("setDomain('language')"));
 console.log('PASS: 31 original lessons / 124 practice questions; bilingual vocabulary, kana, input checks, reveal gating, single grading, transient retry and course switching; language files offline-precache linked.');
 
 

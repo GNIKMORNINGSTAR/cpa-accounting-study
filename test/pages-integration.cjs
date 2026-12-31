@@ -144,7 +144,7 @@ console.log('PASS: course reading first, all 30 original chapters and 120 core p
 
 // Language session is separate from the CPA/ACCA learning ledger and survives in-page renders.
 values.clear();values.set('ls-v2',legacy);a=makeEnv();
-a.run("goCourse('lang')");assert(a.html().includes('英语')&&a.html().includes('日语'));
+a.run("toggleMenu('domain')");assert(a.header().innerHTML.includes('财经学习')&&a.header().innerHTML.includes('语言学习'));a.run("setDomain('language')");assert.equal(a.run('exam'),'lang');assert(a.html().includes('英语')&&a.html().includes('日语'));
 const languageBefore=JSON.stringify([...values.entries()]);
 a.run("languageView.dispatch('lang:en');languageView.dispatch('lesson:0');languageView.dispatch('start')");
 assert(a.html().includes('Nice to meet you.'));assert(!a.html().includes('正确答案'));
@@ -155,7 +155,7 @@ assert.equal(a.run('store.attemptCount'),0);assert.equal(a.run('store.reviewCoun
 assert.equal(JSON.stringify([...values.entries()]),languageBefore,'language actions must not touch any stored learning data');
 a.run("languageView.dispatch('catalog');languageView.dispatch('lang:ja');languageView.dispatch('lesson:0')");
 assert(a.html().includes('平假名')&&a.html().includes('a i u e o'));
-a.run("languageView.dispatch('back')");assert(a.html().includes('课程学习'));
+a.run("languageView.dispatch('back')");assert(a.html().includes('语言学习'));assert.equal(a.run('exam'),'lang');a.run("setDomain('finance')");assert(a.html().includes('课程学习'));assert.equal(a.run('exam'),'cpa');
 console.log('PASS: language page route, English/Japanese lesson switching, no persistent or synchronized learning state mutation, no loss on app re-render.');
 
 // Section guide navigation: no new storage, no mutations on reading; practice uses the existing IDs.
@@ -183,9 +183,9 @@ const beforeStats=a.run('syncEngine.backup()');
 a.run("statRange=365;renderStats();statChapter=D.chapters[0];renderStats()");
 assert(a.run("document.querySelector('#mineBody').innerHTML").includes('未来365天'));
 assert.equal(a.run('syncEngine.backup()'),beforeStats);
-a.run("setSubject('税法');go('mine')");
+a.run("setSubject('税法');go('mine');setMyScope('cpa-tax')");
 assert(a.run("document.querySelector('#mineBody').innerHTML").includes('税法 · 学习报告'));
-a.run("setExam('acca');go('mine')");
+a.run("setExam('acca');go('mine');setMyScope('acca-fr')");
 assert(a.run("document.querySelector('#mineBody').innerHTML").includes('ACCA FR'));
 console.log('PASS heatmap, range and chapter filter, tax and ACCA report, no ledger writes.');
 // Actual 5040-item pack, original 36 FR/FM preserved, all 16 scopes and UI routes.
@@ -229,7 +229,7 @@ assert(a.run("Object.values(JSON.parse(syncEngine.backup()).events).filter(e=>e.
 a.run("journalView.dispatch('course')");assert(a.html().includes('第2章 存货'));
 a.run("openJournal(3)");assert.equal(a.run('journalView.snapshot().chapter'),'3');
 const b2=a.run('store.attemptCount');a.run("journalView.dispatch('item:je-02-02');journalView.dispatch('reveal')");assert.equal(a.run('store.attemptCount'),b2);
-a.run("go('mine');mineSeg='stats';render()");assert(a.run("document.querySelector('#mineBody').innerHTML").includes('610'));
+a.run("go('mine');mineSeg='stats';setMyScope('cpa-accounting')");assert(a.run("document.querySelector('#mineBody').innerHTML").includes('610'));
 console.log('PASS new journal question IDs, real balanced submission records exactly one standard CPA answer event, reveal-only not scored, chapter routing, stats uses same history.');
 // Textbook upgrade: 32 deeply worked sections plus curated rationales for all 120.
 a.run("setExam('cpa');openLesson(5)");
@@ -242,3 +242,24 @@ a.run("toggleLessonMode()");assert.equal((a.html().match(/class="lesson-unit" hi
 a.run("toggleLessonMode();selectNoteChapter(0)");assert.equal(a.run('lessonFocus'),0);assert(a.html().includes('理解原理与适用条件')&&a.html().includes('为什么这么处理？'));
 assert.equal(a.run('syncEngine.backup()'),beforeLecture);
 console.log('PASS textbook reading, focus/full chapter switch, 32 depth sections, all 120 curated followups, no study-record writes.');
+// One common My view across domains, filters and cards are read-only.
+a.run("go('mine');mineSeg='stats';setMyScope('all')");
+assert(a.html().includes('全站共用')&&a.html().includes('my-subject-filter'));
+assert(a.run("document.querySelector('#mineBody').innerHTML").includes('ACCA 全科'));
+assert(a.run("document.querySelector('#mineBody').innerHTML").includes('语言学习'));
+assert.equal(a.run('statsContent().questions.length'),a.run('610+5076+taxData().questions.length'));
+const allScopeBefore=a.run('syncEngine.backup()');
+const total=a.run("CPAStudyStats.model({today:today(),history:store.history,done:store.done,wrong:store.wrong,cards:store.cards,...statsContent(),events:JSON.parse(syncEngine.backup()).events}).allAttempts");
+assert(total>=17,'mixed ACCA and CPA answer events counted together');
+a.run("setDomain('language')");assert.equal(a.run('tab'),'mine');assert.equal(a.run('exam'),'lang');assert.equal(a.run('myScope'),'all');
+assert(a.run("document.querySelector('#mineBody').innerHTML").includes('CPA 会计'));
+a.run("setMyScope('language')");assert(a.run("document.querySelector('#mineBody').innerHTML").includes('本次会话'));assert(!a.run("document.querySelector('#mineBody').innerHTML").includes('会计 · 学习报告'));
+a.run("setDomain('finance')");assert.equal(a.run('exam'),'cpa');assert.equal(a.run('tab'),'mine');
+a.run("setMyScope('acca-all')");assert.equal(a.run('statsContent().questions.length'),5076);
+a.run("setMyScope('acca-bt')");assert.equal(a.run('statsContent().questions.length'),302);
+a.run("setMyScope('cpa-accounting')");assert.equal(a.run('statsContent().questions.length'),610);
+assert.equal(a.run('syncEngine.backup()'),allScopeBefore);
+a.run("go('home');setDomain('language');setSubject('日语')");assert.equal(a.run('exam'),'lang');assert.equal(a.run('subject'),'日语');assert(a.html().includes('第一步，从50音开始'));
+a.run("setSubject('英语')");assert(a.html().includes('英语课程'));
+a.run("setDomain('finance');go('course')");assert(!a.html().includes('onclick="goCourse(\'lang\')"'),'language is not nested in accounting');
+console.log('PASS crown domain switching + top-level languages + common My, totals across all subjects, per-scope filters, language session clear, same unmodified ledger.');
