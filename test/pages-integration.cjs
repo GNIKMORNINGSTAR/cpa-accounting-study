@@ -263,3 +263,16 @@ a.run("go('home');setDomain('language');setSubject('日语')");assert.equal(a.ru
 a.run("setSubject('英语')");assert(a.html().includes('英语课程'));
 a.run("setDomain('finance');go('course')");assert(!a.html().includes('onclick="goCourse(\'lang\')"'),'language is not nested in accounting');
 console.log('PASS crown domain switching + top-level languages + common My, totals across all subjects, per-scope filters, language session clear, same unmodified ledger.');
+
+// Refresh is globally accessible through Settings, never clears the ledger or sync state.
+a.run("go('mine');mineSeg='settings';render()");
+assert(a.run("document.querySelector('#mineBody').innerHTML").includes('刷新／检查更新'));
+const refreshBefore=JSON.stringify([...values.entries()]);
+a.run("window.location={assign:href=>window.refreshDestination=href};navigator.onLine=true;refreshStudyApp()");
+assert.equal(a.run('window.refreshDestination'),'./update.html');
+assert.equal(JSON.stringify([...values.entries()]),refreshBefore);
+a.run("window.refreshDestination=null;navigator.onLine=false;refreshStudyApp()");
+assert.equal(a.run('window.refreshDestination'),null);
+a.run("navigator.onLine=true;startQueue([D.questions[0]],'fixture');refreshStudyApp()");
+assert.equal(a.run('window.refreshDestination'),null);
+console.log('PASS: shared Settings refresh opens safe updater, offline and active quiz guarded; ledger unchanged.');
