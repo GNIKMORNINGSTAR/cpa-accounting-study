@@ -1,0 +1,14 @@
+const assert=require('node:assert/strict');require('../docs/study-dock.js');
+const {create,bottom}=globalThis.CPAStudyDock;
+assert.equal(bottom(900,848,900),60);
+assert.equal(bottom(844,766,844),86);
+assert.equal(bottom(844,766,510),342);
+assert.equal(bottom(500,448,440),68);
+const props=()=>({map:new Map(),setProperty(k,v){this.map.set(k,v)},removeProperty(k){this.map.delete(k)}});
+let controls={id:'quiz'},d={hidden:true,firstElementChild:null,style:props(),replaceChildren(...nodes){this.firstElementChild=nodes[0]||null},getBoundingClientRect(){return{height:80}}};
+let v={style:props(),querySelector(){return controls}},n={getBoundingClientRect:()=>({top:848})};
+const doc={querySelector:s=>({'#view':v,'#studyDock':d,'#bottomNav':n}[s]),documentElement:{clientHeight:900}},win={innerHeight:900,addEventListener(){},visualViewport:{offsetTop:0,height:900,addEventListener(){}}};
+const dock=create(doc,win);dock.mount();assert.equal(d.firstElementChild,controls);assert(!d.hidden);assert.equal(d.style.map.get('--study-dock-bottom'),'60px');assert.equal(v.style.map.get('--study-controls-space'),'152px');
+win.visualViewport.height=500;dock.measure();assert.equal(d.style.map.get('--study-dock-bottom'),'408px');dock.clear();assert(d.hidden);assert.equal(d.firstElementChild,null);assert(!v.style.map.has('--study-controls-space'));
+controls=null;dock.mount();assert(d.hidden);
+console.log('PASS: viewport dock moves controls outside scroll view, measures nav and keyboard offset, reserves bottom space, clears on navigation.');
