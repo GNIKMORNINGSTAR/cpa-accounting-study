@@ -1,0 +1,176 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><title>学习空间</title>
+<style>
+:root{--main:#1e3a5f;--acc:#2563eb;--soft:#eff6ff;--line:#bfdbfe;--red:#b91c1c}
+*{box-sizing:border-box}body{margin:0;font-family:"Microsoft YaHei","PingFang SC",sans-serif;background:#f7f8fa;color:#1f2937}
+header{background:var(--main);color:#fff;padding:14px 20px;display:flex;justify-content:space-between;align-items:center}
+header h1{font-size:20px;margin:0}header span{font-size:13px;opacity:.85}
+main{max-width:960px;margin:0 auto;padding:16px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+button{background:var(--acc);color:#fff;border:0;border-radius:8px;padding:9px 16px;font-size:15px;cursor:pointer}
+button.ghost{background:#fff;color:var(--main);border:1px solid var(--line)}
+button.on{background:var(--main)}button.red{background:var(--red)}
+.card{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:16px;margin:12px 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.kpi{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:12px;text-align:center}
+.kpi b{font-size:22px;color:var(--main);display:block}
+.opt{display:block;width:100%;text-align:left;background:#fff;color:#1f2937;border:1px solid #d1d5db;margin:8px 0;line-height:1.6}
+.opt.sel{border-color:var(--acc);background:var(--soft)}
+.opt.right{border-color:#16a34a;background:#dcfce7}.opt.wrong{border-color:#dc2626;background:#fee2e2}
+.muted{color:#6b7280;font-size:13px}.ok{color:#16a34a;font-weight:700}.bad{color:#dc2626;font-weight:700}
+pre{white-space:pre-wrap;font-family:inherit;line-height:1.75;background:#fafafa;border:1px solid #eee;border-radius:8px;padding:12px}
+.ch{display:flex;justify-content:space-between;gap:12px;padding:10px 4px;border-bottom:1px solid #f0f0f0;cursor:pointer;align-items:center}
+.ch:hover{background:var(--soft)}
+.bar{height:10px;background:#e5e7eb;border-radius:5px;margin-top:6px;flex:1}.bar i{display:block;height:10px;background:var(--acc);border-radius:5px}
+input[type=search]{width:100%;padding:10px;border:1px solid #d1d5db;border-radius:8px;font-size:15px}
+.badge{background:#dbeafe;color:var(--main);border-radius:6px;padding:1px 7px;font-size:12px}
+.row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+</style></head><body>
+<header><h1>学习空间</h1><span>网页版 · 全量数据 · 记录存本机</span></header>
+<main><nav id="nav"></nav><div id="view">加载中…</div></main>
+<script>
+let D=null,tab='home',cur=null,sel=new Set(),revealed=false,queue=[],qi=0,mode='';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const today=()=>new Date().toISOString().slice(0,10);
+let store=JSON.parse(localStorage.getItem('ls-v2')||'null');
+if(!store){const old=JSON.parse(localStorage.getItem('ls-v1')||'{"done":{},"wrong":{}}');
+ store={done:old.done||{},wrong:{},cards:{},draft:null};
+ Object.keys(old.wrong||{}).forEach(id=>store.wrong[id]={due:today(),reps:0});}
+const save=()=>localStorage.setItem('ls-v2',JSON.stringify(store));
+const typeName={single:'单选',multiple:'多选',judge:'判断',calc:'计算',entry:'分录',short:'简答',comprehensive:'综合'};
+const isDeep=q=>q.explanation&&q.explanation.length>200;
+fetch('data.json').then(r=>r.json()).then(d=>{D=d;render()}).catch(e=>{$('#view').textContent='数据加载失败:'+e});
+function allCards(){return [...D.presetCards,...D.clozeCards].map((c,i)=>({...c,_id:'card'+i}))}
+function dueWrong(){return D.questions.filter(q=>store.wrong[q.id]&&store.wrong[q.id].due<=today())}
+function dueCards(){return allCards().filter(c=>!store.cards[c._id]||store.cards[c._id].due<=today())}
+function nav(){
+ const tabs=[['home','首页'],['chapters','章节刷题'],['wrong','错题本'],['review','复习队列'],['cards','记忆卡'],['kp','知识点'],['notes','笔记'],['acca','ACCA'],['lang','语言']];
+ const counts={wrong:Object.keys(store.wrong).length,review:dueWrong().length+dueCards().length};
+ $('#nav').innerHTML=tabs.map(([k,n])=>`<button class="${tab===k?'on':'ghost'}" onclick="go('${k}')">${n}${counts[k]?'('+counts[k]+')':''}</button>`).join('');
+}
+function go(t){tab=t;cur=null;render()}
+function render(){
+ nav(); if(cur)return renderQ();
+ const done=Object.keys(store.done).length,right=Object.values(store.done).filter(v=>v).length;
+ const deep=D.questions.filter(isDeep).length;
+ if(tab==='home'){
+  $('#view').innerHTML=`<div class="kpis">
+   <div class="kpi"><b>${done}/${D.questions.length}</b>已作答</div>
+   <div class="kpi"><b>${done?Math.round(right/done*100):0}%</b>正确率</div>
+   <div class="kpi"><b>${deep}/${D.questions.length}</b>深度解析</div>
+   <div class="kpi"><b>${dueWrong().length+dueCards().length}</b>今日待复习</div>
+   <div class="kpi"><b>${D.knowledgePoints.length}</b>知识点</div>
+   <div class="kpi"><b>${allCards().length}</b>记忆卡</div></div>
+   <div class="card"><h3>继续学习</h3><p class="muted">CPA《会计》30章 · ${D.questions.length}题 · 深度解析${deep}题 · ACCA ${D.accaQuestions.length}题</p>
+   <div class="row"><button onclick="startQueue(D.questions.filter(q=>!(q.id in store.done)).slice(0,20),'未做题')">刷20道未做题</button>
+   <button class="ghost" onclick="go('review')">今日复习队列</button>
+   ${store.draft?`<button class="ghost" onclick="resumeDraft()">断点续做（${esc(store.draft.mode)} ${store.draft.qi+1}/${store.draft.ids.length}）</button>`:''}
+   <button class="ghost" onclick="if(confirm('清空本机作答记录?')){localStorage.removeItem('ls-v2');localStorage.removeItem('ls-v1');location.reload()}">清空记录</button></div></div>`;
+ }
+ if(tab==='chapters'){
+  $('#view').innerHTML='<div class="card">'+D.chapters.map((ch,i)=>{
+   const qs=D.questions.filter(q=>q.chapter===ch),dn=qs.filter(q=>q.id in store.done).length,dp=qs.filter(isDeep).length;
+   return `<div class="ch" onclick="startChapter(${i})"><span style="min-width:230px">${esc(ch)}</span><span class="bar"><i style="width:${qs.length?dn/qs.length*100:0}%"></i></span><span class="muted">${dn}/${qs.length} 题 · 深度${dp}</span></div>`}).join('')+'</div>';
+ }
+ if(tab==='wrong'){
+  const qs=D.questions.filter(q=>store.wrong[q.id]);
+  $('#view').innerHTML=qs.length?`<div class="card"><p>共 ${qs.length} 道错题，其中今日到期 ${dueWrong().length} 道</p><div class="row"><button onclick="startQueue(dueWrong().length?dueWrong():D.questions.filter(q=>store.wrong[q.id]),'错题重做')">开始重做</button></div></div>`+qs.map(q=>`<div class="card"><span class="muted">${esc(q.chapter)} · ${esc(q.topic||'')} · 下次复习 ${store.wrong[q.id].due}</span><p>${esc(q.stem)}</p></div>`).join(''):'<div class="card">暂无错题。</div>';
+ }
+ if(tab==='review'){
+  $('#view').innerHTML=`<div class="card"><h3>今日复习队列</h3><p class="muted">到期错题 ${dueWrong().length} 道 · 到期记忆卡 ${dueCards().length} 张（答对按1/3/7/15/30天间隔顺延，答错明天再来）</p>
+  <div class="row"><button onclick="startQueue(dueWrong(),'复习队列')">复习到期错题</button><button class="ghost" onclick="go('cards')">复习记忆卡</button></div></div>`;
+ }
+ if(tab==='cards')return renderCards();
+ if(tab==='kp'){
+  $('#view').innerHTML=`<div class="card"><input type="search" placeholder="搜索知识点…" oninput="filterKp(this.value)"></div><div id="kplist"></div>`;
+  filterKp('');
+ }
+ if(tab==='notes')return renderNotes();
+ if(tab==='acca'){
+  const byCh={};D.accaQuestions.forEach(q=>{(byCh[q.chapter]=byCh[q.chapter]||[]).push(q)});
+  $('#view').innerHTML=`<div class="card"><p>ACCA ${D.accaQuestions.length} 题</p><div class="row"><button class="red" onclick="startQueue(D.accaQuestions,'ACCA')">全部刷题</button>
+  ${Object.keys(byCh).map(ch=>`<button class="ghost" onclick="startQueue(D.accaQuestions.filter(q=>q.chapter==='${esc(ch)}'),'${esc(ch)}')">${esc(ch)} ${byCh[ch].length}题</button>`).join('')}</div></div>`;
+ }
+ if(tab==='lang'){
+  const topics=[...new Set(D.accaQuestions.map(q=>q.topic).filter(Boolean))];
+  $('#view').innerHTML=`<div class="card"><h3>语言学习</h3><p class="muted">学习空间的语言内容尚未单独建库，这里先用 ACCA 英文题做术语与阅读训练：${topics.length} 个英文主题。</p>
+  <div class="row"><button onclick="startQueue(D.accaQuestions,'ACCA英文题')">刷 ACCA 英文题</button></div>
+  <p>${topics.map(t=>`<span class="badge">${esc(t)}</span>`).join(' ')}</p></div>`;
+ }
+}
+function filterKp(kw){
+ const list=D.knowledgePoints.filter(k=>!kw||(k.title+k.summary+k.chapter+(k.keywords||[]).join('')).includes(kw));
+ $('#kplist').innerHTML=list.map(k=>`<div class="card"><span class="muted">${esc(k.chapter)}</span><h3 style="margin:6px 0">${esc(k.title)}</h3><p>${esc(k.summary)}</p><p class="muted">${esc(k.extension||'')}</p></div>`).join('')||'<div class="card">无匹配知识点。</div>';
+}
+let noteCh=0,noteLayer='basic';
+function renderNotes(){
+ if(!D.notes||!D.notes.chapters){$('#view').innerHTML='<div class="card">暂无笔记数据。</div>';return}
+ const layers=[['index','大纲索引'],['basic','基础'],['advanced','进阶'],['hard','难点']];
+ const c=D.notes.chapters[noteCh];
+ $('#view').innerHTML=`<div class="card"><div class="row" style="margin-top:0">
+  <select onchange="noteCh=+this.value;renderNotes()" style="padding:9px;border-radius:8px">${D.notes.chapters.map((x,i)=>`<option value="${i}" ${i===noteCh?'selected':''}>${esc(x.chapter)}</option>`).join('')}</select>
+  ${layers.map(([k,n])=>`<button class="${noteLayer===k?'on':'ghost'}" onclick="noteLayer='${k}';renderNotes()">${n}</button>`).join('')}
+  </div><p class="muted">开源笔记来源 ${esc(D.notes.source||'')} · ${esc(D.notes.license||'')}</p>
+  <pre>${esc(c.layers[noteLayer]||'（本层暂无内容）')}</pre></div>`;
+}
+function startChapter(i){startQueue(D.questions.filter(q=>q.chapter===D.chapters[i]),D.chapters[i])}
+function startQueue(qs,m){queue=qs;qi=0;mode=m;if(!qs.length){alert('没有题目');return}cur=queue[0];sel=new Set();revealed=false;saveDraft();render()}
+function saveDraft(){store.draft={ids:queue.map(q=>q.id),qi,mode};save()}
+function resumeDraft(){
+ const pool=[...D.questions,...D.accaQuestions];
+ queue=store.draft.ids.map(id=>pool.find(q=>q.id===id)).filter(Boolean);
+ qi=Math.min(store.draft.qi,queue.length-1);mode=store.draft.mode;cur=queue[qi];sel=new Set();revealed=false;render();
+}
+function renderQ(){
+ const q=cur,opts=q.options||[];
+ $('#view').innerHTML=`<div class="card">
+ <span class="muted">${esc(mode)} · ${qi+1}/${queue.length} · ${esc(q.chapter)} · ${esc(q.topic||'')} · ${typeName[q.type]||q.type} · 难度${q.difficulty||'-'} ${isDeep(q)?'<span class="badge">深度解析</span>':''}</span>
+ <div class="bar"><i style="width:${qi/queue.length*100}%"></i></div>
+ <p style="font-size:17px;line-height:1.7">${esc(q.stem)}</p>
+ ${opts.map((o,i)=>`<button class="opt ${sel.has(i)?'sel':''} ${revealed&&q.answerIndexes.includes(i)?'right':''} ${revealed&&sel.has(i)&&!q.answerIndexes.includes(i)?'wrong':''}" onclick="pick(${i})">${'ABCDEFGH'[i]}. ${esc(o)}</button>`).join('')}
+ ${!opts.length&&!revealed?'<p class="muted">先在纸上作答，再点提交查看答案自评。</p>':''}
+ ${revealed?`<p id="verdict"></p><h4>标准答案</h4><pre>${esc(q.standardAnswer||'')}</pre><h4>解析</h4><pre>${esc(q.explanation||'')}</pre>`:''}
+ <div class="row">
+ ${!revealed?`<button onclick="submit()">提交</button>`:`<button onclick="next()">下一题</button>`}
+ <button class="ghost" onclick="cur=null;render()">退出（进度已存，可断点续做）</button></div></div>`;
+ if(revealed&&opts.length){
+  const ok=sel.size===q.answerIndexes.length&&[...sel].every(i=>q.answerIndexes.includes(i));
+  $('#verdict').innerHTML=ok?'<span class="ok">回答正确</span>':'<span class="bad">回答错误，已加入错题本</span>';
+ }
+ if(revealed&&!opts.length){
+  $('#verdict').innerHTML=`自评：<button onclick="selfRate(true)">答对了</button> <button class="ghost" onclick="selfRate(false)">答错了</button>`;
+ }
+}
+function pick(i){if(revealed)return;if(cur.type==='multiple'){sel.has(i)?sel.delete(i):sel.add(i)}else{sel=new Set([i])}renderQ()}
+function record(ok){
+ store.done[cur.id]=ok;
+ const gaps=[1,3,7,15,30];
+ if(ok){if(store.wrong[cur.id]){const r=(store.wrong[cur.id].reps||0)+1;
+   if(r>=gaps.length)delete store.wrong[cur.id];
+   else store.wrong[cur.id]={reps:r,due:new Date(Date.now()+gaps[r]*864e5).toISOString().slice(0,10)};}}
+ else store.wrong[cur.id]={reps:0,due:new Date(Date.now()+864e5).toISOString().slice(0,10)};
+ save();
+}
+function submit(){
+ revealed=true;
+ if(cur.options&&cur.options.length){
+  const ok=sel.size===cur.answerIndexes.length&&[...sel].every(i=>cur.answerIndexes.includes(i));
+  record(ok);
+ }
+ renderQ();
+}
+function selfRate(ok){record(ok);next()}
+function next(){qi++;if(qi>=queue.length){cur=null;store.draft=null;save();alert('本组完成');render();return}cur=queue[qi];sel=new Set();revealed=false;saveDraft();render()}
+let cardIdx=0,cardShow=false;
+function renderCards(){
+ const cards=dueCards().length?dueCards():allCards();
+ const c=cards[cardIdx%cards.length];
+ $('#view').innerHTML=`<div class="card"><span class="muted">记忆卡 ${cardIdx%cards.length+1}/${cards.length}${dueCards().length?'（今日到期）':''} · ${esc(c.topic||'')}</span>
+ <p style="font-size:18px;line-height:1.7">${esc(c.front)}</p>
+ ${cardShow?`<pre>${esc(c.back)}</pre>
+ <div class="row"><button class="ghost" onclick="rateCard('${c._id}',0)">忘了·明天</button><button class="ghost" onclick="rateCard('${c._id}',3)">模糊·3天</button><button onclick="rateCard('${c._id}',7)">记得·7天</button><button onclick="rateCard('${c._id}',15)">熟练·15天</button></div>`
+ :`<div class="row"><button onclick="cardShow=true;renderCards()">显示答案</button><button class="ghost" onclick="cardIdx++;cardShow=false;renderCards()">下一张</button></div>`}
+ </div>`;
+}
+function rateCard(id,days){store.cards[id]={due:new Date(Date.now()+Math.max(days,1)*864e5).toISOString().slice(0,10)};save();cardIdx++;cardShow=false;nav();renderCards()}
+</script></body></html>
