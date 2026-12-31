@@ -35,11 +35,12 @@ function harness(){
  await h.caches.open('chundai-untouched');
  await h.caches.open('cpa-accounting-study-shell-older');
  await h.asyncEvent('install');
+ assert.equal(h.skipped(),1,'verified complete new package activates without waiting for other tabs');
  let status;
  await h.asyncEvent('message',{data:{type:'CPA_OFFLINE_STATUS'},ports:[{postMessage:x=>status=x}]});
  assert(status.ready);
- await h.asyncEvent('message',{data:{type:'CPA_APPLY_UPDATE'},source:{url:'https://example.test/chundai/live/'}});assert.equal(h.skipped(),0);
- await h.asyncEvent('message',{data:{type:'CPA_APPLY_UPDATE'},source:{url:scope+'?v=test'}});assert.equal(h.skipped(),1);
+ await h.asyncEvent('message',{data:{type:'CPA_APPLY_UPDATE'},source:{url:'https://example.test/chundai/live/'}});assert.equal(h.skipped(),1);
+ await h.asyncEvent('message',{data:{type:'CPA_APPLY_UPDATE'},source:{url:scope+'?v=test'}});assert.equal(h.skipped(),2);
  await h.asyncEvent('activate');
  assert.equal(h.claimed(),1);assert((await h.caches.keys()).includes('chundai-untouched'));assert(!(await h.caches.keys()).includes('cpa-accounting-study-shell-older'));
  h.network.online=false;
@@ -51,12 +52,13 @@ function harness(){
  const data=await(await h.get(scope+'data.json')).json();assert.equal(data.questions.length,566);assert.equal(data.accaQuestions.length,36);
  assert.equal(h.get('https://api.github.com/repos/GNIKMORNINGSTAR/cpa-study-data/contents/study.enc.json'),undefined);
  assert.equal(h.get('https://example.test/chundai/live/'),undefined);
+ assert.equal(h.get(scope+'update.html'),undefined,'online recovery page is never intercepted by app cache');
  assert.equal(h.get(scope+'data.json',{headers:{Authorization:'Bearer fixture'}}),undefined);
  assert.equal(h.get(scope+'index.html',{method:'POST'}),undefined);
  h.network.online=true;h.network.invalid=true;
  assert.equal((await(await h.get(scope+'data.json')).json()).questions.length,566,'invalid HTTP 200 dataset must not overwrite cache');
  // Partial precache cannot activate or advertise offline readiness.
- const bad=harness();bad.network.failPath='annotate.js';await assert.rejects(()=>bad.asyncEvent('install'));
+ const bad=harness();bad.network.failPath='annotate.js';await assert.rejects(()=>bad.asyncEvent('install'));assert.equal(bad.skipped(),0,'partial install never activates');
  let badStatus;await bad.asyncEvent('message',{data:{type:'CPA_OFFLINE_STATUS'},ports:[{postMessage:x=>badStatus=x}]});assert.equal(badStatus.ready,false);
  await bad.asyncEvent('message',{data:{type:'CPA_APPLY_UPDATE'},source:{url:scope}});assert.equal(bad.skipped(),0);
  console.log('PASS: PWA manifest/icon dimensions, complete precache, offline cold navigation with query, 602 questions, six modules, private API/other site isolation, invalid data fallback, no partial install, scoped cache cleanup.');

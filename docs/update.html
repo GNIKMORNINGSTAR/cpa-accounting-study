@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#7F1D2D"><title>学习空间 · 安全更新</title>
+<style>:root{color-scheme:light dark;--bg:#f3f5f3;--card:#fff;--ink:#202621;--muted:#667269;--line:#e1e8e2;--main:#1e5c46}@media(prefers-color-scheme:dark){:root{--bg:#101310;--card:#1e2520;--ink:#e8eee9;--muted:#b0bbb3;--line:#36413a;--main:#62ba97}}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}main{max-width:540px;margin:8vh auto;padding:12px 20px}section{border:1px solid var(--line);background:var(--card);border-radius:24px;padding:22px}h1{font-size:25px;margin:0 0 8px}p{margin:10px 0;color:var(--muted)}#state{padding:14px;border-radius:12px;background:var(--bg);word-break:break-word}button,a.action{display:block;width:100%;border:0;text-align:center;border-radius:14px;padding:12px 14px;font-size:16px;font-weight:700;background:var(--main);color:#fff;cursor:pointer;text-decoration:none;margin-top:10px}button:disabled{opacity:.55}a.secondary{display:block;text-align:center;color:var(--main);margin:16px 0}.small{font-size:13px}</style></head>
+<body><main><section><h1>安全更新学习空间</h1><p>此页面独立于旧版离线缓存，只检查和更新公开网页文件。不会读取或清空学习记录、同步码，也不会重新初始化数据库。</p><p id="state" role="status" aria-live="polite">正在检测新版离线包…</p><button id="apply" disabled>等待完整资源下载</button><button id="retry" hidden>重新检测</button><a class="secondary" href="./?v=cache-recovery">返回学习空间</a><p class="small">如果你用的是添加到主屏幕的独立应用，请确保在同一个应用环境中打开更新入口。Safari与主屏应用的缓存可能不同。无需清除站点数据。</p></section></main>
+<script>
+(function(){
+'use strict';
+const state=document.getElementById('state'),apply=document.getElementById('apply'),retry=document.getElementById('retry');
+const required='v16-cache-recovery';
+let reg=null,readyWorker=null,checking=false;
+function status(msg){state.textContent=msg;}
+function verified(item){return !!item&&item.ready===true&&String(item.version).includes(required)}
+function checkWorker(worker){if(!worker)return Promise.resolve(null);return new Promise(resolve=>{const ch=new MessageChannel();const timeout=setTimeout(()=>{ch.port1.close();resolve(null)},3000);ch.port1.onmessage=e=>{clearTimeout(timeout);ch.port1.close();resolve(e.data)};try{worker.postMessage({type:'CPA_OFFLINE_STATUS'},[ch.port2])}catch{clearTimeout(timeout);resolve(null)}})}
+function go(){location.replace('./?v=cache-recovery')}
+async function check(){
+ if(checking)return;checking=true;retry.hidden=true;apply.disabled=true;readyWorker=null;status('正在下载并校验完整离线包，请保持联网…');
+ try{
+ if(!('serviceWorker' in navigator)||!isSecureContext)throw Error('当前浏览器不支持离线缓存，请用普通 Safari、Chrome 或 Edge 打开。');
+ reg=await navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'});
+ try{await reg.update()}catch{}
+ const until=Date.now()+45000;
+ while(Date.now()<until){
+   const wait=reg.waiting,active=reg.active;
+   const waitingInfo=await checkWorker(wait);
+   if(wait&&verified(waitingInfo)){readyWorker=wait;status('新版离线包已完整验证：'+waitingInfo.version+'。点击按钮，安全切换。');apply.textContent='立即切换新版';apply.disabled=false;return}
+   const activeInfo=await checkWorker(active);
+   if(active&&verified(activeInfo)){status('新版已处于启用状态：'+activeInfo.version+'。点击进入学习空间。');apply.textContent='打开新版学习空间';apply.disabled=false;readyWorker=null;return}
+   await new Promise(resolve=>setTimeout(resolve,1000));
+ }
+ throw Error('新版尚未下载完成，可能是网络较慢。请重新检测；旧版记录保持不变。');
+ }catch(e){status(e.message||'检测暂未完成，请重试。');retry.hidden=false;apply.textContent='等待新版';}
+ finally{checking=false;}
+}
+apply.addEventListener('click',()=>{if(apply.disabled)return;if(!readyWorker){go();return}apply.disabled=true;status('正在切换新版，不会删除学习记录…');navigator.serviceWorker.addEventListener('controllerchange',go,{once:true});readyWorker.postMessage({type:'CPA_APPLY_UPDATE'});setTimeout(()=>{status('切换仍在等待，点击重新检测。');retry.hidden=false},15000)});
+retry.addEventListener('click',check);check();
+})();
+</script></body></html>

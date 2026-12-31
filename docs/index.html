@@ -7,6 +7,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#7F1D2D">
+<meta name="study-build" content="v16">
 <meta name="description" content="学习空间：CPA《会计》今日队列、学习队列、复习队列、课程、错题本、记忆卡、知识点、笔记、ACCA">
 <style>
 :root{
@@ -267,7 +268,7 @@ pre.note{white-space:pre-wrap;overflow-wrap:anywhere;font-family:inherit;line-he
 @media(max-width:480px){#studyDock{width:calc(100% - 16px);padding:6px 8px;border-radius:12px}#studyDock .rate button,#studyDock .cloze-rate button{border-radius:10px}}
 </style><link rel="stylesheet" href="annotate.css"><link rel="stylesheet" href="language-learning.css"><link rel="stylesheet" href="course-ui.css"><link rel="stylesheet" href="study-stats.css"><link rel="stylesheet" href="mobile-compact.css"><link rel="stylesheet" href="journal-entry.css"></head><body>
 <header class="topbar"><div class="topbar-in" id="topbar"></div></header>
-<div class="offline-banner" aria-live="polite"><div class="offline-line"><span class="offline-label" id="offline-label">正在检查离线包…</span><button class="offline-action" id="offline-action" type="button">准备离线</button></div><div class="offline-help" id="offline-help" hidden><span id="offline-detail"></span></div></div>
+<div class="offline-banner" aria-live="polite"><div class="offline-line"><span class="offline-label" id="offline-label">正在检查离线包…</span><span class="muted small" style="font-size:10px">v16</span><button class="offline-action" id="offline-action" type="button">准备离线</button></div><div class="offline-help" id="offline-help" hidden><span id="offline-detail"></span></div></div>
 <div class="wrap" id="view"><div class="empty">加载题库中…</div></div>
 <div id="studyDock" role="region" aria-label="固定学习操作" hidden></div>
 <nav class="bottomnav" id="bottomNav"></nav>
@@ -586,6 +587,7 @@ function renderAccaHome(){
  const s=accaStats(ch),tq=todayQueue();
  $('#view').innerHTML=`
   <div class="title-row"><h1>${esc(subject)}</h1><span class="sys">ACCA</span><span class="tag red">题库可用</span></div>
+  ${D.accaPackError?'<div class="amber-card"><b>全科题包加载未完成</b><p class="muted small">原FR/FM仍可使用，学习记录不会丢失。请检查新版离线包。</p><a href="update.html" class="btn ghost">检测并更新</a></div>':''}
   <div class="home-grid">
    <div class="card">
     <div class="learn-where">${ch} 题库</div>
@@ -1111,7 +1113,7 @@ function renderAcca(){
  const categories=[...new Set(qs.map(q=>q.category).filter(Boolean))];
  const link=meta?.links?.[active];
  $('#view').innerHTML=`<h1>ACCA 全科题库</h1>
- <p class="muted">${meta?'15个传统科目＋SDS改革预习 · 5,040道新增原创练习：142独立案例、4,898参数化变式，保留原36题。':'全科扩展包尚未加载，原FR/FM可继续使用。联网刷新或准备离线包。'} 中英混合题面，中文分步解析；非官方原题或完整考纲。</p>
+ <p class="muted">${meta?'15个传统科目＋SDS改革预习 · 5,040道新增原创练习：142独立案例、4,898参数化变式，保留原36题。':'全科扩展包尚未加载，原FR/FM可继续使用。请先检测新版离线包。'} 中英混合题面，中文分步解析；非官方原题或完整考纲。</p>
  <div class="card"><div class="title-row"><h2>${esc(CPAAcca.label(active))}</h2><span class="badge">${active==='SDS'?'2027改革预习':'当前题库'}</span></div>
  <div class="stats-grid"><div class="stat"><b>${summary.total}</b><span>可练习</span></div><div class="stat"><b>${summary.done}</b><span>已答</span></div><div class="stat"><b>${summary.done?Math.round(summary.right/summary.done*100)+'%':'—'}</b><span>正确率</span></div></div>
  ${exam==='acca'?'<div class="row" style="margin-top:14px"><button class="btn" onclick="accaPractice()">开始20题</button><button class="btn outline" onclick="goCourse(&quot;questionBank&quot;)">题库总览 / Word</button></div><div class="row" style="margin-top:12px">'+[['independent','独立案例'],['challenge','高阶综合'],['variant','参数化练习']].map(([k,l])=>'<button class="btn ghost" '+(counts[k]?'':'disabled')+' onclick="accaPractice(&quot;'+k+'&quot;)">'+l+' '+counts[k]+'</button>').join('')+'</div>':'<button class="btn" onclick="selectAcca(&quot;FR&quot;)">进入 ACCA</button>'}
@@ -1512,7 +1514,7 @@ function render(){
  ({home:renderHome,course:renderCourse,review:renderReview,mine:renderMine}[tab]||renderHome)();
 }
 fetch('data.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()})
- .then(async d=>{D=d;installJournal(D);try{const pack=await CPAAcca.decode(window.CPAAccaPack);CPAAcca.install(D,pack);EXAMS.acca.subjects=CPAAcca.subjects.map(([c,n])=>[c+' '+n,1]);}catch{}initSync();render()})
+ .then(async d=>{D=d;installJournal(D);try{const pack=await CPAAcca.decode(window.CPAAccaPack);CPAAcca.install(D,pack);EXAMS.acca.subjects=CPAAcca.subjects.map(([c,n])=>[c+' '+n,1]);}catch{D.accaPackError=true}initSync();render()})
  .catch(e=>{$('#view').innerHTML='<div class="card empty" style="margin-top:30px"><b>学习空间加载失败</b>'+esc(e.message||'请刷新重试')+'<p>未清空任何本机记录。</p><button class="btn" onclick="downloadRawLocal()">导出本机恢复备份</button></div>'});
 </script></body></html>
 
