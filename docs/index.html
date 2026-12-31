@@ -265,7 +265,7 @@ pre.note{white-space:pre-wrap;overflow-wrap:anywhere;font-family:inherit;line-he
 #studyDock .qfoot .btn{min-height:44px}
 #view{padding-bottom:calc(110px + var(--study-controls-space,0px))}
 @media(max-width:480px){#studyDock{width:calc(100% - 16px);padding:6px 8px;border-radius:12px}#studyDock .rate button,#studyDock .cloze-rate button{border-radius:10px}}
-</style><link rel="stylesheet" href="annotate.css"></head><body>
+</style><link rel="stylesheet" href="annotate.css"><link rel="stylesheet" href="language-learning.css"><link rel="stylesheet" href="course-ui.css"></head><body>
 <header class="topbar"><div class="topbar-in" id="topbar"></div></header>
 <div class="offline-banner" aria-live="polite"><div class="offline-line"><span class="offline-label" id="offline-label">正在检查离线包…</span><button class="offline-action" id="offline-action" type="button">准备离线</button></div><div class="offline-help" id="offline-help" hidden><span id="offline-detail"></span></div></div>
 <div class="wrap" id="view"><div class="empty">加载题库中…</div></div>
@@ -285,6 +285,9 @@ pre.note{white-space:pre-wrap;overflow-wrap:anywhere;font-family:inherit;line-he
 <script src="followup-cards.js"></script>
 <script src="followup-model.js"></script>
 <script src="followup-rank.js"></script>
+<script src="language-learning.js"></script>
+<script src="course-lessons.js"></script>
+<script src="course-ui.js"></script>
 <script src="pwa.js" defer></script>
 <script>
 /* ============ state ============ */
@@ -294,7 +297,7 @@ let reviewSeg='queue', mineSeg='stats', courseSub=null;
 let queue=[],qi=0,mode='',cur=null,sel=new Set(),revealed=false,recorded=false,sessionRight=0,sessionDone=0,queueKind='';
 let reviewItems=[],reviewIdx=0,reviewRevealed=false,reviewRunning=false;
 let cardList=[],cardIdx=0,cardFlipped=false,cardKw='',cardKind='',cardChapter='',cardDueOnly=true;
-let noteCh=0,noteLayer='basic',noteKw='';
+let noteCh=0,noteLayer='guide',noteKw='';
 let kpKw='',kpLevel='',wrongKw='',wrongType='';
 let prac={ch:'',type:'',diff:'',count:15};
 let chartDays=7;
@@ -475,12 +478,12 @@ function progRow(label,val,total,cls){
 }
 function lessonEntry(){
  const count=D.notes?.chapters?.length||0;
- return `<section class="lesson-entry"><h2>课程学习</h2><p class="muted small" style="margin:0">先学懂，再做题 · ${count} 章完整讲义 · ${D.knowledgePoints.length} 个知识点</p>
+ return `<section class="lesson-entry"><h2>课程学习</h2><p class="muted small" style="margin:0">先学懂，再做题 · ${count} 章完整讲义 · ${D.knowledgePoints.length} 节精讲 · 120 个原创案例</p>
  <div class="lesson-actions"><button class="btn" onclick="goCourse('chapters')">浏览全部课程 ›</button><button class="btn outline" onclick="continueLesson()">继续学习讲义</button><button class="btn ghost" onclick="goCourse('kp')">知识点清单</button></div></section>`;
 }
 function openLesson(i){
  if(!D.notes?.chapters?.[i]){toast('本章讲义暂无内容');return}
- noteCh=i;noteLayer='basic';noteKw='';goCourse('notes');
+ noteCh=i;noteLayer='guide';noteKw='';goCourse('notes');
 }
 function continueLesson(){
  const ch=nextChapter()?.ch;
@@ -660,7 +663,7 @@ function renderCourse(){
 
   <div class="section"><h2>笔记与知识点</h2><div class="lib-grid">
    <button class="lib-card" onclick="goCourse('notes')"><b>完整课程讲义</b>
-    <p class="muted" style="margin:6px 0 0">30 章四层：大纲索引 / 基础 / 进阶 / 难点，可全文搜索</p></button>
+    <p class="muted" style="margin:6px 0 0">30 章分节精讲 + 120 个原创案例 · 开源讲义原文与全文搜索</p></button>
    <button class="lib-card" onclick="goCourse('kp')"><b>知识点清单</b>
     <p class="muted" style="margin:6px 0 0">120 个知识点 · 等级筛选 · 掌握强度</p></button>
    <button class="lib-card" onclick="goCourse('chapters')"><b>章节目录与进度</b>
@@ -674,7 +677,7 @@ function renderCourse(){
    <button class="lib-card red" onclick="goCourse('acca')"><b style="color:#B42318">ACCA 学习系统</b>
     <p class="muted" style="margin:6px 0 0">FR / FM 可练习 · 13 门目录 · 红色独立系统</p></button>
    <button class="lib-card" onclick="goCourse('lang')"><b>语言学习</b>
-    <p class="muted" style="margin:6px 0 0">英文术语与阅读训练（ACCA 英文题）</p></button>
+    <p class="muted" style="margin:6px 0 0">英语实用表达 · 日语零基础 · 独立课程与练习</p></button>
    <button class="lib-card" onclick="tab='mine';mineSeg='plan';render()"><b>学习计划</b>
     <p class="muted" style="margin:6px 0 0">今日到期任务自动进首页队列</p></button>
   </div></div>`;
@@ -706,7 +709,7 @@ function startLearnQueue(){
 function renderChapters(){
  $('#view').innerHTML=`
   <button class="linkbtn" onclick="goCourse(null)">‹ 课程</button>
-  <h1>章节课程目录</h1><p class="muted">30 章完整讲义 · 大纲、基础、进阶、难点 · 作答进度独立展示</p>
+  <h1>章节课程目录</h1><p class="muted">30 章 · 120 个小节 · 每节原创案例、重难点与对应练习</p>
   <div class="ch-grid" style="margin-top:16px">
   ${D.notes.chapters.map((n,i)=>{
     const ch=n.chapter,qs=chapterQs(ch),dn=qs.filter(q=>q.id in store.done).length;
@@ -714,7 +717,7 @@ function renderChapters(){
     const kp=D.knowledgePoints.filter(k=>k.chapter===ch).length;
     return `<article class="card lesson-card"><button class="ch-card" onclick="openLesson(${i})">
      <div class="top"><span class="ch-no ${cls}">${i+1}</span><b>${esc(ch.replace(/^第\d+章\s*/,''))}</b></div>
-     <span class="small">阅读讲义 › · ${kp} 个核心知识点</span>
+     <span class="small">分节精讲 › · ${kp} 节 / ${kp} 个案例</span>
      <div class="bar" style="margin-top:10px"><i style="width:${qs.length?dn/qs.length*100:0}%"></i></div>
      <div class="meta"><span>作答进度</span><span>${dn}/${qs.length} 题</span></div></button>
      <button class="btn outline" onclick="practiceLesson(${i})">本章练习 · ${qs.length} 题</button></article>`}).join('')}
@@ -1017,52 +1020,72 @@ function filterKp(){
     </div></div></div>`}).join('')
  :'<div class="empty">无匹配知识点。</div>';
 }
+const lessonVisualMap={'kp01-1':'acc-card-01','kp01-2':'acc-card-02','kp01-3':'acc-card-03','kp02-1':'acc-card-04','kp02-3':'acc-card-05','kp03-2':'acc-card-08','kp03-3':'acc-card-09','kp03-4':'acc-card-10','kp04-2':'acc-card-11','kp04-3':'acc-card-12','kp05-1':'acc-card-13','kp05-3':'acc-card-14','kp05-4':'acc-card-15','kp06-2':'study-compare-06-01','kp06-3':'study-case-06-01','kp07-1':'acc-card-16','kp07-2':'acc-card-17','kp07-3':'acc-card-18','kp16-2':'study-compare-13-01','kp27-3':'study-concept-27-01'};
+function practiceSection(id){
+ if(store.draft){toast('已有未完成题组，请先继续原题组');return}
+ const k=D.knowledgePoints.find(x=>x.id===id);
+ if(!k)return;
+ const qs=D.questions.filter(q=>q.kpId===id);
+ if(!qs.length){toast('本节暂无练习题');return;}
+ startQueue(qs,k.title+' · 本节练习');
+}
+function selectNoteChapter(i){noteCh=i;noteLayer='guide';noteKw='';renderNotes();window.scrollTo({top:0})}
+function jumpLessonSection(id){if(!/^kp\d{2}-\d+$/.test(id))return;const target=document.querySelector('#lesson-'+id);target?.scrollIntoView({behavior:'smooth',block:'start'})}
+function showLessonHit(i,id){
+ noteCh=i;noteLayer='guide';noteKw='';renderNotes();jumpLessonSection(id);
+}
 function renderNotes(){
  if(!D.notes||!D.notes.chapters){$('#view').innerHTML='<div class="card empty">暂无笔记数据。</div>';return}
- const layers=[['index','大纲索引'],['basic','基础'],['advanced','进阶'],['hard','难点']];
+ const layers=[['guide','分节精讲'],['index','考试大纲'],['basic','基础讲义'],['advanced','进阶讲义'],['hard','难点讲义']];
  const c=D.notes.chapters[noteCh];
  const kp=D.knowledgePoints.filter(k=>k.chapter===c.chapter);
+ const cases=window.CPACourseLessons||{};
+ const ui=window.CPACourseUI;
+ if(noteLayer==='guide'&&!ui){noteLayer='basic'}
  let searchHTML='';
  if(noteKw){
   const hits=[];
-  D.notes.chapters.forEach((x,i)=>{for(const[k]of layers){
-   const t=(x.layers&&x.layers[k])||'';
-   const idx=t.indexOf(noteKw);
-   if(idx>=0)hits.push({i,k,snip:t.slice(Math.max(0,idx-30),idx+70)});
-  }});
-  searchHTML=`<div class="card" style="margin-top:14px;padding:10px 24px">
-   ${hits.length?hits.slice(0,30).map(h=>`
-    <div class="list-row" style="cursor:pointer" onclick="noteCh=${h.i};noteLayer='${h.k}';noteKw='';renderNotes()">
-     <div class="body"><b class="small">${esc(D.notes.chapters[h.i].chapter)}</b>
-      <div class="muted small">…${esc(h.snip)}…</div></div>
-     <span class="badge">${layers.find(l=>l[0]===h.k)[1]}</span></div>`).join('')
-   :'<div class="empty">全文无匹配</div>'}</div>`;
+  D.notes.chapters.forEach((x,i)=>{
+   for(const k of D.knowledgePoints.filter(k=>k.chapter===x.chapter)){
+    const e=cases[k.id]||{},t=[k.title,k.summary,k.extension,e.rule,e.trap,e.scenario,e.solution].filter(Boolean).join(' · ');
+    const idx=t.indexOf(noteKw);if(idx>=0)hits.push({i,k:'guide',id:k.id,snip:t.slice(Math.max(0,idx-25),idx+70)});
+   }
+   for(const [k] of layers.slice(1)){
+    const t=(x.layers&&x.layers[k])||'',idx=t.indexOf(noteKw);
+    if(idx>=0)hits.push({i,k,snip:t.slice(Math.max(0,idx-30),idx+70)});
+   }
+  });
+  searchHTML='<div class="card" style="margin-top:14px;padding:10px 20px">'+(hits.length?hits.slice(0,30).map(h=>`<div class="list-row" style="cursor:pointer" onclick="${h.k==='guide'?'showLessonHit('+h.i+',\''+h.id+'\')':'noteCh='+h.i+';noteLayer=\''+h.k+'\';noteKw=\'\';renderNotes()'}"><div class="body"><b class="small">${esc(D.notes.chapters[h.i].chapter)}</b><div class="muted small">…${esc(h.snip)}…</div></div><span class="badge">${layers.find(l=>l[0]===h.k)[1]}</span></div>`).join(''):'<div class="empty">全文无匹配</div>')+'</div>';
  }
- $('#view').innerHTML=`
-  <button class="linkbtn" onclick="goCourse('chapters')">‹ 全部课程</button>
-  <h1>${esc(c.chapter)}</h1><p class="muted">课程讲义 · 四层阅读 · 可全文搜索</p>
-  <div class="amber-card"><b>准则版本提醒</b><p class="small" style="margin:4px 0">开源笔记保留原文，部分内容可能早于现行准则。第30章民非会计自2026年执行新制度，服务捐赠、限定性收支及费用分类以新制度和已更新题解为准。<a href="https://kjs.mof.gov.cn/zhengcefabu/202501/t20250103_3951055.htm" target="_blank" rel="noopener noreferrer">财政部文件</a></p></div>
-  <input type="search" placeholder="全文搜索笔记…" value="${esc(noteKw)}" style="width:100%;margin-top:8px"
-    oninput="noteKw=this.value;renderNotes();const el=document.querySelector('input[type=search]');el.focus();el.setSelectionRange(el.value.length,el.value.length)">
-  ${searchHTML}
-  <div class="card" style="margin-top:16px">
-   <div class="row">
-    <select onchange="noteCh=+this.value;renderNotes()">
-     ${D.notes.chapters.map((x,i)=>`<option value="${i}" ${i===noteCh?'selected':''}>${esc(x.chapter)}</option>`).join('')}
-    </select>
-    ${layers.map(([k,n])=>`<button class="btn ${noteLayer===k?'':'ghost'}" style="padding:9px 18px" onclick="noteLayer='${k}';renderNotes()">${n}</button>`).join('')}
-    <span style="flex:1"></span>
-    <button class="btn ghost" style="padding:9px 16px" onclick="practiceLesson(${noteCh})">练本章题</button>
-   </div>
-   <details style="margin-top:14px"><summary><b>本章核心考点（${kp.length}）</b></summary><ul class="lesson-keypoints">${kp.map(k=>`<li><b>${esc(k.title)}</b> · ${esc(k.summary)}</li>`).join('')}</ul></details>
-   <pre class="note" style="margin-top:16px">${esc((c.layers&&c.layers[noteLayer])||'（本层暂无内容）')}</pre>
-   <div class="row" style="justify-content:space-between">
-    <button class="btn ghost" ${noteCh===0?'disabled':''} onclick="openLesson(noteCh-1)">‹ 上一章</button>
-    <span class="muted small">${noteCh+1} / 30</span>
-    <button class="btn ghost" ${noteCh>=29?'disabled':''} onclick="openLesson(noteCh+1)">下一章 ›</button>
-   </div>
-   <p class="muted small" style="margin-bottom:0">来源：${esc(D.notes.source||'')} · ${esc(D.notes.license||'')}</p>
-  </div>`;
+ const legend='<div class="lesson-legend"><span class="lesson-label">基础</span><span class="lesson-label key">重点 · 金色</span><span class="lesson-label hard">难点 / 易错 · 红色</span></div>';
+ const warning=noteCh===22?'<div class="lesson-source-note"><b>2027准则版本提示</b><p>财政部财会〔2026〕11号修订列报准则，2027年起先适用于境内外同时上市和规定的境外上市企业，其他境内上市企业2029年起、执行企业会计准则的非上市企业2030年起实施。利润表新增经营、投资、筹资等分类；既有题库中未指定新口径的题目保留为旧口径练习。2027考试大纲公布后再明确考试口径。</p><a href="https://kjs.mof.gov.cn/zhengcefabu/202608/t20260805_3994927.htm" target="_blank" rel="noopener noreferrer">财政部新列报准则</a> · <a href="https://kjs.mof.gov.cn/zhengcejiedu/202612/t20261230_4007689.htm" target="_blank" rel="noopener noreferrer">12月配套说明</a></div>'
+ :noteCh===29?'<div class="lesson-source-note"><b>2026民非新制度</b><p>民间非营利组织自2026年1月1日起实行财会〔2024〕25号新制度。按新版区分服务捐赠、限定性收支及费用，不机械套用企业会计。</p><a href="https://kjs.mof.gov.cn/zhengcefabu/202501/t20250103_3951055.htm" target="_blank" rel="noopener noreferrer">财政部文件</a></div>':'';
+ let main='';
+ if(noteLayer==='guide'){
+  const title='本章核心考点（'+kp.length+'）';
+  main=`<div class="lesson-overview"><h2>${title}</h2><p class="muted">按小节学习 · 重点难点标色 · 每节原创案例与练习</p>${legend}
+  <div class="lesson-toc">${kp.map((k,i)=>`<button onclick="jumpLessonSection('${k.id}')"><span class="lesson-label ${k.level==='normal'?'':k.level}">${String(i+1).padStart(2,'0')}</span><span>${esc(k.title)}</span></button>`).join('')}</div></div>
+  ${kp.map((k,i)=>ui.sectionHTML(k,i,cases[k.id],D.questions.filter(q=>q.kpId===k.id).length,cardVisualHTML({key:lessonVisualMap[k.id]}))).join('')}`;
+ }else{
+  const raw=(c.layers&&c.layers[noteLayer])||'（本层暂无内容）';
+  main=`<div class="card lesson-reader" style="margin:16px 0"><div class="lesson-rich">${ui?ui.richNote(raw):'<pre class="note">'+esc(raw)+'</pre>'}</div>
+  <details style="margin-top:16px"><summary class="muted">查看未改动的开源讲义原文</summary><pre class="note">${esc(raw)}</pre></details>
+  <p class="muted small">来源：${esc(D.notes.source||'')} · ${esc(D.notes.license||'')}。讲义原文保留，注意版本与现行准则差异。</p></div>`;
+ }
+ $('#view').innerHTML=`<button class="linkbtn" onclick="goCourse('chapters')">‹ 全部课程</button>
+ <h1>${esc(c.chapter)}</h1><p class="muted">第 ${noteCh+1}/${D.notes.chapters.length} 章 · 分节精讲 + 完整讲义 · 例题与实战</p>
+ ${warning}
+ <div class="card lesson-reader" style="margin-top:12px;padding:18px">
+  <label class="muted small" for="lesson-chapter">切换章节</label><select id="lesson-chapter" class="lesson-chapter-select" onchange="selectNoteChapter(+this.value)">${D.notes.chapters.map((x,i)=>`<option value="${i}" ${i===noteCh?'selected':''}>${esc(x.chapter)}</option>`).join('')}</select>
+  <div class="lesson-tabs" aria-label="课程阅读层次">${layers.map(([k,n])=>`<button class="btn ${noteLayer===k?'':'ghost'}" aria-pressed="${noteLayer===k}" onclick="noteLayer='${k}';renderNotes()">${n}</button>`).join('')}</div>
+  <input class="lesson-find" type="search" placeholder="搜考点、案例、讲义…" value="${esc(noteKw)}" oninput="noteKw=this.value;renderNotes();const el=document.querySelector('input[type=search]');el.focus();el.setSelectionRange(el.value.length,el.value.length)">
+  <button class="btn outline" style="margin-top:12px" onclick="practiceLesson(${noteCh})">练本章题 · ${chapterQs(c.chapter).length} 道</button>
+ </div>${searchHTML}${main}
+ <div class="card" style="margin:16px 0"><div class="row" style="justify-content:space-between">
+  <button class="btn ghost" ${noteCh===0?'disabled':''} onclick="openLesson(${noteCh-1})">‹ 上一章</button>
+  <span class="muted small">${noteCh+1} / ${D.notes.chapters.length}</span>
+  <button class="btn ghost" ${noteCh>=D.notes.chapters.length-1?'disabled':''} onclick="openLesson(${noteCh+1})">下一章 ›</button>
+ </div><p class="muted small" style="margin:12px 0 0">分节案例为原创教学辅助，不新增题目ID或学习记录；难度标记沿用已有知识点。请以适用准则和2027考试大纲为准。<a href="https://www.cicpa.org.cn/xxfb/tzgg/202603/W020260304555799366109.pdf" target="_blank" rel="noopener noreferrer">2026考试大纲（参考）</a></p></div>`;
 }
 
 /* ============ ACCA / language ============ */
@@ -1103,20 +1126,15 @@ function renderAcca(){
    <p class="muted small">官方 past papers / examiner reports 请到 ACCA 官网查看。</p>
   </div>`;
 }
+let languageView=null;
 function renderLang(){
- const topics=[...new Set(D.accaQuestions.map(q=>q.topic).filter(Boolean))];
- $('#view').innerHTML=`
-  <button class="linkbtn" onclick="goCourse(null)">‹ 课程</button>
-  <h1>语言学习</h1>
-  <p class="muted">语言目录建设中，先用 ACCA 英文题做术语与阅读训练</p>
-  <div class="card" style="margin-top:16px">
-   <h3>英文术语主题（${topics.length} 个）</h3>
-   <p>${topics.map(t=>`<span class="badge grey" style="margin:2px">${esc(t)}</span>`).join('')}</p>
-   <div class="row" style="margin-top:14px">
-    <button class="btn" onclick="startQueue(D.accaQuestions,'语言 · ACCA 英文题')">刷 ACCA 英文题</button>
-    <button class="btn ghost" onclick="goReview('cards')">背记忆卡</button>
-   </div>
-  </div>`;
+ if(!window.CPALanguage){$('#view').innerHTML='<div class="card empty"><b>语言课程暂未加载</b><p>请联网刷新后重试，原学习记录不受影响。</p><button class="btn outline" onclick="goCourse(null)">返回课程</button></div>';return}
+ if(languageView){languageView.refresh();return}
+ languageView=window.CPALanguage.mount($('#view'),{
+  onBack:()=>goCourse(null),
+  onAcca:()=>{setExam('acca');goCourse('questionBank')},
+  onNavigate:()=>window.scrollTo({top:0})
+ });
 }
 
 /* ============ mine ============ */

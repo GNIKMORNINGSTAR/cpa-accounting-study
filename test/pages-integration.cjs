@@ -6,12 +6,12 @@ const legacy=JSON.stringify({done:{},wrong:{},cards:{},history:{},plan:[]}), val
 const storage={getItem:k=>values.get(k)??null,setItem:(k,v)=>values.set(k,String(v)),removeItem:k=>values.delete(k)};
 function makeEnv(){
  const elements=new Map(), listeners={};
- function element(){return {innerHTML:'',textContent:'',title:'',value:'',checked:true,disabled:false,classList:{add(){},remove(){},toggle(){}},addEventListener(){},querySelector(){return element()},scrollIntoView(){}}}
+ function element(){return {innerHTML:'',textContent:'',title:'',value:'',checked:true,disabled:false,classList:{add(){},remove(){},toggle(){}},addEventListener(){},querySelector(){return element()},querySelectorAll(){return []},scrollIntoView(){}}}
  const document={querySelector:s=>{if(!elements.has(s))elements.set(s,element());return elements.get(s)},addEventListener(name,fn){(listeners[name]||(listeners[name]=[])).push(fn)},removeEventListener(){},body:{classList:{toggle(){},add(){},remove(){}}}};
  const context={console,document,localStorage:storage,crypto:webcrypto,TextEncoder,TextDecoder,btoa,atob,JSON,Date,fetch:async()=>{throw Error('fixture blocks network')},setTimeout:()=>1,clearTimeout(){},setInterval:()=>1,clearInterval(){},navigator:{clipboard:{writeText:async()=>{}}},scrollTo(){},addEventListener(){},removeEventListener(){},testData:data};
  context.window=context;
  vm.createContext(context);
- for(const file of ['fsrs-day.js','card-details.js','card-visuals.js','study-dock.js','tax-data.js','tax-archive.js','pages-sync.js','question-bank.js','annotate.js','followup-cards.js','followup-model.js','followup-rank.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),context);
+ for(const file of ['fsrs-day.js','card-details.js','card-visuals.js','study-dock.js','tax-data.js','tax-archive.js','pages-sync.js','question-bank.js','annotate.js','followup-cards.js','followup-model.js','followup-rank.js','language-learning.js','course-lessons.js','course-ui.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),context);
  vm.runInContext(source,context);vm.runInContext('D=testData;initSync();render()',context);
  return {run:s=>vm.runInContext(s,context),html:()=>document.querySelector('#view').innerHTML,header:()=>document.querySelector('#topbar'),event:(name,e)=>(listeners[name]||[]).forEach(fn=>fn(e))};
 }
@@ -139,3 +139,38 @@ assert.equal(a.run('cur'),null);
 assert.equal(a.run('store.attemptCount'),0);
 assert.equal(storage.getItem('ls-v2'),legacy);
 console.log('PASS: course reading first, all 30 original chapters and 120 core points accessible, 120 note layers, explicit practice, existing draft untouched.');
+
+// Language session is separate from the CPA/ACCA learning ledger and survives in-page renders.
+values.clear();values.set('ls-v2',legacy);a=makeEnv();
+a.run("goCourse('lang')");assert(a.html().includes('英语')&&a.html().includes('日语'));
+const languageBefore=JSON.stringify([...values.entries()]);
+a.run("languageView.dispatch('lang:en');languageView.dispatch('lesson:0');languageView.dispatch('start')");
+assert(a.html().includes('Nice to meet you.'));assert(!a.html().includes('正确答案'));
+a.run("languageView.dispatch('pick:0');languageView.dispatch('submit')");
+assert(a.html().includes('正确答案'));
+a.run('render()');assert(a.html().includes('正确答案'));assert.equal(a.run('languageView.snapshot().revealed'),true);
+assert.equal(a.run('store.attemptCount'),0);assert.equal(a.run('store.reviewCount'),0);
+assert.equal(JSON.stringify([...values.entries()]),languageBefore,'language actions must not touch any stored learning data');
+a.run("languageView.dispatch('catalog');languageView.dispatch('lang:ja');languageView.dispatch('lesson:0')");
+assert(a.html().includes('平假名')&&a.html().includes('a i u e o'));
+a.run("languageView.dispatch('back')");assert(a.html().includes('课程学习'));
+console.log('PASS: language page route, English/Japanese lesson switching, no persistent or synchronized learning state mutation, no loss on app re-render.');
+
+// Section guide navigation: no new storage, no mutations on reading; practice uses the existing IDs.
+values.clear();values.set('ls-v2',legacy);a=makeEnv();
+const courseSnapshot=JSON.stringify([...values.entries()]);
+for(let i=0;i<30;i++){
+ a.run('openLesson('+i+')');
+ assert.equal(a.run('noteLayer'),'guide');
+ assert.equal((a.html().match(/class="lesson-section /g)||[]).length,4);
+ assert.equal((a.html().match(/原创案例 · 先思考，再看解析/g)||[]).length,4);
+ assert(a.html().includes('分节精讲')&&a.html().includes('易错提醒'));
+}
+assert.equal(JSON.stringify([...values.entries()]),courseSnapshot);
+a.run('openLesson(22)');assert(a.html().includes('2027准则版本提示')&&a.html().includes('财会〔2026〕11号'));
+a.run('openLesson(5)');assert(a.html().includes('权益法损益调整 · 先调净利润再乘持股比例'));
+a.run("practiceSection('kp06-3')");assert(a.run("queue.every(q=>q.kpId==='kp06-3')"));
+let sectionDraft=a.run('JSON.stringify(store.draft)');
+a.run("openLesson(2);practiceSection('kp03-2')");assert.equal(a.run('JSON.stringify(store.draft)'),sectionDraft);
+assert.equal(a.run('store.attemptCount'),0);
+console.log('PASS: 30 structured chapter pages, 120 cases, actual visual, version warning, section practice + existing draft guard; reading does not touch sync storage.');

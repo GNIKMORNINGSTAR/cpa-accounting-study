@@ -42,7 +42,9 @@ function harness(){
  assert.equal(h.claimed(),1);assert((await h.caches.keys()).includes('chundai-untouched'));assert(!(await h.caches.keys()).includes('cpa-accounting-study-shell-older'));
  h.network.online=false;
  assert((await(await h.get(scope+'?v=old')).text()).includes('学习空间 · 学无止境'));
- for(const name of ['fsrs-day.js','pages-sync.js','question-bank.js','annotate.js','annotate.css','followup-cards.js','followup-model.js','followup-rank.js','logo.svg','manifest.webmanifest','pwa.js','icon-192.png','icon-512.png'])assert.equal((await h.get(scope+name)).status,200,name);
+ for(const name of ['fsrs-day.js','pages-sync.js','question-bank.js','annotate.js','annotate.css','followup-cards.js','followup-model.js','followup-rank.js','logo.svg','manifest.webmanifest','pwa.js','language-learning.js','language-learning.css','course-lessons.js','course-ui.js','course-ui.css','icon-192.png','icon-512.png'])assert.equal((await h.get(scope+name)).status,200,name);
+ assert((await(await h.get(scope+'language-learning.js')).text()).includes('日本語'),'language module served fully offline');
+ assert((await(await h.get(scope+'course-lessons.js')).text()).includes('kp30-4'),'all chapter cases available offline');
  const data=await(await h.get(scope+'data.json')).json();assert.equal(data.questions.length,566);assert.equal(data.accaQuestions.length,36);
  assert.equal(h.get('https://api.github.com/repos/GNIKMORNINGSTAR/cpa-study-data/contents/study.enc.json'),undefined);
  assert.equal(h.get('https://example.test/chundai/live/'),undefined);
