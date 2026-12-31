@@ -144,3 +144,10 @@
  .lg-ja-tool small{font-size:10px}
  .lg-ja-tool b{font-size:14px}
 }
+
+/* Two-level language catalog; wrap on small displays instead of forcing scroll. */
+.lg-levels{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 8px}
+.lg-levels .btn{padding:8px 10px;font-size:.84rem;white-space:nowrap;min-height:38px}
+.lg-levels .btn[aria-pressed="true"]{font-weight:700}
+.lg-lang.de .lg-language-icon{background:#302a42;color:#e8d7aa}
+@media(max-width:480px){.lg-levels{gap:4px}.lg-levels .btn{padding:7px 8px;font-size:.8rem}}

@@ -7,7 +7,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#7F1D2D">
-<meta name="study-build" content="v19">
+<meta name="study-build" content="v20">
 <meta name="description" content="学习空间：CPA《会计》今日队列、学习队列、复习队列、课程、错题本、记忆卡、知识点、笔记、ACCA">
 <style>
 :root{
@@ -268,7 +268,7 @@ pre.note{white-space:pre-wrap;overflow-wrap:anywhere;font-family:inherit;line-he
 @media(max-width:480px){#studyDock{width:calc(100% - 16px);padding:6px 8px;border-radius:12px}#studyDock .rate button,#studyDock .cloze-rate button{border-radius:10px}}
 </style><link rel="stylesheet" href="annotate.css"><link rel="stylesheet" href="language-learning.css"><link rel="stylesheet" href="course-ui.css"><link rel="stylesheet" href="course-depth.css"><link rel="stylesheet" href="study-stats.css"><link rel="stylesheet" href="mobile-compact.css"><link rel="stylesheet" href="journal-entry.css"></head><body>
 <header class="topbar"><div class="topbar-in" id="topbar"></div></header>
-<div class="offline-banner" aria-live="polite"><div class="offline-line"><span class="offline-label" id="offline-label">正在检查离线包…</span><span class="muted small" style="font-size:10px">v19</span><button class="offline-action" id="offline-action" type="button">准备离线</button></div><div class="offline-help" id="offline-help" hidden><span id="offline-detail"></span></div></div>
+<div class="offline-banner" aria-live="polite"><div class="offline-line"><span class="offline-label" id="offline-label">正在检查离线包…</span><span class="muted small" style="font-size:10px">v20</span><button class="offline-action" id="offline-action" type="button">准备离线</button></div><div class="offline-help" id="offline-help" hidden><span id="offline-detail"></span></div></div>
 <div class="wrap" id="view"><div class="empty">加载题库中…</div></div>
 <div id="studyDock" role="region" aria-label="固定学习操作" hidden></div>
 <nav class="bottomnav" id="bottomNav"></nav>
@@ -279,6 +279,8 @@ pre.note{white-space:pre-wrap;overflow-wrap:anywhere;font-family:inherit;line-he
 <script src="card-visuals.js"></script>
 <script src="study-dock.js"></script>
 <script src="tax-data.js"></script>
+<script src="cpa-subjects.js"></script>
+<script src="cpa-subject-ui.js"></script>
 <script src="tax-archive.js"></script>
 <script src="pages-sync.js"></script>
 <script src="question-bank.js"></script>
@@ -323,18 +325,19 @@ const isDeep=q=>q.explanation&&q.explanation.length>200;
 const GAPS=[1,3,7,15,30],REVIEW_CAP=30;
 
 const EXAMS={
- cpa:{name:'CPA',subjects:[['会计',1],['审计',0],['税法',1],['财务成本管理',0],['经济法',0],['公司战略与风险管理',0]]},
+ cpa:{name:'CPA',subjects:[['会计',1],['审计',1],['税法',1],['财务成本管理',1],['经济法',1],['公司战略与风险管理',1]]},
  zhongji:{name:'中级会计师',subjects:[['中级会计实务',0],['财务管理',0],['经济法',0]]},
  gaoji:{name:'高级会计师',subjects:[['高级会计实务',0]]},
  cfa:{name:'CFA',subjects:[['一级',0],['二级',0],['三级',0]]},
  acca:{name:'ACCA',subjects:CPAAcca.subjects.map(([c,n])=>[c+' '+n,['FR','FM'].includes(c)?1:0])},
- lang:{name:'语言学习',subjects:[['日语',1],['英语',1]]}
+ lang:{name:'语言学习',subjects:[['英语',1],['日语',1],['德语',1]]}
 };
 const ACCA_SUBJECTS=CPAAcca.subjects.map(([c,n])=>c+' '+n);
+let languageLevel='basic';
 let lastFinance={exam:'cpa',subject:'会计'};
 
 let syncEngine=null,store=null;
-const studyScope=()=>exam==='acca'?('acca-'+CPAAcca.code(subject).toLowerCase()):(exam==='cpa'&&subject==='会计'?'cpa-accounting':exam==='cpa'&&subject==='税法'?'cpa-tax':'other');
+const studyScope=()=>exam==='acca'?('acca-'+CPAAcca.code(subject).toLowerCase()):(exam==='cpa'?CPAExtra.scope(subject):'other');
 const reviewLeft=()=>Math.max(0,REVIEW_CAP-(store?.reviewHistory?.[today()]||0));
 function newScope(){if(syncEngine)store=syncEngine.view(studyScope())}
 function save(meta){if(!syncEngine)return false;try{store=syncEngine.commit(store,studyScope(),meta);return true}catch(e){toast('本机学习记录保存失败，请先导出备份');console.error('study save failed');return false}} // no credentials or raw user records in logs
@@ -368,10 +371,11 @@ function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');cl
 /* ============ data helpers ============ */
 const isTax=()=>studyScope()==='cpa-tax';
 const taxData=()=>window.CPATaxData||{questions:[],cards:[],chapters:[]};
-const scopeQs=()=>isTax()?taxData().questions:D.questions;
-const scopeChapters=()=>isTax()?taxData().chapters:D.chapters;
-const allCards=()=>(isTax()?taxData().cards:[...D.presetCards,...D.clozeCards]).map(c=>({...c,_id:c.key}));
-const pool=()=>[...D.questions,...D.accaQuestions,...taxData().questions];
+const extraData=()=>exam==='cpa'&&CPAExtra.supports(subject)?CPAExtra.bank(subject,taxData()):null;
+const scopeQs=()=>extraData()?.questions||D.questions;
+const scopeChapters=()=>extraData()?.chapters||D.chapters;
+const allCards=()=>(extraData()?.cards||[...D.presetCards,...D.clozeCards]).map(c=>({...c,_id:c.key}));
+const pool=()=>[...D.questions,...D.accaQuestions,...CPAExtra.allQuestions(taxData())];
 const qById=id=>pool().find(q=>q.id===id);
 const dueWrong=()=>scopeQs().filter(q=>store.wrong[q.id]&&store.wrong[q.id].due<=today())
   .sort((a,b)=>store.wrong[a.id].due<store.wrong[b.id].due?-1:1);
@@ -445,18 +449,18 @@ function renderTop(){
  const d=new Date(),wk=['日','一','二','三','四','五','六'][d.getDay()];
  $('#topbar').innerHTML=`
   <div class="brand-mark"><button class="brand-icon" onclick="event.stopPropagation();toggleMenu('domain')" title="切换财经学习与语言学习" aria-label="学习空间切换" aria-expanded="${menuOpen==='domain'}" aria-haspopup="true"><img src="logo.svg" alt=""></button><span class="brand-tag">学无止境</span></div>
-  <button class="capsule" aria-expanded="${exam==='lang'?menuOpen==='domain':menuOpen==='exam'}" aria-haspopup="true" onclick="event.stopPropagation();toggleMenu('${exam==='lang'?'domain':'exam'}')">${EXAMS[exam].name}<span class="car">▾</span></button>
+  <button class="capsule" aria-expanded="${menuOpen==='exam'}" aria-haspopup="true" onclick="event.stopPropagation();toggleMenu('exam')">${exam==='lang'?esc(subject):EXAMS[exam].name}<span class="car">▾</span></button>
   <div class="top-date">${d.getMonth()+1}月${d.getDate()}日 · 星期${wk}${exam!=='lang'&&store.examDate?' · 距考试 '+Math.max(0,Math.round((new Date(store.examDate)-new Date(today()))/864e5))+' 天':''}</div>
-  <button class="capsule" aria-expanded="${menuOpen==='subject'}" aria-haspopup="true" onclick="event.stopPropagation();toggleMenu('subject')">${esc(subject)}<span class="car">▾</span></button>
+  <button class="capsule" aria-expanded="${menuOpen==='subject'}" aria-haspopup="true" onclick="event.stopPropagation();toggleMenu('subject')">${exam==='lang'?esc(window.CPALanguage?.levelFor(languageCode(),languageLevel)?.label||'课程'):esc(subject)}<span class="car">▾</span></button>
   <button class="sync-pill" id="sync-pill" onclick="openSync()" title="学习数据同步">${syncPill(syncEngine?.status())}</button>
-  ${menuOpen==='domain'?`<div class="menu left domain-menu"><p class="domain-menu-title">切换学习空间</p><button class="${exam!=='lang'?'on':''}" onclick="setDomain('finance')">财经学习 <span class="tag">CPA · ACCA</span></button><button class="${exam==='lang'?'on':''}" onclick="setDomain('language')">语言学习 <span class="tag">英语 · 日语</span></button></div>`:''}
-  ${menuOpen==='exam'?`<div class="menu left">${Object.keys(EXAMS).filter(k=>k!=='lang').map(k=>
+  ${menuOpen==='domain'?`<div class="menu left domain-menu"><p class="domain-menu-title">切换学习空间</p><button class="${exam!=='lang'?'on':''}" onclick="setDomain('finance')">财经学习 <span class="tag">CPA · ACCA</span></button><button class="${exam==='lang'?'on':''}" onclick="setDomain('language')">语言学习 <span class="tag">英语 · 日语 · 德语</span></button></div>`:''}
+  ${menuOpen==='exam'&&exam==='lang'?`<div class="menu left">${EXAMS.lang.subjects.map(([n])=>`<button class="${subject===n?'on':''}" onclick="setSubject('${esc(n)}')">${esc(n)}</button>`).join('')}</div>`:menuOpen==='exam'?`<div class="menu left">${Object.keys(EXAMS).filter(k=>k!=='lang').map(k=>
     `<button class="${exam===k?'on':''}" onclick="setExam('${k}')">${EXAMS[k].name}
-     <span class="tag ${EXAMS[k].subjects.some(s=>s[1])?'':'build'}">${EXAMS[k].subjects.some(s=>s[1])?'已建成':'建设中'}</span></button>`).join('')}</div>`:''}
-  ${menuOpen==='subject'?`<div class="menu right">${EXAMS[exam].subjects.map(([n,b])=>
+     <span class="tag ${EXAMS[k].subjects.some(s=>s[1])?'':'build'}">${EXAMS[k].subjects.some(s=>s[1])?'已开放':'建设中'}</span></button>`).join('')}</div>`:''}
+  ${menuOpen==='subject'&&exam==='lang'?`<div class="menu right">${(window.CPALanguage?.LEVELS?.[languageCode()]||[]).map(l=>`<button class="${languageLevel===l.id?'on':''}" onclick="setLanguageLevel('${esc(l.id)}')">${esc(l.label)}<span class="tag">${l.ids.length} 节</span></button>`).join('')}</div>`:menuOpen==='subject'?`<div class="menu right">${EXAMS[exam].subjects.map(([n,b])=>
     `<button class="${subject===n?'on':''}" onclick="setSubject('${esc(n)}')">${esc(n)}
-     <span class="tag ${b?'':'build'}">${b?'已建成':'建设中'}</span></button>`).join('')}</div>`:''}`;
- const rq=exam==='acca'?D.accaQuestions.filter(q=>q.chapter===(accaChapter())&&store.done[q.id]===false).length:(studyScope()==='cpa-accounting'||isTax())?Math.min(reviewQueueItems().length,reviewLeft()):0;
+     <span class="tag ${b?'':'build'}">${b?(exam==='cpa'&&n!=='会计'?'首批已开放':'已开放'):'建设中'}</span></button>`).join('')}</div>`:''}`;
+ const rq=exam==='acca'?D.accaQuestions.filter(q=>q.chapter===(accaChapter())&&store.done[q.id]===false).length:(exam==='cpa')?Math.min(reviewQueueItems().length,reviewLeft()):0;
  $('#bottomNav').innerHTML=[['home','首页'],['course','课程'],['review','复习'],['mine','我的']]
   .map(([k,n])=>`<button class="${tab===k?'on':''}" onclick="go('${k}')">${n}${k==='review'&&rq?`<span class="bdg">${rq}</span>`:''}</button>`).join('');
 }
@@ -478,11 +482,11 @@ function setDomain(domain){
 }
 function setExam(e){
  if(!EXAMS[e])return;const wasMine=tab==='mine';if(exam!=='lang'&&e==='lang')lastFinance={exam,subject};
- cardList=[];cardIdx=0;cardFlipped=false;cardChapter='';cardKind='';exam=e;subject=e==='acca'?CPAAcca.label('FR'):EXAMS[e].subjects[0][0];menuOpen=null;
+ cardList=[];cardIdx=0;cardFlipped=false;cardChapter='';cardKind='';exam=e;subject=e==='acca'?CPAAcca.label('FR'):EXAMS[e].subjects[0][0];if(e==='lang')languageLevel=window.CPALanguage?.LEVELS?.[languageCode()]?.[0]?.id||'basic';menuOpen=null;
  document.body.classList.toggle('acca',e==='acca');
  tab=wasMine?'mine':'home';cur=null;courseSub=null;reviewRunning=false;newScope();render();
 }
-function setSubject(s){if(!EXAMS[exam].subjects.some(x=>x[0]===s))return;const wasMine=tab==='mine';cardList=[];cardIdx=0;cardFlipped=false;cardChapter='';cardKind='';subject=s;menuOpen=null;tab=wasMine?'mine':exam==='lang'?'course':'home';cur=null;courseSub=null;reviewRunning=false;newScope();render()}
+function setSubject(s){if(!EXAMS[exam].subjects.some(x=>x[0]===s))return;const wasMine=tab==='mine';cardList=[];cardIdx=0;cardFlipped=false;cardChapter='';cardKind='';subject=s;if(exam==='lang')languageLevel=window.CPALanguage?.LEVELS?.[languageCode()]?.[0]?.id||'basic';menuOpen=null;tab=wasMine?'mine':exam==='lang'?'course':'home';cur=null;courseSub=null;reviewRunning=false;newScope();render()}
 function go(t){tab=t;cur=null;courseSub=null;reviewRunning=false;render();window.scrollTo({top:0})}
 function goReview(seg){tab='review';reviewSeg=seg;cur=null;reviewRunning=false;render();window.scrollTo({top:0})}
 function goCourse(sub){if(sub==='lang'){setExam('lang');tab='home';render();return}tab='course';courseSub=sub;cur=null;reviewRunning=false;render();window.scrollTo({top:0})}
@@ -1168,30 +1172,32 @@ function openJournal(chapter){
  if(chapter&&journalView){journalView.dispatch('catalog');journalView.dispatch('filter:chapter',String(chapter))}
 }
 let languageView=null;
-function languageCode(){return subject==='英语'?'en':'ja'}
+function languageCode(){return window.CPALanguage?.languageCode(subject)||'ja'}
+function setLanguageLevel(id){if(exam!=='lang'||!window.CPALanguage?.LEVELS?.[languageCode()]?.some(l=>l.id===id))return;menuOpen=null;languageLevel=id;tab='course';render();window.scrollTo({top:0})}
 function renderLang(){
  if(!window.CPALanguage){$('#view').innerHTML='<div class="card empty"><b>语言课程暂未加载</b><p>请联网刷新后重试，原学习记录不受影响。</p><button class="btn outline" onclick="go(&quot;home&quot;)">返回语言首页</button></div>';return}
  if(!languageView){
   languageView=window.CPALanguage.mount($('#view'),{topLevel:true,
    onBack:()=>go('home'),
    onAcca:()=>{setExam('acca');goCourse('questionBank')},
-   onNavigate:()=>{if(exam==='lang'&&languageView){const state=languageView.snapshot();if(state.lang)subject=state.lang==='en'?'英语':'日语';tab=state.screen==='catalog'?'home':'course';renderTop()}window.scrollTo({top:0})}
+   onNavigate:()=>{if(exam==='lang'&&languageView){const state=languageView.snapshot();if(state.lang){subject=window.CPALanguage.languageName(state.lang);languageLevel=state.level;}tab=state.screen==='catalog'?'home':'course';renderTop()}window.scrollTo({top:0})}
   });
  }
  const state=languageView.snapshot();
  if(tab==='home'&&state.screen!=='catalog')languageView.dispatch('catalog');
- else if(tab==='course'&&(state.lang!==languageCode()||state.screen==='catalog'))languageView.dispatch('lang:'+languageCode());
+ else if(tab==='course'&&(state.lang!==languageCode()||state.screen==='catalog')){const wanted=languageLevel;languageView.dispatch('lang:'+languageCode());if(languageLevel!==wanted)languageView.dispatch('level:'+wanted)}
+ else if(tab==='course'&&state.level!==languageLevel)languageView.dispatch('level:'+languageLevel);
  else languageView.refresh();
 }
 function renderLanguageReview(){
- const state=languageView?.snapshot(),wrong=state?.lang===languageCode()?state.wrong:0;
+ const state=languageView?.snapshot(),wrong=state?.lang===languageCode()&&state.level===languageLevel?state.wrong:0;
  $('#view').innerHTML='<h1>语言复习 · '+esc(subject)+'</h1><div class="card"><h2>本次练习</h2><p class="muted">语言课程内可逐节自测；当前仅保存页面会话内的错题反馈，不写入CPA/ACCA成绩。</p><div class="row"><button class="btn" onclick="go(&quot;course&quot;)">继续课程与自测</button>'+(wrong&&state.screen==='result'?'<button class="btn ghost" onclick="tab=&quot;course&quot;;languageView.dispatch(&quot;retry&quot;);renderTop()">本轮错题重练 · '+wrong+'</button>':'')+'</div></div>';
 }
 /* ============ shared Mine (across all learning domains) ============ */
 let myScope='all';
 function mineGroups(){
  return [{key:'cpa-accounting',label:'CPA 会计',questions:D.questions,cards:[...D.presetCards,...D.clozeCards]},
- {key:'cpa-tax',label:'CPA 税法',questions:taxData().questions,cards:taxData().cards},
+ ...CPAExtra.groups(taxData()),
  ...CPAAcca.subjects.map(([c,n])=>({key:'acca-'+c.toLowerCase(),label:'ACCA '+c+' '+n,questions:D.accaQuestions.filter(q=>q.chapter==='ACCA '+c),cards:[]}))];
 }
 function setMyScope(key){if(key!=='all'&&key!=='acca-all'&&key!=='language'&&!mineGroups().some(g=>g.key===key))return;myScope=key;statChapter='';if(tab==='mine')renderMine()}
@@ -1202,7 +1208,7 @@ function languageSummary(){
 function renderMine(){
  const segs=[['stats','统计'],['progress','进度'],['plan','计划'],['settings','设置']];
  const groups=mineGroups(),filterTabs=mineSeg==='stats'||mineSeg==='progress';
- const opts='<option value="all" '+(myScope==='all'?'selected':'')+'>全部学科 · 总览</option><optgroup label="CPA">'+groups.slice(0,2).map(g=>'<option value="'+g.key+'" '+(myScope===g.key?'selected':'')+'>'+esc(g.label)+'</option>').join('')+'</optgroup><optgroup label="ACCA"><option value="acca-all" '+(myScope==='acca-all'?'selected':'')+'>ACCA 全科</option>'+groups.slice(2).filter(g=>g.questions.length).map(g=>'<option value="'+g.key+'" '+(myScope===g.key?'selected':'')+'>'+esc(g.label)+'</option>').join('')+'</optgroup><option value="language" '+(myScope==='language'?'selected':'')+'>语言学习（本次会话）</option>';
+ const opts='<option value="all" '+(myScope==='all'?'selected':'')+'>全部学科 · 总览</option><optgroup label="CPA">'+groups.filter(g=>g.key.startsWith('cpa-')).map(g=>'<option value="'+g.key+'" '+(myScope===g.key?'selected':'')+'>'+esc(g.label)+'</option>').join('')+'</optgroup><optgroup label="ACCA"><option value="acca-all" '+(myScope==='acca-all'?'selected':'')+'>ACCA 全科</option>'+groups.filter(g=>g.key.startsWith('acca-')&&g.questions.length).map(g=>'<option value="'+g.key+'" '+(myScope===g.key?'selected':'')+'>'+esc(g.label)+'</option>').join('')+'</optgroup><option value="language" '+(myScope==='language'?'selected':'')+'>语言学习（本次会话）</option>';
  $('#view').innerHTML=`
   <h1>我的</h1><p class="muted small" style="margin:0 0 12px">全站共用 · 学习记录、计划、同步与设置集中管理</p>
   <div class="seg">${segs.map(([k,n])=>`<button class="${mineSeg===k?'on':''}" onclick="mineSeg='${k}';render()">${n}</button>`).join('')}</div>
@@ -1213,22 +1219,22 @@ function renderMine(){
 }
 function renderLanguageStats(){
  const lang=languageSummary();
- $('#mineBody').innerHTML='<div class="card"><h2>语言学习 · 本次会话</h2><p class="muted">语言练习的完成进度仅本次页面会话可用；不会写入或混合CPA/ACCA账本。刷新会重置，不代表长期学习成绩。</p>'+lang.map(c=>'<div class="list-row"><div class="body"><b>'+esc(c.name)+'</b><p class="muted small">'+c.completed+'/'+c.lessons+' 节本次已练习</p></div><button class="btn ghost" onclick="tab=&quot;home&quot;;setExam(&quot;lang&quot;);setSubject(&quot;'+(c.k==='en'?'英语':'日语')+'&quot;)">进入课程</button></div>').join('')+'</div>';
+ $('#mineBody').innerHTML='<div class="card"><h2>语言学习 · 本次会话</h2><p class="muted">语言练习的完成进度仅本次页面会话可用；不会写入或混合CPA/ACCA账本。刷新会重置，不代表长期学习成绩。</p>'+lang.map(c=>'<div class="list-row"><div class="body"><b>'+esc(c.name)+'</b><p class="muted small">'+c.completed+'/'+c.lessons+' 节本次已练习</p></div><button class="btn ghost" onclick="tab=&quot;home&quot;;setExam(&quot;lang&quot;);setSubject(&quot;'+esc(c.name)+'&quot;)">进入课程</button></div>').join('')+'</div>';
 }
 function statsContent(){
  const groups=mineGroups();
  const chosen=myScope==='all'?groups:myScope==='acca-all'?groups.filter(g=>g.key.startsWith('acca-')):groups.filter(g=>g.key===myScope);
- const questions=chosen.flatMap(g=>g.questions.map(q=>({...q,statScope:g.key}))),cards=chosen.flatMap(g=>g.cards),chapters=[...new Set(questions.map(q=>q.chapter))];
+ const questions=chosen.flatMap(g=>g.questions.map(q=>({...q,statScope:g.key}))),cards=chosen.flatMap(g=>g.cards),chapters=[...new Set(chosen.flatMap(g=>g.key==='cpa-accounting'?D.chapters:g.subject?CPAExtra.bank(g.subject,taxData()).chapters:g.questions.map(q=>q.chapter)))].filter(ch=>questions.some(q=>q.chapter===ch));
  return {questions,chapters,cardList:cards,scope:chosen.length===1?chosen[0].key:'all',label:myScope==='all'?'全部学科':myScope==='acca-all'?'ACCA 全科':chosen[0]?.label||'全部学科'};
 }
 function mineOverview(){
- const gs=mineGroups(),acca=gs.filter(g=>g.key.startsWith('acca-')).flatMap(g=>g.questions),groups=[{key:'cpa-accounting',label:'CPA 会计',qs:gs[0].questions},{key:'cpa-tax',label:'CPA 税法',qs:gs[1].questions},{key:'acca-all',label:'ACCA 全科',qs:acca}];
+ const gs=mineGroups(),acca=gs.filter(g=>g.key.startsWith('acca-')).flatMap(g=>g.questions),groups=[...gs.filter(g=>g.key.startsWith('cpa-')).map(g=>({key:g.key,label:g.label,qs:g.questions})),{key:'acca-all',label:'ACCA 全科',qs:acca}];
  return '<div class="my-domain-grid">'+groups.map(g=>'<button class="card my-domain" onclick="setMyScope(&quot;'+g.key+'&quot;)"><span>'+g.label+'</span><b>'+g.qs.filter(q=>q.id in store.done).length+'/'+g.qs.length+'</b><small>已答 / 题库</small></button>').join('')+'<button class="card my-domain" onclick="setMyScope(&quot;language&quot;)"><span>语言学习</span><b>'+languageSummary().reduce((n,c)=>n+c.completed,0)+'/'+languageSummary().reduce((n,c)=>n+c.lessons,0)+'</b><small>本次会话 / 课程</small></button></div>';
 }
 function myReview(){
  if(myScope==='language'){tab='home';setExam('lang');go('review');return}
  if(myScope.startsWith('acca-')){const code=myScope==='acca-all'?(exam==='acca'?CPAAcca.code(subject):'FR'):myScope.slice(5).toUpperCase();setExam('acca');setSubject(CPAAcca.label(code));goReview('queue');return}
- if(myScope==='cpa-tax'){setExam('cpa');setSubject('税法');goReview('queue');return}
+ if(myScope.startsWith('cpa-')&&myScope!=='cpa-accounting'){const g=CPAExtra.groups(taxData()).find(x=>x.key===myScope);if(g){setExam('cpa');setSubject(g.subject);goReview('queue');return}}
  if(myScope==='cpa-accounting'||(myScope==='all'&&studyScope()==='other')){setExam('cpa');setSubject('会计')}
  goReview('queue');
 }
@@ -1310,7 +1316,7 @@ function refreshStudyApp(){
 function renderSettings(){
  $('#mineBody').innerHTML=`
   <div class="card">
-   <h3>应用更新 <span class="muted small">v19</span></h3>
+   <h3>应用更新 <span class="muted small">v20</span></h3>
    <p class="muted small">iPhone 主屏幕和电脑均可从这里检查、刷新到最新版。已保存的学习记录及已记住的同步配置不受影响；英日课程尚未保存的本次会话进度会在刷新后重置。</p>
    <button class="btn" type="button" onclick="refreshStudyApp()">刷新／检查更新</button>
   </div>
@@ -1360,7 +1366,7 @@ function startQueue(qs,m){
  if(!qs||!qs.length){toast('没有题目');return}
  const isAcca=qs[0].chapter?.startsWith('ACCA');
  if(isAcca){const code=CPAAcca.code(qs[0].chapter);if(qs.some(q=>q.chapter!==qs[0].chapter)){toast('请按单科组卷，保证成绩不串科');return}if(exam!=='acca'||CPAAcca.code(subject)!==code){exam='acca';subject=CPAAcca.label(code);document.body.classList.add('acca');newScope()}}
- else if(!isAcca&&(exam!=='cpa'||subject!==(qs[0].id.startsWith('tax-new-')?'税法':'会计'))){exam='cpa';subject=qs[0].id.startsWith('tax-new-')?'税法':'会计';document.body.classList.remove('acca');newScope();}
+ else if(!isAcca){const target=CPAExtra.subjectForQuestion(qs[0].id);if(qs.some(q=>q.chapter?.startsWith('ACCA')||CPAExtra.subjectForQuestion(q.id)!==target)){toast('请按单科组卷，保证成绩不串科');return}if(exam!=='cpa'||subject!==target){exam='cpa';subject=target;document.body.classList.remove('acca');newScope();}}
  queue=qs;qi=0;mode=m;sessionRight=0;sessionDone=0;reviewRunning=false;
  cur=queue[0];sel=new Set();revealed=false;recorded=false;saveDraft();render();
  window.scrollTo({top:0});
@@ -1385,7 +1391,7 @@ function explainHTML(text){
  }).join('');
 }
 function followupHTML(q){
- if(!revealed||q.chapter.startsWith('ACCA')||q.id.startsWith('tax-new-'))return '';
+ if(!revealed||q.chapter.startsWith('ACCA')||CPAExtra.subjectForQuestion(q.id)!=='会计')return '';
  const ranker=window.CPACuratedFollowups,bundle=window.CPAFollowupCards;
  if(!ranker||!bundle)return '';
  const cards=ranker.answers(bundle,D.questions,{questionId:q.id,exam:'cpa',selectedIndexes:[...sel]},3);
@@ -1571,6 +1577,13 @@ function renderTax(){
  if(tab==='course'&&courseSub==='questionBank')return window.CPAQuestionBank.mount($('#view'),{title:'CPA《税法》',questions:t.questions,chapters:t.chapters},{exam:'cpa',onBack:()=>goCourse(null),onNotice:toast});
  $('#view').innerHTML='<h1>CPA 税法</h1><p class="muted">原创进阶题 · 以题面日期的法规为依据；2027考试大纲未公布。</p><div class="card"><h3>已答 '+done+' / '+t.questions.length+'</h3><p>从真实业务推导税基、税率和政策目的，历史原题单独归档。</p><div class="row"><button class="btn" onclick="startQueue(taxData().questions,&quot;税法原创进阶&quot;)">开始进阶练习</button><button class="btn outline" onclick="goCourse(&quot;questionBank&quot;)">题库总览 / Word</button><button class="btn outline" onclick="goCourse(&quot;archive&quot;)">历史题库 · 私人导入</button><button class="btn ghost" onclick="goReview(&quot;cards&quot;)">税法记忆卡</button></div></div>'+(store.draft?'<div class="card"><h3>断点续做</h3><button class="btn" onclick="resumeDraft()">继续上次</button></div>':'')+'<h3>分税种学习</h3>'+t.chapters.map((ch,i)=>'<div class="card" style="margin:12px 0"><h3>'+esc(ch)+'</h3><p>'+t.questions.filter(q=>q.chapter===ch).length+' 道原创进阶题 · 带政策原理</p><button class="btn" onclick="startQueue(taxData().questions.filter(q=>q.chapter===taxData().chapters['+i+']),taxData().chapters['+i+'])">练习此税种</button></div>').join('');
 }
+function renderExtraSubject(){
+ const b=extraData();
+ if(tab==='review')return renderReview();
+ if(tab==='course'&&courseSub==='archive'&&isTax())return renderTax();
+ if(tab==='course'&&courseSub==='questionBank')return window.CPAQuestionBank.mount($('#view'),{title:'CPA《'+subject+'》',questions:b.questions,chapters:b.chapters},{exam:'cpa',onBack:()=>goCourse(null),onNotice:toast});
+ CPAExtraUI.mount($('#view'),{bank:b,subject,courseSub,store},{open:goCourse,practice:startQueue,cards:()=>goReview('cards'),review:()=>goReview('queue'),resume:resumeDraft});
+}
 /* ============ router ============ */
 function render(){
  if(!D)return;
@@ -1579,7 +1592,7 @@ function render(){
  if(cur)return renderQ();
  if(tab==='mine')return renderMine();
  if(exam==='lang')return tab==='review'?renderLanguageReview():renderLang();
- if(isTax())return renderTax();
+ if(extraData())return renderExtraSubject();
  ({home:renderHome,course:renderCourse,review:renderReview,mine:renderMine}[tab]||renderHome)();
 }
 fetch('data.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()})

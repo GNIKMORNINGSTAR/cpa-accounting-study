@@ -722,24 +722,269 @@ SOFTWARE.
  ['greeting','寒暄与礼貌','ja-07'],['intro','自我介绍','ja-08'],['daily','日常动作','ja-09'],['shopping','点单与购物','ja-10'],['time','时间与安排','ja-12'],['places','描述位置','ja-16'],['request','常用请求','ja-18'],['wish','愿望和喜好','ja-19'],['rules','询问许可','ja-20'],['travel','出行问路','ja-21'],['conversation','完整场景','ja-23']
  ].map(([id,title,lessonId])=>({id,title,entries:COURSES.ja.lessons.find(l=>l.id===lessonId).phrases}));
 
+
+ // Original level samples; labels indicate study direction, not complete exam coverage.
+ const sample=(id,title,objective,tip,items,checks)=>lesson(id,title,objective,tip,
+  items.map(([text,meaning,reading='',note=''])=>phrase(text,meaning,note,reading)),
+  checks.map(([prompt,answer,a,b,c,why])=>q(prompt,answer,[a,b,c],why)));
+ const add=(lang,lessons)=>COURSES[lang].lessons.push(...lessons);
+ add('en',[
+ sample('en-09','计划与约时间','表达将来的安排与改期。','be going to 表示计划；现在进行时也可表示已经约好的安排。',[
+ ['I’m going to visit the museum.','我打算去博物馆。'],['Are you free on Friday?','周五有空吗？'],['Shall we meet at six?','我们六点见好吗？'],['Could we move it to Monday?','可以改到周一吗？'],['I’m meeting a friend tomorrow.','我明天约了朋友。']
+ ],[
+ ['已有计划：I am ___ visit the museum.','going to','go to','gone','going','be going to + 动词原形。'],
+ ['改约星期一？','Could we move it to Monday?','I left on Monday.','I’m not Monday.','Where is Monday?','move it to 指改约到。'],
+ ['free 在 Are you free? 中意为？','有空的','免费的东西','自由地','取消的','此处询问是否有时间。'],
+ ['Shall we meet at six? 表示？','提议六点见面','已经六点','拒绝见面','询问价格','Shall we 用于提出共同建议。']
+ ]),
+ sample('en-10','职场邮件与任务确认','写简洁、明确的工作邮件。','说明任务、期限、所需回复；by 表示最迟截止时间。',[
+ ['Could you confirm receipt of the invoice?','请确认已收到发票。'],['Please send the revised file by noon.','请中午前发修订文件。'],['I have attached the report.','我已附上报告。'],['We need to reconcile these figures.','我们需要核对这些数字。'],['Let me know if anything is unclear.','有不清楚的地方请告诉我。']
+ ],[
+ ['by noon 的含义？','最迟中午','从中午开始','中午以后','持续到晚上','by 指截止期限。'],
+ ['确认收到发票用哪个名词？','receipt','recipe','reviewer','return','receipt 此处指收到。'],
+ ['reconcile these figures 意为？','核对这些数字','删掉所有数字','估计价格','发送邮件','reconcile 在财务中常指勾稽核对。'],
+ ['附件已发送的表达？','I have attached the report.','I will report attached.','I attach yesterday.','The report has attach.','现在完成时 have attached。']
+ ]),
+ sample('en-11','商务沟通：处理差异','解释差异、提出解决方案。','用 apparently / may 表示尚未确认；避免把推测写成已证实事实。',[
+ ['There appears to be a discrepancy.','似乎存在差异。'],['The payment may have been delayed.','付款可能延迟了。'],['Could we review the supporting documents?','能否检查支持文件？'],['We will investigate the cause.','我们将调查原因。'],['I suggest we agree on a deadline.','我建议确定截止时间。']
+ ],[
+ ['discrepancy 指？','差异','折扣','利润','税款','discrepancy 指不一致。'],
+ ['谨慎表达尚未确认的原因？','The payment may have been delayed.','The payment definitely failed.','The payment never existed.','You caused the delay.','may have + 过去分词表过去的可能性。'],
+ ['supporting documents 是？','支持性文件','社交资料','促销广告','快递单号','可作为业务、审计依据的文件。'],
+ ['suggest we agree on a deadline 是？','建议确定截止时间','拒绝工作','要求马上付款','已经完成任务','suggest 后可接从句。']
+ ]),
+ sample('en-12','词汇进阶：对比与推断','运用连接词表达逻辑。','although 表让步，therefore 表结果，whereas 表对比。',[
+ ['Although it was late, we kept working.','虽然很晚，我们仍在工作。'],['Sales fell; therefore, we revised the plan.','销售下降，因此我们修订计划。'],['Revenue rose, whereas cash flow fell.','收入上升，而现金流下降。'],['The evidence suggests a different explanation.','证据指向另一种解释。'],['The result is consistent with the forecast.','结果与预测一致。']
+ ],[
+ ['让步连词？','although','therefore','because','after','although 意为虽然。'],
+ ['whereas 表达？','对比','结果','时间先后','目的','whereas 并列两个不同情况。'],
+ ['consistent with 意为？','与……一致','阻止……','和……无关','由……出售','consistent with 表一致。'],
+ ['哪个表达推断而非结论？','The evidence suggests a different explanation.','I proved every cause.','No other explanation exists.','It must be false.','suggests 表示证据提示。']
+ ]),
+ sample('en-13','英文歌曲主题：情绪与意象','理解谈论歌曲情绪的常用词汇。','以下为原创英文语言例句，不是歌词，也不播放歌曲。用形容词描述听感，用名词描述歌曲主题。',[
+ ['nostalgic','怀旧的'],['uplifting','令人振奋的'],['melancholy','忧郁的'],['The melody creates a calm mood.','旋律营造平静的氛围。'],['The song explores the feeling of belonging.','这首歌探讨归属感。']
+ ],[
+ ['表示怀旧的词？','nostalgic','noisy','borrowed','urgent','nostalgic 表对过往的怀念。'],
+ ['uplifting 表示？','令人振奋','令人困惑','很危险','不相关','uplifting 描述积极的情绪体验。'],
+ ['belonging 指？','归属感','运输','计量','预订','a sense of belonging 是归属感。'],
+ ['描述歌曲旋律的名词？','melody','receipt','deadline','invoice','melody 指旋律。']
+ ]),
+ sample('en-14','英文歌曲主题：结构与评价','用英语交流自己对一首作品的观感。','verse 指主歌段落；chorus 指反复出现的副歌段落；这些词仅作音乐语言教育，不包含具体歌曲内容。',[
+ ['verse','主歌段落'],['chorus','副歌'],['rhythm','节奏'],['I enjoy the contrast between the verse and the chorus.','我喜欢主歌与副歌的对比。'],['The arrangement feels spacious.','编曲给人宽广的感觉。']
+ ],[
+ ['chorus 常指？','副歌','开票','电影字幕','结账','chorus 是歌曲反复的部分。'],
+ ['rhythm 是？','节奏','歌词本','画框','演出地点','rhythm 指时间组织的节奏。'],
+ ['arrangement 在音乐语境指？','编曲','付款条款','预订记录','距离','arrangement 描述音乐组织和配器。'],
+ ['contrast between A and B 是？','A与B的对比','两者的相同价格','只存在A','取消B','between 在此用于对比两个对象。']
+ ])
+ ]);
+ add('ja',[
+ sample('ja-n4-01','普通形与过去否定','区分口语普通形和敬体。','五段动词普通否定变あ段＋ない；一段去る＋ない；する→しない，来る→来ない。',[
+ ['図書館へ行く。','去图书馆。','としょかんへいく。'],['昨日は行かなかった。','昨天没去。','きのうはいかなかった。'],['まだ食べていない。','还没吃。','まだたべていない。'],['今日は休む。','今天休息。','きょうはやすむ。'],['明日は来ない。','明天不来。','あしたはこない。']
+ ],[
+ ['行く的否定普通形？','行かない','行きない','行くない','行ったない','五段动词く变か。'],
+ ['食べる的普通过去式？','食べた','食べった','食べるた','食べないた','一段动词去る＋た。'],
+ ['来る的普通否定？','来ない（こない）','来ない（きない）','来るない','来たない','来る为不规则动词。'],
+ ['まだ食べていない 的含义？','还没吃','经常吃','已经吃完','不要吃','まだ＋否定表尚未。']
+ ]),
+ sample('ja-n4-02','经验、义务与条件','表达经历、必要性和条件。','～たことがある 表经历；～なければならない 表必须；～たら 可表条件。',[
+ ['京都へ行ったことがあります。','去过京都。','きょうとへいったことがあります。'],['薬を飲まなければなりません。','必须吃药。','くすりをのまなければなりません。'],['時間があったら、映画を見ます。','有时间的话就看电影。','じかんがあったら、えいがをみます。'],['雨が降ったら、家にいます。','下雨就待家里。','あめがふったら、いえにいます。'],['一度も乗ったことがありません。','一次也没坐过。','いちどものったことがありません。']
+ ],[
+ ['表达经历选择？','～たことがある','～てください','～ながら','～たい','过去形＋ことがある。'],
+ ['必须吃药？','薬を飲まなければなりません。','薬を飲みません。','薬がありません。','薬を飲んだことがあります。','～なければならない 表义务。'],
+ ['雨が降ったら 的作用？','下雨的话','昨天的雨','下雨中','雨的名称','～たら 表条件。'],
+ ['一度も＋否定 表示？','一次也没有','每次都','只一次','每周一次','も配否定强调全无。']
+ ]),
+ sample('ja-n3-01','推测与证据','区分样态、传闻与推测。','动词ます词干＋そうだ 表看起来即将；普通形＋そうだ 表传闻；～らしい可表基于信息的推断。',[
+ ['雨が降りそうです。','看起来要下雨。','あめがふりそうです。'],['明日は雨が降るそうです。','听说明天下雨。','あしたはあめがふるそうです。'],['彼は忙しいらしいです。','据说他很忙。','かれはいそがしいらしいです。'],['このケーキはおいしそうです。','蛋糕看起来很好吃。','このケーキはおいしそうです。'],['電車が遅れているようです。','电车似乎晚点了。','でんしゃがおくれているようです。']
+ ],[
+ ['看天色判断即将下雨？','雨が降りそうです。','雨が降るそうです。','雨が降ったことです。','雨が降ってください。','降り＋そう表样态。'],
+ ['听天气预报说下雨？','雨が降るそうです。','雨が降りたいです。','雨を降ります。','雨が降らせます。','普通形＋そう表传闻。'],
+ ['おいしい＋样态そう？','おいしそう','おいしいそう（样态）','おいしくそう','おいしなそう','い形容词去い＋そう。'],
+ ['～ようです 在此类句子表示？','似乎如此','必须如此','明确命令','禁止行为','基于迹象作推断。']
+ ]),
+ sample('ja-n3-02','原因与逆接','区分原因、逆接和预期落差。','～ので 表原因；～のに 表与预期不符；～ても 表即使。',[
+ ['電車が遅れたので、遅刻しました。','电车晚点，所以迟到了。','でんしゃがおくれたので、ちこくしました。'],['勉強したのに、合格できませんでした。','明明学了却没通过。','べんきょうしたのに、ごうかくできませんでした。'],['雨が降っても、出かけます。','即便下雨也出门。','あめがふっても、でかけます。'],['忙しいので、また明日。','因为很忙，明天再说。','いそがしいので、またあした。'],['約束したのに、彼は来ませんでした。','明明约好了，他却没来。','やくそくしたのに、かれはきませんでした。']
+ ],[
+ ['明明做了却…… 用？','のに','ので','まで','ながら','のに 表预期落差。'],
+ ['即使下雨也出门？','雨が降っても、出かけます。','雨が降るまで、出かけます。','雨が降るので、出かけません。','雨が降ったそうです。','て形＋も 表让步条件。'],
+ ['遅刻しました 是？','迟到了','提前到','已取消','下班','遅刻する 表迟到。'],
+ ['表示原因连接词？','ので','のに','ても','ほど','ので 连接原因与结果。']
+ ]),
+ sample('ja-n2-01','限定与例外','阅读书面限定表达。','～に限らず 表不限于；～とは限らない 表不一定；～に限って 常表示特定情况。',[
+ ['学生に限らず、誰でも参加できます。','不限学生，任何人都可参加。','がくせいにかぎらず、だれでもさんかできます。'],['安いからといって、悪いとは限りません。','不能因为便宜就断定不好。','やすいからといって、わるいとはかぎりません。'],['今日に限って、電車が遅れました。','偏偏今天电车晚点。','きょうにかぎって、でんしゃがおくれました。'],['国内に限らず、海外にも販売します。','不仅国内，也向海外销售。','こくないにかぎらず、かいがいにもはんばいします。'],['全員が納得するとは限りません。','不一定所有人都认同。','ぜんいんがなっとくするとはかぎりません。']
+ ],[
+ ['不限于学生？','学生に限らず','学生に限って','学生とは限らない','学生に対して','に限らず 表不限。'],
+ ['～とは限らない 的含义？','不一定','必然','只有','尚未','否定必然性。'],
+ ['今日に限って 本句含义？','偏偏今天','从今天开始','直到今天','今天也一样','在此强调特殊情况。'],
+ ['納得 是？','理解并接受','搬家','停车','登记','納得 表认可和理解。']
+ ]),
+ sample('ja-n2-02','书面论证的转折','识别复杂语义和合理让步。','～わけではない 表并非；～ものの 表虽……却；～にしては 表相对预期。',[
+ ['嫌いなわけではありません。','并不是讨厌。','きらいなわけではありません。'],['契約したものの、作業は始まっていません。','虽签了约，但尚未开工。','けいやくしたものの、さぎょうははじまっていません。'],['初めてにしては上手です。','作为第一次来说很不错。','はじめてにしてはじょうずです。'],['全て理解したわけではありません。','并非全部理解。','すべてりかいしたわけではありません。'],['調べたものの、原因は分かりませんでした。','虽调查了，却未找出原因。','しらべたものの、げんいんはわかりませんでした。']
+ ],[
+ ['并非全部理解？','全て理解したわけではない。','全て理解するべきだ。','全て理解したに違いない。','全て理解してほしい。','わけではない 部分否定。'],
+ ['连接已签约但未开工？','ものの','に限らず','以来','につれて','ものの 表让步逆接。'],
+ ['初めてにしては 表示？','以第一次来说','从第一次反复','第一次之前','第一次之后','参照条件后做超预期判断。'],
+ ['原因は分からなかった 表示？','没有弄清原因','确认所有原因','取消原因','制造原因','分かる 的过去否定。']
+ ]),
+ sample('ja-n1-01','严谨论证：限制与反驳','理解正式书面语的立场。','～にほかならない 表正是；～までもない 表没必要；～をもって 表以……作为（正式）。',[
+ ['これは努力の成果にほかなりません。','这正是努力的成果。','これはどりょくのせいかにほかなりません。'],['言うまでもなく、安全が最優先です。','不言而喻，安全最优先。','いうまでもなく、あんぜんがさいゆうせんです。'],['本日をもって受付を終了します。','截至今日结束受理。','ほんじつをもってうけつけをしゅうりょうします。'],['議論するまでもありません。','没有必要再讨论。','ぎろんするまでもありません。'],['失敗は準備不足にほかならない。','失败正是准备不足所致。','しっぱいはじゅんびぶそくにほかならない。']
+ ],[
+ ['正是……而非其他？','にほかならない','にすぎない','にかかわらず','に反して','にほかならない 强调本质。'],
+ ['言うまでもなく 表示？','不言而喻','不许说','一直说','反复说明','没有必要特意说明。'],
+ ['本日をもって 在句中？','截至今日','从昨天开始','每一天','除了今天','正式的期限表达。'],
+ ['議論するまでもない 意为？','无须讨论','必须讨论','开始讨论','讨论结束后','～までもない 表无须。']
+ ]),
+ sample('ja-n1-02','政策文件的条件与风险','理解正式条件、必要性和风险评价。','～を踏まえて 表以……为基础；～なくしては 表没有……就不能；～にかねない 表不良结果的可能性。',[
+ ['調査結果を踏まえて、計画を修正する。','根据调查结果修订计划。','ちょうさけっかをふまえて、けいかくをしゅうせいする。'],['信頼なくしては協力は続かない。','没有信任，合作无法持续。','しんらいなくしてはきょうりょくはつづかない。'],['放置すれば、問題が拡大しかねない。','若置之不理，问题可能扩大。','ほうちすれば、もんだいがかくだいしかねない。'],['現状を踏まえた判断が必要だ。','需要以现状为基础作判断。','げんじょうをふまえたはんだんがひつようだ。'],['説明不足は誤解を招きかねない。','说明不足可能引起误解。','せつめいぶそくはごかいをまねきかねない。']
+ ],[
+ ['基于调查结果？','調査結果を踏まえて','調査結果に限って','調査結果を除いて','調査結果に反して','踏まえる 表基于考虑。'],
+ ['没有信任就无法合作？','信頼なくしては協力は続かない。','信頼にかかわらず協力できる。','信頼にすぎない。','信頼に限らず続く。','なくしては 强调必要条件。'],
+ ['～かねない 常用于？','担心不良结果','表示愿望','确认绝对事实','表达礼貌感谢','～かねない 表可能产生不利后果。'],
+ ['放置すれば 的语义？','若置之不理','已经全部解决','正在说明','立即开始','すれば 是条件形。']
+ ])
+ ]);
+
+ COURSES.de={name:'德语',native:'Deutsch',level:'A1–C2 · 分级样课',accent:'de',description:'从问候、日常句型和名词性别开始，再按 CEFR 方向学习复杂语法与表达。',lessons:[]};
+ add('de',[
+ sample('de-a1-01','问候与自我介绍','介绍姓名、国籍及礼貌问候。','德语陈述句中变位动词通常居第二位置。ich 后 heißen 变 heiße；Sie 是正式称呼。',[
+ ['Guten Morgen!','早上好！'],['Ich heiße King.','我叫 King。'],['Ich komme aus China.','我来自中国。'],['Wie heißen Sie?','您叫什么名字？'],['Auf Wiedersehen!','再见！']
+ ],[
+ ['正式询问姓名？','Wie heißen Sie?','Wo wohnen Sie?','Wie spät ist es?','Guten Abend!','heißen 表叫作。'],
+ ['Ich ___ aus China.','komme','kommen','kommst','kommt','ich 后 kommen 变 komme。'],
+ ['Guten Morgen! 意为？','早上好','晚上好','谢谢','再见','Morgen 指早晨。'],
+ ['正式第二人称代词？','Sie','du','ich','wir','Sie 正式称呼，S大写。']
+ ]),
+ sample('de-a1-02','名词与冠词','认识 der/die/das 以及不定冠词。','德语名词有阳阴中三种语法性，名词首字母大写。先把词连同冠词一起记忆。',[
+ ['der Tisch','桌子'],['die Tasse','杯子'],['das Buch','书'],['ein Kaffee','一杯咖啡'],['eine Rechnung','一张账单']
+ ],[
+ ['Buch 的定冠词？','das','der','die','den','das Buch 为中性主格。'],
+ ['Tasse 的不定冠词（主格）？','eine','ein','einen','einem','die Tasse 阴性，主格 eine。'],
+ ['哪个词需要首字母大写？','Rechnung','heute','klein','trinken','名词首字母大写。'],
+ ['der Tisch 指？','桌子','门','笔','窗户','Tisch 为桌子。']
+ ]),
+ sample('de-a1-03','动词与普通句型','对现在时进行变位，描述日常行为。','常规动词 machen：ich mache, du machst, er macht, wir machen；sein 不规则。',[
+ ['Ich lerne Deutsch.','我学德语。'],['Du arbeitest heute.','你今天工作。'],['Er ist müde.','他累了。'],['Wir trinken Wasser.','我们喝水。'],['Heute lerne ich Deutsch.','今天我学德语。']
+ ],[
+ ['Wir ___ Wasser.','trinken','trinkt','trinke','trinkst','wir 后常规变位等于原形。'],
+ ['Er ___ müde.','ist','bin','sind','bist','sein 第三人称单数 ist。'],
+ ['今天我学德语的正确词序？','Heute lerne ich Deutsch.','Heute ich lerne Deutsch.','Heute Deutsch ich lerne.','Heute lernen ich Deutsch.','陈述句变位动词居第二。'],
+ ['Du ___ heute.','arbeitest','arbeiten','arbeitet','arbeite','arbeiten 的 du 形为 arbeitest。']
+ ]),
+ sample('de-a1-04','购物点单与价格','询问价格和礼貌点单。','möchten 表礼貌愿望；阳性宾格不定冠词 ein→einen。',[
+ ['Ich möchte einen Kaffee.','我想要一杯咖啡。'],['Was kostet das?','这个多少钱？'],['Die Rechnung, bitte.','请结账。'],['Kann ich mit Karte zahlen?','可以刷卡吗？'],['Das kostet fünf Euro.','这要五欧元。']
+ ],[
+ ['一杯咖啡（宾格）？','einen Kaffee','ein Kaffee','eine Kaffee','einem Kaffee','Kaffee 为阳性，宾格 einen。'],
+ ['Was kostet das? 是？','这个多少钱','你叫什么','几点了','在哪里买的','kosten 表价格。'],
+ ['请结账？','Die Rechnung, bitte.','Guten Morgen!','Wo ist der Bahnhof?','Ich heiße Anna.','Rechnung 为账单。'],
+ ['fünf 表多少？','5','4','15','50','fünf 是 5。']
+ ]),
+ sample('de-a1-05','时间与地点','询问时间和辨认方向。','wo 问静态位置；wohin 问去向；um 用于钟点。',[
+ ['Wo ist der Bahnhof?','火车站在哪里？'],['Wohin gehen Sie?','您要去哪里？'],['Es ist acht Uhr.','现在八点。'],['Wir treffen uns um neun Uhr.','我们九点见。'],['Gehen Sie geradeaus.','请直走。']
+ ],[
+ ['询问位置？','Wo ist der Bahnhof?','Was kostet das?','Wann ist gestern?','Wie alt ist das?','Wo 表在哪里。'],
+ ['去向疑问词？','wohin','wo','wer','wie viel','wohin 表去哪里。'],
+ ['约九点：___ neun Uhr.','um','aus','durch','für','um 用于钟点。'],
+ ['geradeaus 是？','直走','向左','关门','慢慢地','geradeaus 指笔直前进。']
+ ]),
+ sample('de-a1-06','否定与家庭日常','描述有无、喜好和家庭成员。','kein 否定无定名词；nicht 否定动词、形容词或特定成分。',[
+ ['Ich habe keine Zeit.','我没有时间。'],['Ich trinke keinen Kaffee.','我不喝咖啡。'],['Meine Mutter wohnt in China.','我母亲住在中国。'],['Das ist nicht teuer.','这不贵。'],['Ich mag Musik.','我喜欢音乐。']
+ ],[
+ ['Ich habe ___ Zeit.','keine','kein','keinen','nicht eine','Zeit 阴性宾格用 keine。'],
+ ['Das ist ___ teuer.','nicht','kein','keine','keinen','形容词用 nicht 否定。'],
+ ['Ich trinke ___ Kaffee.','keinen','keine','kein','keinem','Kaffee 阳性宾格，keinen。'],
+ ['Ich mag Musik. 意为？','我喜欢音乐','我听不到音乐','我制作音乐','我正在买书','mögen 表喜欢。']
+ ]),
+ sample('de-a2-01','完成时与可分动词','讲述已发生的日常事件。','口语过去事件常用 Perfekt：haben/sein＋过去分词；可分前缀动词过去分词常把 ge 放在前缀和词干之间。',[
+ ['Ich habe gestern gearbeitet.','我昨天工作了。'],['Wir sind nach Berlin gefahren.','我们去了柏林。'],['Sie hat um sieben Uhr angerufen.','她七点打了电话。'],['Ich stehe um sechs Uhr auf.','我六点起床。'],['Er hat das Fenster geöffnet.','他打开了窗户。']
+ ],[
+ ['fahren 的此处完成时助动词？','sein','haben','werden','dürfen','表示方向性位移，通常用 sein。'],
+ ['anrufen 过去分词？','angerufen','geanrufen','anruft','anrufte','可分前缀 an＋ge＋rufen。'],
+ ['Ich ___ gestern gearbeitet.','habe','bin','werde','ist','arbeiten 完成时用 haben。'],
+ ['起床的可分动词？','aufstehen','verstehen','besuchen','bezahlen','aufstehen 前缀可分。']
+ ]),
+ sample('de-a2-02','情态动词与邀请','安排聚会、提出请求和表达能力。','情态动词变位居第二，主要动词原形放句末。',[
+ ['Kannst du morgen kommen?','你明天能来吗？'],['Wir müssen früh aufstehen.','我们必须早起。'],['Darf ich hier sitzen?','我可以坐这儿吗？'],['Ich möchte dich einladen.','我想邀请你。'],['Du sollst den Arzt anrufen.','你应该联系医生。']
+ ],[
+ ['Kannst du morgen ___?','kommen','kommst','gekommen','kommt','情态动词后动词原形放句末。'],
+ ['表示许可？','Darf ich hier sitzen?','Ich muss hier sitzen.','Ich bin hier.','Ich mag sitzen.','dürfen 表获准。'],
+ ['müssen 表？','必须','喜欢','可能','过去','müssen 表必要。'],
+ ['einladen 是？','邀请','付款','复习','购物','einladen 指邀请。']
+ ]),
+ sample('de-b1-01','从句与时间关系','解释原因、计划和时间。','weil / dass 引导从句，变位动词一般放句末；wenn 表条件或反复发生的时间。',[
+ ['Ich bleibe zu Hause, weil ich krank bin.','因为我生病了，所以待在家。'],['Ich denke, dass der Termin passt.','我觉得这个时间合适。'],['Wenn es regnet, nehme ich den Bus.','下雨的话我坐公交。'],['Als ich in Berlin war, besuchte ich das Museum.','那次在柏林时我参观了博物馆。'],['Wir warten, bis der Zug kommt.','等到火车到达。']
+ ],[
+ ['weil ich krank ___','bin','ich','sein','habe','从句变位动词在末尾。'],
+ ['一次过去时间事件用？','als','wenn','obwohl','damit','als 可引导一次性的过去时间从句。'],
+ ['bis der Zug kommt 是？','直到火车到达','因为火车晚点','虽然火车到了','火车不会到','bis 表直到。'],
+ ['条件从句置首后主句？','Wenn es regnet, nehme ich den Bus.','Wenn es regnet, ich nehme den Bus.','Wenn regnet, ich Bus nehme.','Wenn es regnen, nehme ich.','前置从句占首位，主句变位动词紧随。']
+ ]),
+ sample('de-b2-01','被动语态与书面报告','理解流程与状态的区别。','werden＋过去分词描述过程被动；sein＋过去分词可描述结果状态。',[
+ ['Die Rechnung wird geprüft.','发票正在接受审核。'],['Die Rechnung ist geprüft.','发票已审核完毕。'],['Die Daten wurden aktualisiert.','数据已被更新。'],['Das Problem muss gelöst werden.','这个问题必须得到解决。'],['Der Bericht wurde gestern veröffentlicht.','报告昨天被发布。']
+ ],[
+ ['过程被动助动词？','werden','haben','mögen','wissen','werden＋过去分词为过程被动。'],
+ ['Die Rechnung ist geprüft 描述？','已审核的状态','正在审','将要审','不允许审','sein＋过去分词可表达结果状态。'],
+ ['过去被动：Die Daten ___ aktualisiert.','wurden','werden','sind werden','haben','wurden 是 werden 过去复数。'],
+ ['必须被解决？','muss gelöst werden','muss lösen geworden','muss gelöst haben','muss gelöst ist','情态动词＋过去分词＋werden。']
+ ]),
+ sample('de-c1-01','间接引述与论证','辨识正式新闻、报告中的转述。','德语第一虚拟式 Konjunktiv I 可表达间接引语，避免将他人说法直接当成事实。',[
+ ['Die Sprecherin erklärt, die Lage sei stabil.','发言人称局势稳定。'],['Er sagte, er habe keine Kenntnis davon.','他说他对此不知情。'],['Dem Bericht zufolge sei der Umsatz gestiegen.','据报告称营业额已有上升。'],['Diese Annahme ist jedoch umstritten.','然而，这一假设存在争议。'],['Die Ergebnisse lassen sich unterschiedlich interpretieren.','结果可以有不同解读。']
+ ],[
+ ['sein 第一虚拟式第三人称单数？','sei','ist','war','wäre','sei 属第一虚拟式；wäre 为第二虚拟式。'],
+ ['habe 在 Er sagte, er habe... 中作用？','间接引语','完成命令','分词作形容词','固定否定','此处是 haben 第一虚拟式。'],
+ ['umstritten 是？','有争议','已证实','免费','已注销','umstritten 表有争议。'],
+ ['Dem Bericht zufolge 指？','据报告','不顾报告','报告之外','报告之前','zufolge 表根据。']
+ ]),
+ sample('de-c2-01','准确性、语体和论证边界','理解复杂正式语体并调整陈述强度。','复杂表达不等于可靠证据；正式语体可用 einschränkend / insofern 等词准确限制结论。此为C2方向样课，不代表达到C2。',[
+ ['Dieser Schluss ist insofern berechtigt, als er die Ausgangsdaten berücksichtigt.','这一结论在考虑了初始数据这一点上是有依据的。'],['Das räumt den Einwand keineswegs aus.','这绝不意味着该异议已消除。'],['Nicht zuletzt ist die Tragweite der Entscheidung zu bedenken.','同样重要的是考虑决策的影响范围。'],['Die These bedarf einer differenzierten Betrachtung.','这一论点需要更细致的分析。'],['Eine abschließende Bewertung steht noch aus.','最终评价尚未作出。']
+ ],[
+ ['keineswegs 表？','绝非','通常','大概','由于','keineswegs 强烈否定。'],
+ ['bedarf einer Betrachtung 是？','需要分析','分析已取消','拒绝分析','分析必定错误','bedürfen 配属格。'],
+ ['steht noch aus 意为？','仍未完成','已经发布','被强制撤销','正在涨价','ausstehen 表尚待完成。'],
+ ['insofern ... als 的功能？','对结论适用范围加以限定','描述确切时间','发出命令','列举价格','相当于在……这一点上。']
+ ])
+ ]);
+ const range=(prefix,lo,hi)=>Array.from({length:hi-lo+1},(_,i)=>prefix+String(lo+i).padStart(2,'0'));
+ const LEVELS={
+ en:[
+ {id:'basic',label:'基础英语',ids:['en-01','en-02','en-03','en-06','en-07']},
+ {id:'daily',label:'生活口语',ids:['en-04','en-05','en-09']},
+ {id:'business',label:'职场商务',ids:['en-08','en-10','en-11']},
+ {id:'vocab',label:'词汇进阶',ids:['en-12']},
+ {id:'songs',label:'英文歌曲',ids:['en-13','en-14'],note:'仅原创音乐主题英语练习，不提供歌曲、受保护歌词或音频。'}
+ ],
+ ja:[
+ {id:'N5',label:'N5 · 零基础',ids:range('ja-',1,23),note:'保留完整入门课程与50音、词汇、语法和短句工具。'},
+ ...['N4','N3','N2','N1'].map(x=>({id:x,label:x+' · 样课',ids:[x.toLowerCase()+'-01',x.toLowerCase()+'-02'].map(id=>'ja-'+id),note:'原创分级方向样课，暂非完整JLPT备考课程。'}))
+ ],
+ de:[
+ {id:'A1',label:'A1 · 零基础',ids:range('de-a1-',1,6),note:'入门常用句型、基本词汇和语法。'},
+ {id:'A2',label:'A2 · 样课',ids:range('de-a2-',1,2)},
+ ...['B1','B2','C1','C2'].map(x=>({id:x,label:x+' · 样课',ids:['de-'+x.toLowerCase()+'-01'],note:'原创分级方向样课，暂非完整考试课程。'}))
+ ]};
+ const levelFor=(lang,id)=>LEVELS[lang]?.find(x=>x.id===id)||LEVELS[lang]?.[0];
+ const languageName=code=>COURSES[code]?.name||'';
+ const languageCode=name=>Object.keys(COURSES).find(code=>COURSES[code].name===name)||'ja';
+ const guideLink=lang=>lang==='ja'?'<a href="https://www.jlpt.jp/e/about/levelsummary.html" target="_blank" rel="noopener noreferrer">JLPT 官方等级说明</a>':lang==='de'?'<a href="https://www.coe.int/en/web/common-European-framework-reference-languages/table-1-cefr-3.3-common-reference-levels-global-scale" target="_blank" rel="noopener noreferrer">CEFR 参考等级</a> · <a href="https://www.goethe.de/ins/de/en/prf/exc.html" target="_blank" rel="noopener noreferrer">歌德官方练习</a>':'<a href="https://learnenglish.britishcouncil.org/" target="_blank" rel="noopener noreferrer">British Council 官方英语学习</a>';
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const shuffle=(arr,random=Math.random)=>{let a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
  const allCounts=course=>({lessons:course.lessons.length,phrases:course.lessons.reduce((n,l)=>n+l.phrases.length,0),questions:course.lessons.reduce((n,l)=>n+l.questions.length,0)});
  // Data/state stay in JS memory only. No access to the accounting app store, credentials, sync or localStorage.
  function mount(el,opts={}){
-  const state={screen:'catalog',lang:null,lesson:null,index:0,selected:null,revealed:false,right:0,wrong:[],run:[],roundOptions:[],completed:new Set(),chartGroup:'basic',chartScript:'both',showRomaji:true,kanaSelected:null,vocabGroup:'people',phraseGroup:'greeting',vocabQuery:'',phraseQuery:'',hideMeaning:false,drill:null,audioTexts:[],audioMessage:''};
+  const state={screen:'catalog',lang:null,level:null,lesson:null,index:0,selected:null,revealed:false,right:0,wrong:[],run:[],roundOptions:[],completed:new Set(),chartGroup:'basic',chartScript:'both',showRomaji:true,kanaSelected:null,vocabGroup:'people',phraseGroup:'greeting',vocabQuery:'',phraseQuery:'',hideMeaning:false,drill:null,audioTexts:[],audioMessage:''};
   const action=(name,label,cls='btn',extra='')=>'<button type="button" class="'+cls+'" data-la="'+name+'" '+extra+'>'+label+'</button>';
   function overview(){
    const cards=Object.entries(COURSES).map(([id,c])=>{
     const count=allCounts(c);
-    return '<article class="card lg-lang '+c.accent+'"><div class="lg-language-icon" aria-hidden="true">'+(id==='en'?'EN':'あ')+'</div><div><span class="badge">'+esc(c.level)+'</span><h2>'+esc(c.name)+' <small>'+esc(c.native)+'</small></h2><p>'+esc(c.description)+'</p><p class="lg-count">'+count.lessons+' 节课程 · '+count.phrases+' 个词句 · '+count.questions+' 道练习</p>'+action('lang:'+id,'进入课程 ›','btn')+'</div></article>'
+    return '<article class="card lg-lang '+c.accent+'"><div class="lg-language-icon" aria-hidden="true">'+({en:'EN',ja:'あ',de:'DE'}[id])+'</div><div><span class="badge">'+esc(c.level)+'</span><h2>'+esc(c.name)+' <small>'+esc(c.native)+'</small></h2><p>'+esc(c.description)+'</p><p class="lg-count">'+count.lessons+' 节课程 · '+count.phrases+' 个词句 · '+count.questions+' 道练习</p>'+action('lang:'+id,'进入课程 ›','btn')+'</div></article>'
    }).join('');
    return '<div class="lg-title">'+(opts.topLevel?'':action('back','‹ 课程','linkbtn'))+'<h1>语言学习</h1><p class="muted">看懂 · 会表达 · 做练习。没有计时器，不影响 CPA / ACCA 统计。</p></div><div class="lg-grid">'+cards+'</div><p class="lg-privacy muted small">本次页面会话内反馈，刷新后重置；不会保存或同步语言作答。课程可离线学习。</p><section class="card lg-acca"><h3>专业英语拓展</h3><p class="muted">已有基础后，可以前往独立 ACCA 英文题库学习财务术语。其成绩沿用 ACCA 原有统计。</p>'+action('acca','前往 ACCA 题库','btn outline')+'</section>';
   }
   function path(){
    const c=COURSES[state.lang],id=state.lang;
-   const count=allCounts(c);
-   return '<div class="lg-title">'+action('catalog','‹ 语言学习','linkbtn')+'<h1>'+esc(c.name)+'课程 <span class="muted">'+esc(c.native)+'</span></h1><p class="muted">'+count.lessons+' 节 · '+esc(c.level)+' · 可自由选择，不强制打卡。</p></div>'+(id==='ja'?jaHub()+'<h2 class="lg-path-heading">循序课程 · 建议按顺序学习</h2>':'')+'<div class="lg-path">'+c.lessons.map((l,i)=>(id==='ja'&&[0,6,11,16,20].includes(i)?'<h3 class="lg-stage">'+esc(({0:'阶段一 · 假名认读',6:'阶段二 · 基础表达',11:'阶段三 · 数字与句型',16:'阶段四 · 动词和进阶句型',20:'阶段五 · 情景综合'})[i])+'</h3>':'')+'<button type="button" class="lg-path-item" data-la="lesson:'+i+'"><span class="lg-step">'+(state.completed.has(l.id)?'✓':String(i+1).padStart(2,'0'))+'</span><span class="lg-path-body"><b>'+esc(l.title)+'</b><span>'+esc(l.objective)+'</span><small>'+l.phrases.length+' 个词句 · '+l.questions.length+' 道练习'+(state.completed.has(l.id)?' · 本次已练习':'')+'</small></span><span aria-hidden="true" class="lg-chevron">›</span></button>').join('')+'</div>';
+   const level=levelFor(id,state.level),items=c.lessons.filter(l=>level.ids.includes(l.id));
+   const count=allCounts({lessons:items});
+   return '<div class="lg-title">'+action('catalog','‹ 语言学习','linkbtn')+'<h1>'+esc(c.name)+'课程 <span class="muted">'+esc(c.native)+'</span></h1><p class="muted">'+count.lessons+' 节 · '+esc(level.label)+' · 可自由选择，不强制打卡。</p></div><div class="lg-levels">'+LEVELS[id].map(x=>action('level:'+x.id,esc(x.label),'btn '+(x.id===level.id?'outline':'ghost'),'aria-pressed="'+(x.id===level.id)+'"')).join('')+'</div><p class="muted small">'+esc(level.note||'当前为原创主题样课，按实际内容逐步扩展。')+' · '+guideLink(id)+'</p>'+(id==='ja'&&level.id==='N5'?jaHub()+'<h2 class="lg-path-heading">循序课程 · 建议按顺序学习</h2>':'')+'<div class="lg-path">'+items.map((l,j)=>{const i=c.lessons.indexOf(l);return (id==='ja'&&level.id==='N5'&&[0,6,11,16,20].includes(i)?'<h3 class="lg-stage">'+esc(({0:'阶段一 · 假名认读',6:'阶段二 · 基础表达',11:'阶段三 · 数字与句型',16:'阶段四 · 动词和进阶句型',20:'阶段五 · 情景综合'})[i])+'</h3>':'')+'<button type="button" class="lg-path-item" data-la="lesson:'+i+'"><span class="lg-step">'+(state.completed.has(l.id)?'✓':String(j+1).padStart(2,'0'))+'</span><span class="lg-path-body"><b>'+esc(l.title)+'</b><span>'+esc(l.objective)+'</span><small>'+l.phrases.length+' 个词句 · '+l.questions.length+' 道练习'+(state.completed.has(l.id)?' · 本次已练习':'')+'</small></span><span aria-hidden="true" class="lg-chevron">›</span></button>'}).join('')+'</div>';
   }
   function jaHub(){
    return '<section class="lg-ja-hero card"><span class="badge red">从零开始</span><h2>第一步，从50音开始</h2><p>先认平假名，再认片假名。会读后用单词巩固；语法用短句理解，不必一开始背复杂规则。</p>'+action('chart','打开50音图 ›','btn full')+'<div class="lg-ja-tools">'+[
@@ -846,7 +1091,7 @@ SOFTWARE.
 
   function study(){
    const l=state.lesson,c=COURSES[state.lang],num=c.lessons.indexOf(l)+1;
-   const language=state.lang==='en'?'en':'ja';
+   const language=state.lang;
    return '<div class="lg-title">'+action('path','‹ '+esc(c.name)+'课程','linkbtn')+'<p class="muted small">第 '+num+' / '+c.lessons.length+' 节</p><h1>'+esc(l.title)+'</h1><p class="muted">'+esc(l.objective)+'</p></div><section class="lg-tip"><b>学习要点</b><p>'+esc(l.tip)+'</p></section><section class="lg-phrase-grid">'+l.phrases.map((p,i)=>'<article class="card lg-phrase"><span class="lg-idx">'+String(i+1).padStart(2,'0')+'</span><div><b lang="'+language+'">'+esc(p.text)+'</b>'+(p.reading?'<div class="lg-reading">'+esc(p.reading)+'</div>':'')+'<p>'+esc(p.meaning)+'</p>'+(p.note?'<small class="muted">'+esc(p.note)+'</small>':'')+(state.lang==='ja'?'<div class="lg-phrase-audio">'+audioButton(p.text)+'</div>':'')+'</div></article>').join('')+'</section>'+(state.lang==='ja'?audioStatus():'')+'<div class="lg-actions">'+action('start','开始本节练习（'+l.questions.length+'题）','btn full')+'</div>';
   }
   function begin(items){
@@ -866,8 +1111,8 @@ SOFTWARE.
    return '<div class="lg-quiz-head">'+action('study',state.drill?'‹ 返回自测来源':'‹ 词句讲解','linkbtn')+'<span class="badge">第 '+(state.index+1)+' / '+total+' 题</span></div><div class="bar lg-progress"><i style="width:'+Math.round((state.index+(state.revealed?1:0))/total*100)+'%"></i></div><article class="card lg-question"><p class="lg-kicker">单选 · '+esc(state.lesson.title)+'</p><h2>'+esc(question.prompt)+'</h2><div class="lg-options">'+list+'</div>'+(state.revealed?'<div class="lg-feedback '+(right?'lg-ok':'lg-error')+'" role="status" aria-live="polite"><b>'+(right?'答对了！':'再巩固一下')+'</b><p>'+esc(question.why)+'</p></div>':'')+'</article><div class="lg-actions">'+(state.revealed?action('next',state.index===total-1?'查看本轮结果 ›':'下一题 ›','btn full'):action('submit','检查答案','btn full',state.selected===null?'disabled':'') )+'</div>';
   }
   function result(){
-   const c=COURSES[state.lang],i=c.lessons.indexOf(state.lesson),wrong=state.wrong.length;
-   return '<div class="lg-title">'+action('path','‹ '+esc(c.name)+'课程','linkbtn')+'<h1>本轮练习完成</h1><p class="muted">'+esc(state.lesson.title)+'</p></div><section class="card lg-result"><span class="lg-result-icon" aria-hidden="true">'+(wrong===0?'✓':'↻')+'</span><h2>'+Math.round(state.right/state.run.length*100)+'% 正确</h2><p>答对 '+state.right+' / '+state.run.length+' 题'+(wrong?' · 待巩固 '+wrong+' 题':' · 本轮全部答对')+'</p>'+(wrong?action('retry','重练本轮错题（'+wrong+'）','btn full'):'')+'<div class="lg-actions">'+(!state.drill&&i+1<c.lessons.length?action('lesson:'+(i+1),'下一节：'+esc(c.lessons[i+1].title),'btn outline full'):'')+action(state.drill||'path',state.drill?'返回学习资料':'返回课程目录','btn ghost full')+'</div></section><p class="muted small">本轮成绩仅在当前页面会话显示，不写入 CPA 或 ACCA，也不同步到其他设备。</p>';
+   const c=COURSES[state.lang],items=c.lessons.filter(l=>levelFor(state.lang,state.level).ids.includes(l.id)),i=items.indexOf(state.lesson),wrong=state.wrong.length;
+   return '<div class="lg-title">'+action('path','‹ '+esc(c.name)+'课程','linkbtn')+'<h1>本轮练习完成</h1><p class="muted">'+esc(state.lesson.title)+'</p></div><section class="card lg-result"><span class="lg-result-icon" aria-hidden="true">'+(wrong===0?'✓':'↻')+'</span><h2>'+Math.round(state.right/state.run.length*100)+'% 正确</h2><p>答对 '+state.right+' / '+state.run.length+' 题'+(wrong?' · 待巩固 '+wrong+' 题':' · 本轮全部答对')+'</p>'+(wrong?action('retry','重练本轮错题（'+wrong+'）','btn full'):'')+'<div class="lg-actions">'+(!state.drill&&i>=0&&i+1<items.length?action('lesson:'+c.lessons.indexOf(items[i+1]),'下一节：'+esc(items[i+1].title),'btn outline full'):'')+action(state.drill||'path',state.drill?'返回学习资料':'返回课程目录','btn ghost full')+'</div></section><p class="muted small">本轮成绩仅在当前页面会话显示，不写入 CPA 或 ACCA，也不同步到其他设备。</p>';
   }
   function render(){
    state.audioTexts=[];
@@ -886,8 +1131,9 @@ SOFTWARE.
    const [act,key]=String(cmd).split(':');
    if(act==='back'&&typeof opts.onBack==='function')return opts.onBack();
    if(act==='acca'&&typeof opts.onAcca==='function')return opts.onAcca();
-   if(act==='catalog'){state.screen='catalog';state.lang=null}
-   else if(act==='lang'&&COURSES[key]){state.lang=key;state.screen='path'}
+   if(act==='catalog'){state.screen='catalog';state.lang=null;state.level=null}
+   else if(act==='lang'&&COURSES[key]){state.lang=key;state.level=LEVELS[key][0].id;state.screen='path';state.drill=null;state.wrong=[]}
+   else if(act==='level'&&state.lang&&LEVELS[state.lang].some(x=>x.id===key)){state.level=key;state.screen='path';state.drill=null;state.wrong=[]}
    else if(act==='path'&&state.lang){state.drill=null;state.audioMessage='';state.screen='path'}
    else if(['chart','vocab','phrases','grammar'].includes(act)&&state.lang==='ja'){state.screen=act;state.drill=null;state.audioMessage=''}
    else if(act==='charttab'&&state.screen==='chart'&&['basic','voiced','yoon','sounds'].includes(key)){state.chartGroup=key;state.kanaSelected=null;state.audioMessage=''}
@@ -912,7 +1158,7 @@ SOFTWARE.
     if(!questions.length)return;
     state.lesson={id:'ja-drill',title:key==='kana'?'假名辨认自测':key==='vocab'?'单词理解自测':'短句理解自测'};state.drill=origin;begin(questions);
    }
-   else if(act==='lesson'&&state.lang&&/^\d+$/.test(key)&&COURSES[state.lang].lessons[+key]){state.lesson=COURSES[state.lang].lessons[+key];state.drill=null;state.audioMessage='';state.screen='study'}
+   else if(act==='lesson'&&state.lang&&/^\d+$/.test(key)&&COURSES[state.lang].lessons[+key]){state.lesson=COURSES[state.lang].lessons[+key];state.level=LEVELS[state.lang].find(x=>x.ids.includes(state.lesson.id))?.id||state.level;state.drill=null;state.audioMessage='';state.screen='study'}
    else if(act==='study'&&state.lesson){state.screen=state.drill||'study';state.drill=null;state.audioMessage=''}
    else if(act==='start'&&state.lesson&&state.screen==='study')begin(state.lesson.questions);
    else if(act==='pick'&&state.screen==='quiz'&&!state.revealed&&/^\d+$/.test(key)&&state.roundOptions[state.index][+key]!==undefined)state.selected=+key;
@@ -930,7 +1176,7 @@ SOFTWARE.
   }
   render();
   // Exposed for deterministic tests only; the page has no persistent dependency on this state.
-  return {dispatch, refresh:render, snapshot:()=>({screen:state.screen,lang:state.lang,index:state.index,selected:state.selected,revealed:state.revealed,right:state.right,wrong:state.wrong.length,completed:[...state.completed]})};
+  return {dispatch, refresh:render, snapshot:()=>({screen:state.screen,lang:state.lang,level:state.level,index:state.index,selected:state.selected,revealed:state.revealed,right:state.right,wrong:state.wrong.length,completed:[...state.completed]})};
  }
- return {COURSES,allCounts,shuffle,mount,JA_KANA,JA_VOCAB,JA_GRAMMAR,JA_PHRASE_GROUPS,romanizeKana};
+ return {COURSES,LEVELS,languageName,languageCode,levelFor,allCounts,shuffle,mount,JA_KANA,JA_VOCAB,JA_GRAMMAR,JA_PHRASE_GROUPS,romanizeKana};
 });

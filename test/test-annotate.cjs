@@ -31,7 +31,7 @@ const html=fs.readFileSync(path.join(dir,'index.html'),'utf8');
 const script=html.split('<script>')[1].split('</script>')[0].split("fetch('data.json')")[0];
 let view={innerHTML:''};
 const box={console,document:{querySelector:s=>view,addEventListener(){},body:{classList:{toggle(){}}}},localStorage:{getItem(){return null},setItem(){}},window:{CPAAnnot:A,scrollTo(){}},CPAAnnot:A,CPAAcca:require('../docs/acca-full.js'),testData:D,ex:q3};
-vm.createContext(box);vm.runInContext(script,box);vm.runInContext('D=testData;renderTop=()=>{};cur=ex;queue=[ex];qi=0;revealed=false;sel=new Set([0]);renderQ()',box);
+vm.createContext(box);vm.runInContext(fs.readFileSync(path.join(dir,'cpa-subjects.js'),'utf8'),box);vm.runInContext(script,box);vm.runInContext('D=testData;renderTop=()=>{};cur=ex;queue=[ex];qi=0;revealed=false;sel=new Set([0]);renderQ()',box);
 assert(!view.innerHTML.includes('pa-mark')&&!view.innerHTML.includes('手写感解析'),'before submit no spoiler');
 vm.runInContext('revealed=true;renderQ()',box);assert(view.innerHTML.includes('pa-mark')&&view.innerHTML.includes('完整解析')&&view.innerHTML.includes('错选定位'),'after submit markers and full original analysis');
 vm.runInContext('CPAAnnot.toggle(renderQ)',box);assert(!view.innerHTML.includes('pa-mark')&&view.innerHTML.includes('完整解析')&&view.innerHTML.includes('启用手写批注'),'plain analysis toggle');

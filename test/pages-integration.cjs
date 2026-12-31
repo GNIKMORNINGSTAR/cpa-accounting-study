@@ -13,7 +13,7 @@ function makeEnv(){
  const context={console,document,localStorage:storage,crypto:webcrypto,TextEncoder,TextDecoder,btoa,atob,JSON,Date,fetch:async()=>{throw Error('fixture blocks network')},setTimeout:()=>1,clearTimeout(){},setInterval:()=>1,clearInterval(){},navigator:{clipboard:{writeText:async()=>{}}},scrollTo(){},addEventListener(){},removeEventListener(){},testData:data,testPack:fullPack};
  context.window=context;
  vm.createContext(context);
- for(const file of ['fsrs-day.js','card-details.js','card-visuals.js','study-dock.js','tax-data.js','tax-archive.js','pages-sync.js','question-bank.js','annotate.js','followup-cards.js','followup-model.js','followup-rank.js','language-learning.js','course-lessons.js','course-depth.js','course-ui.js','study-stats.js','acca-full.js','journal-entry.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),context);
+ for(const file of ['fsrs-day.js','card-details.js','card-visuals.js','study-dock.js','tax-data.js','cpa-subjects.js','cpa-subject-ui.js','tax-archive.js','pages-sync.js','question-bank.js','annotate.js','followup-cards.js','followup-model.js','followup-rank.js','language-learning.js','course-lessons.js','course-depth.js','course-ui.js','study-stats.js','acca-full.js','journal-entry.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),context);
  vm.runInContext(source,context);vm.runInContext('D=testData;initSync();render()',context);
  return {run:s=>vm.runInContext(s,context),html:()=>document.querySelector('#view').innerHTML,header:()=>document.querySelector('#topbar'),event:(name,e)=>(listeners[name]||[]).forEach(fn=>fn(e))};
 }
@@ -95,9 +95,9 @@ console.log('PASS: FSRS actual grading labels and card update, sticky quiz actio
 // Current tax bank and private archival input retain separate learning scopes.
 values.clear();values.set('ls-v2',legacy);a=makeEnv();
 a.run("setSubject('税法')");assert(a.html().includes('CPA 税法'));assert.equal(a.run('studyScope()'),'cpa-tax');
-assert.equal(a.run('scopeQs().length'),10);
+assert.equal(a.run('scopeQs().length'),18);
 a.run("startQueue([taxData().questions[0]],'税法原创进阶')");assert.equal(a.run('studyScope()'),'cpa-tax');assert(!a.html().includes('33.8万元'));a.run('submitQ()');assert(a.html().includes('33.8万元'));a.run('selfRate(true)');assert(a.run("store.done['tax-new-vat-01']"));
-a.run("goReview('cards');cardKind='';cardChapter='';cardDueOnly=false;resetCardFilter()");assert(a.run("cardList.every(c=>c.key.startsWith('tax-card-'))"));a.run('cardFlipped=true;renderCards()');assert(a.run("document.querySelector('#reviewBody').innerHTML.includes('具体案例')"));a.run("rateCard(cardList[cardIdx].key,7)");assert(a.run("!!store.cardMemory['tax-card-vat-01']"));
+a.run("goReview('cards');cardKind='';cardChapter='';cardDueOnly=false;resetCardFilter()");assert(a.run("cardList.every(c=>c.key.startsWith('tax-card-')||c.key.startsWith('cpa-tax-card-'))"));a.run('cardFlipped=true;renderCards()');assert(a.run("document.querySelector('#reviewBody').innerHTML.includes('具体案例')"));a.run("rateCard(cardList[cardIdx].key,7)");assert(a.run("!!store.cardMemory['tax-card-vat-01']"));
 a.run("setSubject('会计');goReview('cards');cardDueOnly=false;cardKind='';cardChapter='';resetCardFilter()");assert(!a.run("cardList.some(c=>c.key.startsWith('tax-card-'))"));assert(a.run("D.questions.find(q=>q.id==='acc03-q3').answerIndexes[0]===0"));
 a.run("cardKw='固定资产折旧时点口诀';resetCardFilter();cardFlipped=true;renderCards()");assert(a.run("document.querySelector('#reviewBody').innerHTML.includes('2000元')"));
 a.run("setSubject('税法');goCourse('archive')");assert(a.html().includes('历史题库'));
@@ -247,7 +247,7 @@ a.run("go('mine');mineSeg='stats';setMyScope('all')");
 assert(a.html().includes('全站共用')&&a.html().includes('my-subject-filter'));
 assert(a.run("document.querySelector('#mineBody').innerHTML").includes('ACCA 全科'));
 assert(a.run("document.querySelector('#mineBody').innerHTML").includes('语言学习'));
-assert.equal(a.run('statsContent().questions.length'),a.run('610+5076+taxData().questions.length'));
+assert.equal(a.run('statsContent().questions.length'),a.run('610+5076+CPAExtra.allQuestions(taxData()).length'));
 const allScopeBefore=a.run('syncEngine.backup()');
 const total=a.run("CPAStudyStats.model({today:today(),history:store.history,done:store.done,wrong:store.wrong,cards:store.cards,...statsContent(),events:JSON.parse(syncEngine.backup()).events}).allAttempts");
 assert(total>=17,'mixed ACCA and CPA answer events counted together');
@@ -276,3 +276,35 @@ assert.equal(a.run('window.refreshDestination'),null);
 a.run("navigator.onLine=true;startQueue([D.questions[0]],'fixture');refreshStudyApp()");
 assert.equal(a.run('window.refreshDestination'),null);
 console.log('PASS: shared Settings refresh opens safe updater, offline and active quiz guarded; ledger unchanged.');
+
+// Crown selects domain; first dropdown selects a language and second selects its actual track.
+const languageLedgerBefore=JSON.stringify([...values.entries()]);
+a.run("go('home');setDomain('language');toggleMenu('exam')");
+assert(a.header().innerHTML.includes('英语')&&a.header().innerHTML.includes('日语')&&a.header().innerHTML.includes('德语'));
+a.run("setSubject('日语');toggleMenu('subject')");assert(a.header().innerHTML.includes('N1')&&a.header().innerHTML.includes('N5'));
+a.run("setLanguageLevel('N2')");assert.equal(a.run('languageView.snapshot().level'),'N2');assert(a.html().includes('限定与例外'));assert(!a.html().includes('打开50音图'));
+a.run("setLanguageLevel('N5')");assert(a.html().includes('打开50音图'));
+a.run("setSubject('德语');setLanguageLevel('A1')");assert(a.html().includes('问候与自我介绍')&&a.html().includes('名词与冠词'));
+a.run("setLanguageLevel('C2')");assert(a.html().includes('准确性、语体和论证边界'));assert.equal(a.run('languageView.snapshot().level'),'C2');
+a.run("setSubject('英语');setLanguageLevel('songs')");assert(a.html().includes('英文歌曲主题：情绪与意象'));
+a.run("go('mine');mineSeg='stats';setMyScope('language')");assert(a.run("document.querySelector('#mineBody').innerHTML").includes('德语'));
+assert.equal(JSON.stringify([...values.entries()]),languageLedgerBefore,'language level navigation and My must not modify the ledger');
+a.run("setDomain('finance');go('course')");assert.equal(a.run('exam'),'cpa');
+console.log('PASS crown → English/Japanese/German → language level menus, original sample content, shared My and no ledger mutation.');
+// First-batch courses and new scopes: use isolated fixtures, never actual learning records.
+values.clear();values.set('ls-v2',legacy);a=makeEnv();
+for(const [label,scope,n,c,l] of [['审计','cpa-audit',24,16,8],['财务成本管理','cpa-fm',10,10,5],['经济法','cpa-law',8,8,4],['公司战略与风险管理','cpa-strategy',8,8,4],['税法','cpa-tax',18,18,4]]){
+ a.run('setExam("cpa");setSubject('+JSON.stringify(label)+')');
+ assert.equal(a.run('studyScope()'),scope);assert.equal(a.run('scopeQs().length'),n);assert.equal(a.run('allCards().length'),c);assert.equal(a.run('extraData().lessons.length'),l);
+ assert(a.html().includes('首批实质课程'));
+ a.run('goCourse("lesson:"+extraData().lessons[0].id)');assert(a.html().includes('例题推导'));assert(a.html().includes('参考依据'));
+ a.run('goCourse("questionBank")');assert(a.html().includes('题库总览'));
+}
+a.run('setSubject("审计");startQueue([scopeQs()[0]],"fixture audit");pick(1);submitQ()');
+assert(a.run("store.done['cpa-audit-q-assurance-1']"));assert.equal(a.run('studyScope()'),'cpa-audit');
+a.run('goReview("cards");cardDueOnly=false;resetCardFilter()');assert(a.run('cardList.every(c=>c.key.startsWith("cpa-audit-card-"))'));
+a.run('cardFlipped=true;rateCard(cardList[0].key,7)');assert(a.run('!!store.cardMemory["cpa-audit-card-assurance-1"]'));
+a.run('setSubject("财务成本管理")');assert.equal(a.run('store.draft'),null);assert.equal(a.run('dueWrong().length'),0);
+a.run('go("mine");setMyScope("cpa-audit")');assert.equal(a.run('statsContent().questions.length'),24);
+a.run('setMyScope("all")');assert.equal(a.run('statsContent().questions.length'),5754);
+console.log('PASS: CPA five new curricula, all six scopes, question bank, answer and FSRS persistence, isolated drafts and stats');

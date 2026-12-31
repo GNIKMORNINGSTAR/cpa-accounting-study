@@ -1,8 +1,8 @@
 const assert=require('node:assert/strict');
 const path=require('node:path'),fs=require('node:fs'),vm=require('node:vm');
-const {COURSES,allCounts,shuffle,mount,JA_KANA,JA_VOCAB,JA_GRAMMAR,JA_PHRASE_GROUPS,romanizeKana}=require('../docs/language-learning.js');
-assert.deepEqual(Object.keys(COURSES),['en','ja']);
-const expected={en:8,ja:23},ids=new Set();
+const {COURSES,LEVELS,allCounts,shuffle,mount,JA_KANA,JA_VOCAB,JA_GRAMMAR,JA_PHRASE_GROUPS,romanizeKana}=require('../docs/language-learning.js');
+assert.deepEqual(Object.keys(COURSES),['en','ja','de']);
+const expected={en:14,ja:31,de:12},ids=new Set();
 for(const [id,course] of Object.entries(COURSES)){
  const count=allCounts(course);
  assert.equal(count.lessons,expected[id]);assert.equal(count.questions,count.lessons*4);
@@ -21,7 +21,7 @@ for(const [id,course] of Object.entries(COURSES)){
   }
  }
 }
-assert.equal(ids.size,31);
+assert.equal(ids.size,57);
 assert.deepEqual(shuffle(['a','b','c'],()=>0),['b','c','a']);
 const source=fs.readFileSync(path.join(__dirname,'../docs/language-learning.js'),'utf8');
 const blocked=()=>{throw new Error('language module must not read or write persistent state or network')};
@@ -63,7 +63,7 @@ for(const name of ['language-learning.js','language-learning.css']){
 }
 assert(html.includes("CPALanguage.mount($('#view')"));
 assert(html.includes("else languageView.refresh()")&&html.includes("exam==='lang'")&&html.includes("setDomain('language')"));
-console.log('PASS: 31 original lessons / 124 practice questions; bilingual vocabulary, kana, input checks, reveal gating, single grading, transient retry and course switching; language files offline-precache linked.');
+console.log('PASS: 57 original lessons / 228 practice questions; bilingual vocabulary, kana, input checks, reveal gating, single grading, transient retry and course switching; language files offline-precache linked.');
 
 
 // Japanese beginner reference: complete modern kana, vocabulary and grammar.
@@ -121,3 +121,28 @@ assert.equal(calls.length,1);assert.equal(calls[0].voice.name,'local');assert.eq
 audioContext.speechSynthesis.getVoices=()=>[{lang:'ja-JP',localService:false,name:'remote'}];
 ap.dispatch('speak:1');assert.equal(calls.length,1);assert(audioTarget.textContent.includes('不会改用在线语音'));
 console.log('PASS: TTS only uses explicit local Japanese voice; remote voices and other languages are never selected.');
+
+// Every level has actual material; no overlap or dangling lesson IDs.
+for(const [lang,levels] of Object.entries(LEVELS)){
+ const enrolled=levels.flatMap(x=>x.ids);
+ assert.deepEqual(new Set(enrolled),new Set(COURSES[lang].lessons.map(l=>l.id)));
+ assert.equal(new Set(enrolled).size,enrolled.length);
+ app.dispatch('lang:'+lang);
+ for(const lv of levels){
+  app.dispatch('level:'+lv.id);
+  assert.equal(app.snapshot().level,lv.id);
+  assert(el.innerHTML.includes(lv.label));
+  assert.equal((el.innerHTML.match(/class="lg-path-item"/g)||[]).length,lv.ids.length);
+  const n=COURSES[lang].lessons.findIndex(l=>l.id===lv.ids[0]);
+  app.dispatch('lesson:'+n);
+  assert.equal(app.snapshot().level,lv.id);
+  app.dispatch('start');
+  assert.equal(app.snapshot().screen,'quiz');
+ }
+}
+app.dispatch('lang:en');app.dispatch('level:songs');
+assert(el.innerHTML.includes('不提供歌曲、受保护歌词或音频'));
+app.dispatch('lang:ja');app.dispatch('level:N1');assert(!el.innerHTML.includes('打开50音图'));
+app.dispatch('level:N5');assert(el.innerHTML.includes('打开50音图'));
+app.dispatch('lang:de');app.dispatch('level:C2');assert(el.innerHTML.includes('暂非完整考试课程'));
+console.log('PASS: all 16 language levels route to real original lessons; Japanese N5 resources preserved; German and song-theme exercises with explicit scope.');
