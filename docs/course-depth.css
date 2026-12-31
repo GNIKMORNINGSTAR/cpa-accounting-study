@@ -1,0 +1,17 @@
+/* Textbook chapter illustrations and accounting worksheets. */
+.lesson-depth{font-size:14px;line-height:1.78}
+.lesson-depth h3{font-size:21px;line-height:1.45;color:var(--ink);margin:8px 0 12px}
+.lesson-depth h4{font-size:15px;color:var(--main);margin:16px 0 8px}
+.lesson-depth p{margin:7px 0}
+.lesson-depth ol,.lesson-depth ul{padding-left:1.4em;margin:8px 0 12px}
+.lesson-depth li{margin:6px 0;padding-left:2px}
+.lesson-depth .lesson-understanding{padding:4px 2px;margin:12px 0}
+.lesson-depth .lesson-case{margin:14px 0}
+.lesson-depth .lesson-table-wrap caption{text-align:left;font-weight:700;padding:9px 11px;background:var(--surface2)}
+.lesson-depth .lesson-table-wrap th:nth-child(2),.lesson-depth .lesson-table-wrap th:nth-child(3),.lesson-depth .lesson-table-wrap td:nth-child(2),.lesson-depth .lesson-table-wrap td:nth-child(3){text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.lesson-depth .lesson-table-wrap td:first-child{min-width:120px}
+.lesson-depth .lesson-table-wrap tr:last-child td{border-bottom:0}
+.lesson-depth a{color:var(--main);overflow-wrap:anywhere}
+.lesson-depth details{margin:10px 0}
+.lesson-depth details summary{color:var(--main);font-weight:700;cursor:pointer}
+@media(max-width:600px){.lesson-depth h3{font-size:18px}.lesson-depth h4{font-size:14px}.lesson-depth .lesson-table-wrap th,.lesson-depth .lesson-table-wrap td{font-size:12px;padding:7px 8px}}

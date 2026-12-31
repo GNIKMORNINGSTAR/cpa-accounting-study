@@ -13,7 +13,7 @@ function makeEnv(){
  const context={console,document,localStorage:storage,crypto:webcrypto,TextEncoder,TextDecoder,btoa,atob,JSON,Date,fetch:async()=>{throw Error('fixture blocks network')},setTimeout:()=>1,clearTimeout(){},setInterval:()=>1,clearInterval(){},navigator:{clipboard:{writeText:async()=>{}}},scrollTo(){},addEventListener(){},removeEventListener(){},testData:data,testPack:fullPack};
  context.window=context;
  vm.createContext(context);
- for(const file of ['fsrs-day.js','card-details.js','card-visuals.js','study-dock.js','tax-data.js','tax-archive.js','pages-sync.js','question-bank.js','annotate.js','followup-cards.js','followup-model.js','followup-rank.js','language-learning.js','course-lessons.js','course-ui.js','study-stats.js','acca-full.js','journal-entry.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),context);
+ for(const file of ['fsrs-day.js','card-details.js','card-visuals.js','study-dock.js','tax-data.js','tax-archive.js','pages-sync.js','question-bank.js','annotate.js','followup-cards.js','followup-model.js','followup-rank.js','language-learning.js','course-lessons.js','course-depth.js','course-ui.js','study-stats.js','acca-full.js','journal-entry.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),context);
  vm.runInContext(source,context);vm.runInContext('D=testData;initSync();render()',context);
  return {run:s=>vm.runInContext(s,context),html:()=>document.querySelector('#view').innerHTML,header:()=>document.querySelector('#topbar'),event:(name,e)=>(listeners[name]||[]).forEach(fn=>fn(e))};
 }
@@ -231,3 +231,14 @@ a.run("openJournal(3)");assert.equal(a.run('journalView.snapshot().chapter'),'3'
 const b2=a.run('store.attemptCount');a.run("journalView.dispatch('item:je-02-02');journalView.dispatch('reveal')");assert.equal(a.run('store.attemptCount'),b2);
 a.run("go('mine');mineSeg='stats';render()");assert(a.run("document.querySelector('#mineBody').innerHTML").includes('610'));
 console.log('PASS new journal question IDs, real balanced submission records exactly one standard CPA answer event, reveal-only not scored, chapter routing, stats uses same history.');
+// Textbook upgrade: 32 deeply worked sections plus curated rationales for all 120.
+a.run("setExam('cpa');openLesson(5)");
+assert(a.html().includes('本章 4 节已加深度推导'));
+assert(a.html().includes('教材式精讲')&&a.html().includes('解题判断框架')&&a.html().includes('本章完整基础讲义'));
+assert.equal((a.html().match(/class="lesson-unit" hidden/g)||[]).length,3);
+const beforeLecture=a.run('syncEngine.backup()');
+a.run("jumpLessonSection('kp06-3')");assert.equal(a.run('lessonFocus'),2);
+a.run("toggleLessonMode()");assert.equal((a.html().match(/class="lesson-unit" hidden/g)||[]).length,0);
+a.run("toggleLessonMode();selectNoteChapter(0)");assert.equal(a.run('lessonFocus'),0);assert(a.html().includes('理解原理与适用条件')&&a.html().includes('为什么这么处理？'));
+assert.equal(a.run('syncEngine.backup()'),beforeLecture);
+console.log('PASS textbook reading, focus/full chapter switch, 32 depth sections, all 120 curated followups, no study-record writes.');

@@ -1,10 +1,10 @@
 /* CPA Pages offline app shell only. No learning records, token or private API caching. */
 'use strict';
 const CACHE_PREFIX='cpa-accounting-study-shell-';
-const CACHE=CACHE_PREFIX+'20261231-pwa-v16-cache-recovery';
+const CACHE=CACHE_PREFIX+'20270101-pwa-v17-textbook-lessons';
 const ROOT=new URL(self.registration.scope);
 const FILES=['index.html','data.json','fsrs-day.js','card-details.js','card-visuals.js','study-dock.js','tax-data.js','tax-archive.js','pages-sync.js','question-bank.js','annotate.js',
-  'annotate.css','followup-cards.js','followup-model.js','followup-rank.js','logo.svg','apple-touch-icon.png','manifest.webmanifest','icon-192.png','icon-512.png','pwa.js','language-learning.js','language-learning.css','course-lessons.js','course-ui.js','course-ui.css','study-stats.js','study-stats.css','acca-full.js','acca-bank-pack.js','mobile-compact.css','journal-entry.js','journal-entry.css'];
+  'annotate.css','followup-cards.js','followup-model.js','followup-rank.js','logo.svg','apple-touch-icon.png','manifest.webmanifest','icon-192.png','icon-512.png','pwa.js','language-learning.js','language-learning.css','course-lessons.js','course-ui.js','course-ui.css','study-stats.js','study-stats.css','acca-full.js','acca-bank-pack.js','mobile-compact.css','journal-entry.js','journal-entry.css','course-depth.js','course-depth.css'];
 const url=f=>new URL(f,ROOT).href;
 const key=f=>url(f);
 const DATA='data.json';
@@ -26,7 +26,7 @@ async function install(){
  const accaPack=await cache.match(key('acca-bank-pack.js'));
  const packText=await accaPack?.text();if(typeof packText!=='string'||packText.length<300000||!/^\s*\/\*/.test(packText)||!packText.includes('window.CPAAccaPack='))throw Error('incomplete ACCA pack');
  if(!await verifyReady())throw Error('incomplete offline shell');
- // One-time migration from older waiting workers: do not reload any open page.
+ // Activate only a completely verified shell; do not reload any open page.
  // All static resources are verified and the learning ledger is untouched.
  // Activation lets a normal reload use the complete new shell even if other tabs remain open.
  await self.skipWaiting();

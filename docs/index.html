@@ -7,7 +7,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#7F1D2D">
-<meta name="study-build" content="v16">
+<meta name="study-build" content="v17">
 <meta name="description" content="学习空间：CPA《会计》今日队列、学习队列、复习队列、课程、错题本、记忆卡、知识点、笔记、ACCA">
 <style>
 :root{
@@ -266,9 +266,9 @@ pre.note{white-space:pre-wrap;overflow-wrap:anywhere;font-family:inherit;line-he
 #studyDock .qfoot .btn{min-height:44px}
 #view{padding-bottom:calc(110px + var(--study-controls-space,0px))}
 @media(max-width:480px){#studyDock{width:calc(100% - 16px);padding:6px 8px;border-radius:12px}#studyDock .rate button,#studyDock .cloze-rate button{border-radius:10px}}
-</style><link rel="stylesheet" href="annotate.css"><link rel="stylesheet" href="language-learning.css"><link rel="stylesheet" href="course-ui.css"><link rel="stylesheet" href="study-stats.css"><link rel="stylesheet" href="mobile-compact.css"><link rel="stylesheet" href="journal-entry.css"></head><body>
+</style><link rel="stylesheet" href="annotate.css"><link rel="stylesheet" href="language-learning.css"><link rel="stylesheet" href="course-ui.css"><link rel="stylesheet" href="course-depth.css"><link rel="stylesheet" href="study-stats.css"><link rel="stylesheet" href="mobile-compact.css"><link rel="stylesheet" href="journal-entry.css"></head><body>
 <header class="topbar"><div class="topbar-in" id="topbar"></div></header>
-<div class="offline-banner" aria-live="polite"><div class="offline-line"><span class="offline-label" id="offline-label">正在检查离线包…</span><span class="muted small" style="font-size:10px">v16</span><button class="offline-action" id="offline-action" type="button">准备离线</button></div><div class="offline-help" id="offline-help" hidden><span id="offline-detail"></span></div></div>
+<div class="offline-banner" aria-live="polite"><div class="offline-line"><span class="offline-label" id="offline-label">正在检查离线包…</span><span class="muted small" style="font-size:10px">v17</span><button class="offline-action" id="offline-action" type="button">准备离线</button></div><div class="offline-help" id="offline-help" hidden><span id="offline-detail"></span></div></div>
 <div class="wrap" id="view"><div class="empty">加载题库中…</div></div>
 <div id="studyDock" role="region" aria-label="固定学习操作" hidden></div>
 <nav class="bottomnav" id="bottomNav"></nav>
@@ -288,6 +288,7 @@ pre.note{white-space:pre-wrap;overflow-wrap:anywhere;font-family:inherit;line-he
 <script src="followup-rank.js"></script>
 <script src="language-learning.js"></script>
 <script src="course-lessons.js"></script>
+<script src="course-depth.js"></script>
 <script src="course-ui.js"></script>
 <script src="study-stats.js"></script>
 <script src="acca-full.js"></script>
@@ -302,7 +303,7 @@ let reviewSeg='queue', mineSeg='stats', courseSub=null;
 let queue=[],qi=0,mode='',cur=null,sel=new Set(),revealed=false,recorded=false,sessionRight=0,sessionDone=0,queueKind='';
 let reviewItems=[],reviewIdx=0,reviewRevealed=false,reviewRunning=false;
 let cardList=[],cardIdx=0,cardFlipped=false,cardKw='',cardKind='',cardChapter='',cardDueOnly=true;
-let noteCh=0,noteLayer='guide',noteKw='';
+let noteCh=0,noteLayer='guide',noteKw='',lessonFocus=0,lessonMode='single';
 let kpKw='',kpLevel='',wrongKw='',wrongType='';
 let prac={ch:'',type:'',diff:'',count:15};
 let chartDays=7, statRange=30,statChapter="",statScope="";
@@ -490,7 +491,7 @@ function lessonEntry(){
 }
 function openLesson(i){
  if(!D.notes?.chapters?.[i]){toast('本章讲义暂无内容');return}
- noteCh=i;noteLayer='guide';noteKw='';goCourse('notes');
+ noteCh=i;noteLayer='guide';noteKw='';lessonFocus=0;goCourse('notes');
 }
 function continueLesson(){
  const ch=nextChapter()?.ch;
@@ -1046,14 +1047,16 @@ function practiceSection(id){
  if(!qs.length){toast('本节暂无练习题');return;}
  startQueue(qs,k.title+' · 本节练习');
 }
-function selectNoteChapter(i){noteCh=i;noteLayer='guide';noteKw='';renderNotes();window.scrollTo({top:0})}
-function jumpLessonSection(id){if(!/^kp\d{2}-\d+$/.test(id))return;const target=document.querySelector('#lesson-'+id);target?.scrollIntoView({behavior:'smooth',block:'start'})}
+function selectNoteChapter(i){noteCh=i;noteLayer='guide';noteKw='';lessonFocus=0;renderNotes();window.scrollTo({top:0})}
+function jumpLessonSection(id){if(!/^kp\d{2}-\d+$/.test(id))return;const current=D.knowledgePoints.filter(k=>k.chapter===D.notes.chapters[noteCh].chapter),idx=current.findIndex(k=>k.id===id);if(idx<0)return;if(lessonFocus!==idx){lessonFocus=idx;renderNotes()}const target=document.querySelector('#lesson-'+id);target?.scrollIntoView({behavior:'smooth',block:'start'})}
+function moveLessonSection(delta){const current=D.knowledgePoints.filter(k=>k.chapter===D.notes.chapters[noteCh].chapter),idx=Math.max(0,Math.min(current.length-1,lessonFocus+delta));if(current[idx])jumpLessonSection(current[idx].id)}
+function toggleLessonMode(){lessonMode=lessonMode==='single'?'all':'single';renderNotes()}
 function showLessonHit(i,id){
- noteCh=i;noteLayer='guide';noteKw='';renderNotes();jumpLessonSection(id);
+ noteCh=i;noteLayer='guide';noteKw='';lessonFocus=0;renderNotes();jumpLessonSection(id);
 }
 function renderNotes(){
  if(!D.notes||!D.notes.chapters){$('#view').innerHTML='<div class="card empty">暂无笔记数据。</div>';return}
- const layers=[['guide','分节精讲'],['index','考试大纲'],['basic','基础讲义'],['advanced','进阶讲义'],['hard','难点讲义']];
+ const layers=[['guide','教材精讲'],['index','考试大纲'],['basic','基础讲义'],['advanced','进阶讲义'],['hard','难点讲义']];
  const c=D.notes.chapters[noteCh];
  const kp=D.knowledgePoints.filter(k=>k.chapter===c.chapter);
  const cases=window.CPACourseLessons||{};
@@ -1064,7 +1067,7 @@ function renderNotes(){
   const hits=[];
   D.notes.chapters.forEach((x,i)=>{
    for(const k of D.knowledgePoints.filter(k=>k.chapter===x.chapter)){
-    const e=cases[k.id]||{},t=[k.title,k.summary,k.extension,e.rule,e.trap,e.scenario,e.solution].filter(Boolean).join(' · ');
+    const e=cases[k.id]||{},depth=window.CPACourseDepth?.get?.(k.id),cards=(window.CPAFollowupCards?.cards||[]).filter(c=>c.kpIds.includes(k.id)),t=[k.title,k.summary,k.extension,e.rule,e.trap,e.scenario,e.solution,depth?JSON.stringify(depth):'',...cards.flatMap(c=>[c.question,c.answer,c.why,c.example])].filter(Boolean).join(' · ');
     const idx=t.indexOf(noteKw);if(idx>=0)hits.push({i,k:'guide',id:k.id,snip:t.slice(Math.max(0,idx-25),idx+70)});
    }
    for(const [k] of layers.slice(1)){
@@ -1080,9 +1083,14 @@ function renderNotes(){
  let main='';
  if(noteLayer==='guide'){
   const title='本章核心考点（'+kp.length+'）';
-  main=`<div class="lesson-overview"><h2>${title}</h2><p class="muted">按小节学习 · 重点难点标色 · 每节原创案例与练习</p>${legend}
-  <div class="lesson-toc">${kp.map((k,i)=>`<button onclick="jumpLessonSection('${k.id}')"><span class="lesson-label ${k.level==='normal'?'':k.level}">${String(i+1).padStart(2,'0')}</span><span>${esc(k.title)}</span></button>`).join('')}</div></div>
-  ${kp.map((k,i)=>ui.sectionHTML(k,i,cases[k.id],D.questions.filter(q=>q.kpId===k.id).length,cardVisualHTML({key:lessonVisualMap[k.id]}))).join('')}`;
+  lessonFocus=Math.max(0,Math.min(lessonFocus,kp.length-1));
+  const bundle=window.CPAFollowupCards,chapterDeep=kp.filter(k=>window.CPACourseDepth?.get?.(k.id)).length;
+  const focusNav=`<div class="lesson-focus-nav"><button class="btn ghost" ${lessonFocus===0?'disabled':''} onclick="moveLessonSection(-1)">‹ 上一节</button><span>第 ${lessonFocus+1} / ${kp.length} 节</span><button class="btn ghost" ${lessonFocus===kp.length-1?'disabled':''} onclick="moveLessonSection(1)">下一节 ›</button></div>`;
+  main=`<div class="lesson-overview"><div class="lesson-mode-head"><h2>${title}</h2><button class="btn ghost" onclick="toggleLessonMode()">${lessonMode==='single'?'展开全章':'逐节阅读'}</button></div><p class="muted">${chapterDeep?'本章 '+chapterDeep+' 节已加深度推导 · ':''}理解原理 → 对比条件 → 案例 → 练习 · 重点/难点标色</p>${legend}
+  <div class="lesson-toc">${kp.map((k,i)=>`<button class="${i===lessonFocus?'selected':''}" aria-pressed="${i===lessonFocus}" onclick="jumpLessonSection('${k.id}')"><span class="lesson-label ${k.level==='normal'?'':k.level}">${String(i+1).padStart(2,'0')}</span><span>${esc(k.title)}${window.CPACourseDepth?.get?.(k.id)?'<small class="lesson-depth-tag">深度精讲</small>':''}</span></button>`).join('')}</div></div>
+  ${kp.map((k,i)=>`<div class="lesson-unit" ${lessonMode==='single'&&i!==lessonFocus?'hidden':''}>${ui.sectionHTML(k,i,cases[k.id],D.questions.filter(q=>q.kpId===k.id).length,cardVisualHTML({key:lessonVisualMap[k.id]}),{bundle,depthHTML:window.CPACourseDepth?.sectionHTML?.(k.id)||'',journal:D.questions.some(q=>q.kpId===k.id&&q.journalEntry)})}</div>`).join('')}
+  ${lessonMode==='single'?focusNav:''}
+  <details class="card lesson-full-source"><summary><b>本章完整基础讲义</b><span class="muted small">开源参考 · 深入阅读</span></summary><div class="lesson-rich">${ui.richNote(c.layers?.basic||'（暂无）')}</div><p class="muted small">来源：${esc(D.notes.source||'')} · ${esc(D.notes.license||'')}。保留原文，准则口径以财政部及适用考试大纲为准。</p></details>`;
  }else{
   const raw=(c.layers&&c.layers[noteLayer])||'（本层暂无内容）';
   main=`<div class="card lesson-reader" style="margin:16px 0"><div class="lesson-rich">${ui?ui.richNote(raw):'<pre class="note">'+esc(raw)+'</pre>'}</div>
@@ -1144,7 +1152,7 @@ function gradeJournal(result){
 function renderJournalEntry(){
  if(!window.CPAJournalEntry){$('#view').innerHTML='<div class="card empty"><b>分录模块暂未加载</b><p>请联网加载新版离线包。</p><button class="btn outline" onclick="goCourse(null)">返回课程</button></div>';return}
  if(journalView){journalView.refresh();return}
- journalView=window.CPAJournalEntry.mount($('#view'),{initialWrongIds:D.questions.filter(q=>q.journalEntry&&store.done[q.id]===false).map(q=>q.id),onBack:()=>goCourse(null),onCourse:(chapter,kpId)=>{noteCh=chapter-1;noteLayer='guide';noteKw='';goCourse('notes');jumpLessonSection(kpId)},onNavigate:()=>window.scrollTo({top:0}),onGrade:gradeJournal});
+ journalView=window.CPAJournalEntry.mount($('#view'),{initialWrongIds:D.questions.filter(q=>q.journalEntry&&store.done[q.id]===false).map(q=>q.id),onBack:()=>goCourse(null),onCourse:(chapter,kpId)=>{noteCh=chapter-1;noteLayer='guide';noteKw='';lessonFocus=0;goCourse('notes');jumpLessonSection(kpId)},onNavigate:()=>window.scrollTo({top:0}),onGrade:gradeJournal});
 }
 function openJournal(chapter){
  if(studyScope()!=='cpa-accounting'){setExam('cpa');setSubject('会计')}

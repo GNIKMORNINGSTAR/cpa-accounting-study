@@ -6,10 +6,10 @@
 (function(){
 'use strict';
 const state=document.getElementById('state'),apply=document.getElementById('apply'),retry=document.getElementById('retry');
-const required='v16-cache-recovery';
+const required=17;
 let reg=null,readyWorker=null,checking=false;
 function status(msg){state.textContent=msg;}
-function verified(item){return !!item&&item.ready===true&&String(item.version).includes(required)}
+function verified(item){return !!item&&item.ready===true&&Number(String(item.version).match(/-v(\d+)-/)?.[1]||0)>=required}
 function checkWorker(worker){if(!worker)return Promise.resolve(null);return new Promise(resolve=>{const ch=new MessageChannel();const timeout=setTimeout(()=>{ch.port1.close();resolve(null)},3000);ch.port1.onmessage=e=>{clearTimeout(timeout);ch.port1.close();resolve(e.data)};try{worker.postMessage({type:'CPA_OFFLINE_STATUS'},[ch.port2])}catch{clearTimeout(timeout);resolve(null)}})}
 function go(){location.replace('./?v=cache-recovery')}
 async function check(){
@@ -24,7 +24,7 @@ async function check(){
    const waitingInfo=await checkWorker(wait);
    if(wait&&verified(waitingInfo)){readyWorker=wait;status('新版离线包已完整验证：'+waitingInfo.version+'。点击按钮，安全切换。');apply.textContent='立即切换新版';apply.disabled=false;return}
    const activeInfo=await checkWorker(active);
-   if(active&&verified(activeInfo)){status('新版已处于启用状态：'+activeInfo.version+'。点击进入学习空间。');apply.textContent='打开新版学习空间';apply.disabled=false;readyWorker=null;return}
+   if(active&&verified(activeInfo)&&!reg.installing){status('新版已处于启用状态：'+activeInfo.version+'。点击进入学习空间。');apply.textContent='打开新版学习空间';apply.disabled=false;readyWorker=null;return}
    await new Promise(resolve=>setTimeout(resolve,1000));
  }
  throw Error('新版尚未下载完成，可能是网络较慢。请重新检测；旧版记录保持不变。');

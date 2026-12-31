@@ -1,17 +1,17 @@
 /* PWA readiness reflects a controlled page plus verified cached resources. */
 (()=>{
  'use strict';
- let registration=null,ready=false,pendingInstall=null,checking=false,preparing=false,error='',waiting=false,applying=false;
+ let registration=null,ready=false,pendingInstall=null,checking=false,preparing=false,error='',waiting=false,applying=false,newerActive=false;
  const $=s=>document.querySelector(s);
  function paint(){
   const label=$('#offline-label'),button=$('#offline-action'),details=$('#offline-detail');
   if(!label||!button)return;
   const online=navigator.onLine;
-  label.textContent=applying?'正在切换新版…':waiting?'新版离线包已下载':ready?(online?'离线包已就绪':'离线学习中'):(preparing?'正在准备离线包…':online?'离线包尚未就绪':'尚无完整离线包');
+  label.textContent=applying?'正在切换新版…':newerActive?'新版已启用':waiting?'新版离线包已下载':ready?(online?'离线包已就绪':'离线学习中'):(preparing?'正在准备离线包…':online?'离线包尚未就绪':'尚无完整离线包');
   label.classList.toggle('ready',ready);
-  button.textContent=applying?'更新中…':waiting?'更新新版':pendingInstall?'安装应用':ready?'离线使用说明':'准备离线';
+  button.textContent=applying?'更新中…':newerActive?'刷新新版':waiting?'更新新版':pendingInstall?'安装应用':ready?'离线使用说明':'准备离线';
   button.disabled=applying;
-  if(details)details.textContent=error||(waiting?'新版资源已验证。退出当前练习后点「更新新版」；不需要清理缓存或重输同步码。':'首次联网等待离线包就绪；随后可关闭网页再断网打开。Windows 浏览器菜单可安装应用；iPhone 请用 Safari 分享菜单「添加到主屏幕」，从主屏幕首次打开时联网准备、检查同步。');
+  if(details)details.textContent=error||(newerActive?'新版已启用，请在退出当前练习后刷新。':waiting?'新版资源已验证。退出当前练习后点「更新新版」；不需要清理缓存或重输同步码。':'首次联网等待离线包就绪；随后可关闭网页再断网打开。Windows 浏览器菜单可安装应用；iPhone 请用 Safari 分享菜单「添加到主屏幕」，从主屏幕首次打开时联网准备、检查同步。');
  }
  async function status(){
   if(checking)return;
@@ -25,6 +25,8 @@
     sw.postMessage({type:'CPA_OFFLINE_STATUS'},[ch.port2]);
    });
    ready=result?.ready===true;
+   const appVersion=Number(document.querySelector('meta[name=study-build]')?.content?.match(/v(\d+)/)?.[1]||0),workerVersion=Number(String(result?.version||'').match(/-v(\d+)-/)?.[1]||0);
+   newerActive=ready&&appVersion>0&&workerVersion>appVersion;
    if(ready){preparing=false;error=''}
   }catch{ready=false}finally{checking=false;paint()}
  }
@@ -59,6 +61,7 @@
   const button=$('#offline-action'),help=$('#offline-help');if(!button)return;
   button.addEventListener('click',async()=>{
    if(applying)return;
+   if(newerActive){if(window.CPAAppCanReload&&!window.CPAAppCanReload()){error='请先完成或退出当前学习，再刷新。';if(help)help.hidden=false;paint();return}window.location.reload();return}
    if(waiting){
     if(window.CPAAppCanReload&&!window.CPAAppCanReload()){error='请先完成或退出当前学习，再更新。学习进度会保留。';if(help)help.hidden=false;paint();return}
     if(!registration?.waiting){waiting=false;paint();return}
