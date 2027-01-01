@@ -7,7 +7,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#7F1D2D">
-<meta name="study-build" content="v26">
+<meta name="study-build" content="v27">
 <meta name="description" content="学习空间：CPA《会计》今日队列、学习队列、复习队列、课程、错题本、记忆卡、知识点、笔记、ACCA">
 <style>
 :root{
@@ -268,7 +268,7 @@ pre.note{white-space:pre-wrap;overflow-wrap:anywhere;font-family:inherit;line-he
 @media(max-width:480px){#studyDock{width:calc(100% - 16px);padding:6px 8px;border-radius:12px}#studyDock .rate button,#studyDock .cloze-rate button{border-radius:10px}}
 </style><link rel="stylesheet" href="annotate.css"><link rel="stylesheet" href="language-learning.css"><link rel="stylesheet" href="language-vocab.css"><link rel="stylesheet" href="course-ui.css"><link rel="stylesheet" href="course-depth.css"><link rel="stylesheet" href="study-stats.css"><link rel="stylesheet" href="mobile-compact.css"><link rel="stylesheet" href="journal-entry.css"></head><body>
 <header class="topbar"><div class="topbar-in" id="topbar"></div></header>
-<div class="offline-banner" aria-live="polite"><div class="offline-line"><span class="offline-label" id="offline-label">正在检查离线包…</span><span class="muted small" style="font-size:10px">v26</span><button class="offline-action" id="offline-action" type="button">准备离线</button></div><div class="offline-help" id="offline-help" hidden><span id="offline-detail"></span></div></div>
+<div class="offline-banner" aria-live="polite"><div class="offline-line"><span class="offline-label" id="offline-label">正在检查离线包…</span><span class="muted small" style="font-size:10px">v27</span><button class="offline-action" id="offline-action" type="button">准备离线</button></div><div class="offline-help" id="offline-help" hidden><span id="offline-detail"></span></div></div>
 <div class="wrap" id="view"><div class="empty">加载题库中…</div></div>
 <div id="studyDock" role="region" aria-label="固定学习操作" hidden></div>
 <nav class="bottomnav" id="bottomNav"></nav>
@@ -636,13 +636,17 @@ function startPractice(){
  qs=[...qs].sort(()=>Math.random()-.5).slice(0,prac.count);
  startQueue(qs,'专项练习');
 }
-const advancedQs=()=>D.questions.filter(q=>q.id.startsWith('adv26-'));
+const advancedQs=()=>D.questions.filter(q=>q.id.startsWith('adv26-')||q.id.startsWith('cpa-accounting-q-adv'));
+let advancedPage=0;
+const moveAdvancedPage=n=>{advancedPage=n;renderAdvanced();window.scrollTo(0,0)};
 function renderAdvanced(){
- const qs=advancedQs(),done=qs.filter(q=>q.id in store.done).length;
+ const qs=advancedQs(),done=qs.filter(q=>q.id in store.done).length,pageSize=12,pages=Math.max(1,Math.ceil(qs.length/pageSize));
+ advancedPage=Math.max(0,Math.min(advancedPage,pages-1));const offset=advancedPage*pageSize;
  $('#view').innerHTML=`<div class="row"><h1>高阶挑战</h1><span class="spacer"></span><button class="btn ghost" onclick="goCourse(null)">返回课程</button></div>
  <p class="muted">原创高难强化 · 多条件推理、分步计算与会计处理。难度为设计目标，需以实际作答效果校准，不冒充真题。</p>
  <div class="card"><div class="row"><b>${done}/${qs.length} 已作答</b><span class="spacer"></span><button class="btn" onclick="startQueue(advancedQs(),'高阶挑战')">开始全部</button></div><div class="bar" style="margin-top:12px"><i style="width:${qs.length?done/qs.length*100:0}%"></i></div></div>
- <div class="section ch-grid">${qs.map((q,i)=>'<button class="ch-card" onclick="startQueue([advancedQs()['+i+']],'+"'高阶挑战'"+')"><div class="top"><span class="ch-no">'+(i+1)+'</span><b>'+esc(q.topic)+'</b></div><p class="small muted">'+esc(q.chapter)+' · '+esc(typeName[q.type])+' · '+(q.id in store.done?(store.done[q.id]?'已答对':'待复练'):'未作答')+'</p></button>').join('')}</div>`;
+ <div class="section ch-grid">${qs.slice(offset,offset+pageSize).map((q,i)=>'<button class="ch-card" onclick="startQueue([advancedQs()['+(offset+i)+']],'+"'高阶挑战'"+')"><div class="top"><span class="ch-no">'+(offset+i+1)+'</span><b>'+esc(q.topic)+'</b></div><p class="small muted">'+esc(q.chapter)+' · '+esc(typeName[q.type])+' · '+(q.id in store.done?(store.done[q.id]?'已答对':'待复练'):'未作答')+'</p></button>').join('')}</div>
+ <div class="row qb-pager"><button class="btn outline" onclick="moveAdvancedPage(advancedPage-1)" ${advancedPage===0?'disabled':''}>上一页</button><span class="muted small">第 ${advancedPage+1} / ${pages} 页 · ${qs.length} 题</span><button class="btn outline" onclick="moveAdvancedPage(advancedPage+1)" ${advancedPage+1>=pages?'disabled':''}>下一页</button></div>`;
 }
 function startRandomSet(){
  const hard=D.questions.filter(q=>q.difficulty>=2);
@@ -1243,7 +1247,7 @@ function refreshStudyApp(){
 function renderSettings(){
  $('#mineBody').innerHTML=`
   <div class="card">
-   <h3>应用更新 <span class="muted small">v26</span></h3>
+   <h3>应用更新 <span class="muted small">v27</span></h3>
    <p class="muted small">iPhone 主屏幕和电脑均可从这里检查、刷新到最新版。已保存的学习记录及已记住的同步配置不受影响；语言课程本次会话进度会在刷新后重置；快速背词的本机复习记录保留。</p>
    <button class="btn" type="button" onclick="refreshStudyApp()">刷新／检查更新</button>
   </div>
