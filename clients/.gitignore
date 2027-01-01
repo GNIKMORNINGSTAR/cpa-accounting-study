@@ -1,1 +1,6 @@
 /dist/
+
+/*/build/
+**/xcuserdata/
+**/DerivedData/
+**/__pycache__/
