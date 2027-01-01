@@ -1482,6 +1482,48 @@ SOFTWARE.
  ])
  ];
 
+ // Original history overview. References are official cultural and education institutions.
+ const JA_SCRIPT_HISTORY=[
+ {id:'early',period:'古代 · 文字传入',title:'汉字与东亚文化交流',body:'日本在古代通过东亚交流逐步学习汉字，朝鲜半岛是重要传播渠道之一。早期以汉文书写公文、宗教文献和历史，后来逐渐探索用汉字记录日语本身。口语和书写体系并不是同一起源。',sample:'汉字 / 漢字（かんじ）',source:'日本国立历史民俗博物馆',url:'https://www.rekihaku.ac.jp/kids/schedule/special/o141015.html'},
+ {id:'manyogana',period:'奈良时代 · 8世纪',title:'万叶假名：借汉字的音来写日语',body:'日本人并不只使用汉字的意思，也可以取汉字的读音记录日语词句。《万叶集》是观察这种表记方式的重要文献。同一个日语音节早期可能有不同的汉字写法。',sample:'万葉仮名（まんようがな）',source:'日本国立国会图书馆',url:'https://dl.ndl.go.jp/view/download/digidepo_11423573_po_geppo2001.pdf?contentNo=1'},
+ {id:'kana',period:'平安时代 · 逐渐发展',title:'平假名与片假名',body:'平假名与汉字草写传统密切相关，片假名则常由汉字的一部分形成。它们帮助书写日本语的语尾、助词与语音。现代日语由汉字与假名共同构成，表记方式不能只靠汉字解释。',sample:'安 → あ ／ 阿的一部分 → ア',source:'日本国立历史民俗博物馆',url:'https://www.rekihaku.ac.jp/kids/schedule/special/o141015.html'},
+ {id:'modern',period:'明治时期至战前',title:'教育、印刷与用字整理',body:'普及教育和印刷出版推动日本讨论哪些字应当共同使用、哪些字形更易读写。战前已陆续提出整理方案，二战后才大规模以政府告示实行。新字体并非1949年突然凭空创造，不少来自既有略字或书写习惯。',sample:'舊 / 旧',source:'国立国会图书馆 · 汉字表沿革',url:'https://ndlsearch.ndl.go.jp/rnavi/humanities/post_576'},
+ {id:'reform',period:'1946–1949 · 战后改革',title:'当用汉字与字体表',body:'1946年的当用汉字表涉及一般使用范围，1949年公布当用汉字字体表，通过统一异体、采用略体、整理点画等方式降低书写与学习难度。学校、出版与行政使用逐渐统一。',sample:'廣 → 広 ／ 縣 → 県 ／ 國 → 国',source:'日本文化厅 · 当用汉字字体表',url:'https://www.bunka.go.jp/kokugo_nihongo/sisaku/joho/joho/kakuki/syusen/tosin05/index.html'},
+ {id:'china',period:'1956年以后 · 中日独立整理',title:'同源汉字，不同简化路径',body:'中国于1956年公布汉字简化方案，并于1964年公布简化字总表。与日本的用字整理不同，中国现代简化字有自己的偏旁和字形规则。日本保留的鳥、島等，在中国可写鸟、岛；两套标准都包含历史上已有的简略形式。',sample:'鳥 → 中国鸟，日本鳥 ／ 廣 → 中国广，日本広',source:'中国教育部 · 语言文字工作回顾',url:'https://www.moe.gov.cn/jyb_zzjg/moe_187/moe_410/moe_458/tnull_17118.html'},
+ {id:'joyo',period:'1981 / 2010 · 现代日文',title:'常用汉字表与字形差异',body:'1981年常用汉字表取代当用汉字表；2010年改订为2136字，供一般社会用字参考。标准不是所有汉字的封闭清单，专门领域和人名等仍有其他字。不同印刷字体也可有轻微点画差异，不能将字体设计差异误判为错字。',sample:'沖縄（おきなわ）／広島（ひろしま）',source:'日本文化厅 · 2010常用汉字表',url:'https://www.bunka.go.jp/kokugo_nihongo/sisaku/joho/joho/kijun/naikaku/kanji/index.html'}
+ ];
+ const JA_SCRIPT_HISTORY_QUIZ=[
+ q('日本早期万叶假名的核心特点是什么？','借汉字的读音记录日语',['用现代罗马字书写','完全不用汉字','通过现代简体中文翻译日语'],'万叶假名借用汉字音或相关读法来表示日语语音。'),
+ q('「あ」与汉字的关系，下列哪项更合理？','与汉字安的草写传统有关',['对应英文字母A的形状','由现代简体字发明','是汉字廣的简写'],'平假名的形成与汉字草写传统密切相关，あ常用安解释其字源。'),
+ q('1949年日本公布的是什么？','当用汉字字体表',['1956年中国汉字简化方案','2010年常用汉字表','第一本万叶集'],'1949年字体表统一和整理现代通用字形，1946年当用汉字表先于它。'),
+ q('现代日语的「広」和中文的「广」为何都存在？','中日分别选择了不同的简化形式',['地图随意拼写','日本完全照搬中国1956年方案','中文和日语共享同一套字体标准'],'中日分别整理现代汉字，传统廣对应广与広。'),
+ q('2010年日本常用汉字表的字数是？','2136字',['46字','1956字','所有日语汉字总数'],'2010年常用汉字表收2136字，是一般社会用字参考，并非所有日本汉字。'),
+ q('鸟取县在现代日文中标准写法是？','鳥取県',['鸟取县','鳥取縣','鸟取県'],'鳥保留传统字形，県是日本现代通用字体，完整写法鳥取県。'),
+ q('现代日语中「日本語を勉強します」使用了什么？','汉字和平假名共同书写',['纯繁体中文','全部是片假名','只有拉丁字母'],'日本語、勉強是汉字，を、します为平假名。'),
+ q('不同设备的同一个汉字显示点画略异，就一定是错字吗？','不一定，需要区分字体骨架与书体设计差异',['一定错误','必须把所有日文改成简体','日文汉字只能用一种印刷字体'],'文化厅指引区分字形设计差异和字体差异；应按日语语言与本地字体优先呈现。')
+ ].map((item,i)=>({...item,id:'ja-script-history-q'+(i+1)}));
+ const CULTURE_GROUPS=[['all','全部'],['both','中日同简'],['japan','日本有简化'],['preserved','日本沿用传统'],['shared','三栏相同']];
+ const cultureData=()=>globalThis.CPAJaKanjiCulture||{characters:[],words:[]};
+ function cultureQuestions(kind,entries,random=Math.random){
+  const d=cultureData();
+  if(kind==='history')return JA_SCRIPT_HISTORY_QUIZ.slice();
+  const pool=entries|| (kind==='words'?d.words:d.characters);
+  return shuffle(pool,random).slice(0,10).map(x=>{
+   if(kind==='words'){
+    const others=shuffle([...new Set(d.words.map(v=>v.meaning))].filter(v=>v!==x.meaning&&v!==x.trap),random).slice(0,2);
+    return {...q('日语「'+x.word+'（'+x.kana+'）」在本例中的含义是？',x.meaning,[x.trap,...others],x.example+'＝'+x.translation+'。避免按中文「'+x.trap+'」理解。'),id:x.id+'-q',cultureId:x.id};
+   }
+   if(x.group==='shared'){
+    const wrong=shuffle([...new Set(d.characters.map(v=>v.kana))].filter(v=>v!==x.kana),random).slice(0,3);
+    return {...q('日语词「'+x.word+'」的读音是？',x.kana,wrong,x.word+'（'+x.kana+'）＝'+x.meaning+'。相同字形也不代表相同发音。'),id:x.id+'-q',cultureId:x.id}
+   }
+   const wrong=[...new Set([x.cn,x.old])].filter(c=>c!==x.ja);
+   const extra=shuffle([...new Set(d.characters.flatMap(v=>[v.ja,v.cn,v.old]))].filter(c=>c!==x.ja&&!wrong.includes(c)),random);
+   wrong.push(...extra.slice(0,3-wrong.length));
+   return {...q('中文「'+x.cn+'」的现代日语标准对照字形是？',x.ja,wrong,x.note+' 例：'+x.word+'（'+x.kana+'）＝'+x.meaning+'。'),id:x.id+'-q',cultureId:x.id};
+  });
+ }
+
  // Single local speech owner. Animation reflects browser events, not a fake elapsed-time progress bar.
  function createAudioPlayer(onMessage=()=>{}){
   let active=null,serial=0;
@@ -1533,8 +1575,8 @@ SOFTWARE.
  }
  // Data/state stay in JS memory only. No access to the accounting app store, credentials, sync or localStorage.
  function mount(el,opts={}){
-  const state={screen:'catalog',lang:null,level:null,lesson:null,index:0,selected:null,revealed:false,right:0,wrong:[],run:[],roundOptions:[],completed:new Set(),chartGroup:'basic',chartScript:'both',showRomaji:true,kanaSelected:null,vocabGroup:'people',phraseGroup:'greeting',vocabQuery:'',phraseQuery:'',hideMeaning:false,drill:null,audioTexts:[],audioIndex:-1,audioMessage:'',transcriptHint:false,assisted:0,kanjiGroup:'numbers',kanjiSelected:'一',strokeStep:0,strokePlay:false,kanaStrokeScript:'hira',grammarLevel:null,grammarQuery:'',grammarSelected:null};
-  let flashView=null,atlasView=null,atlasState=null;
+  const state={screen:'catalog',lang:null,level:null,lesson:null,index:0,selected:null,revealed:false,right:0,wrong:[],run:[],roundOptions:[],completed:new Set(),chartGroup:'basic',chartScript:'both',showRomaji:true,kanaSelected:null,vocabGroup:'people',phraseGroup:'greeting',vocabQuery:'',phraseQuery:'',hideMeaning:false,drill:null,audioTexts:[],audioIndex:-1,audioMessage:'',transcriptHint:false,assisted:0,kanjiGroup:'numbers',kanjiSelected:'一',strokeStep:0,strokePlay:false,kanaStrokeScript:'hira',grammarLevel:null,grammarQuery:'',grammarSelected:null,cultureTab:'history',cultureGroup:'all',cultureQuery:'',cultureSelected:'広'};
+  let flashView=null,atlasView=null,atlasState=null,worldView=null,worldState=null,worldBack='catalog';
   const audio=createAudioPlayer(message=>{state.audioMessage=message;const target=el.querySelector?.('[data-lg-audio-status]');if(target)target.textContent=message});
   const action=(name,label,cls='btn',extra='')=>'<button type="button" class="'+cls+'" data-la="'+name+'" '+extra+'>'+label+'</button>';
   function overview(){
@@ -1542,13 +1584,16 @@ SOFTWARE.
     const count=allCounts(c);
     return '<article class="card lg-lang '+c.accent+'"><div class="lg-language-icon" aria-hidden="true">'+({en:'EN',ja:'あ',de:'DE'}[id])+'</div><div><span class="badge">'+esc(c.level)+'</span><h2>'+esc(c.name)+' <small>'+esc(c.native)+'</small></h2><p>'+esc(c.description)+'</p><p class="lg-count">'+count.lessons+' 节课程 · '+count.phrases+' 个词句 · '+count.questions+' 道练习</p>'+action('lang:'+id,'进入课程 ›','btn')+'</div></article>'
    }).join('');
-   return '<div class="lg-title">'+(opts.topLevel?'':action('back','‹ 课程','linkbtn'))+'<h1>语言学习</h1><p class="muted">看懂 · 会表达 · 做练习。没有计时器，不影响 CPA / ACCA 统计。</p></div><div class="lg-grid">'+cards+'</div><p class="lg-privacy muted small">本次页面会话内反馈，刷新后重置；不会保存或同步语言作答。课程可离线学习。快速背词的复习进度单独保存在本机。</p><section class="card lg-acca"><h3>专业英语拓展</h3><p class="muted">已有基础后，可以前往独立 ACCA 英文题库学习财务术语。其成绩沿用 ACCA 原有统计。</p>'+action('acca','前往 ACCA 题库','btn outline')+'</section>';
+   return '<div class="lg-title">'+(opts.topLevel?'':action('back','‹ 课程','linkbtn'))+'<h1>语言学习</h1><p class="muted">看懂 · 会表达 · 做练习。没有计时器，不影响 CPA / ACCA 统计。</p></div><div class="lg-grid">'+cards+'</div>'+worldEntry()+'<p class="lg-privacy muted small">本次页面会话内反馈，刷新后重置；不会保存或同步语言作答。课程可离线学习。快速背词的复习进度单独保存在本机。</p><section class="card lg-acca"><h3>专业英语拓展</h3><p class="muted">已有基础后，可以前往独立 ACCA 英文题库学习财务术语。其成绩沿用 ACCA 原有统计。</p>'+action('acca','前往 ACCA 题库','btn outline')+'</section>';
+  }
+  function worldEntry(){
+   return globalThis.CPAWorldAtlas?'<section class="card lg-flash-entry"><div><span class="badge">跨语言文化</span><h3>世界文化地图</h3><p class="muted small">全球国家与地区 · 英国、美国、欧洲等文化探索</p></div>'+action('worldatlas','探索世界 ›','btn outline')+'</section>':'';
   }
   function path(){
    const c=COURSES[state.lang],id=state.lang;
    const level=levelFor(id,state.level),items=c.lessons.filter(l=>level.ids.includes(l.id));
    const count=allCounts({lessons:items});
-   return '<div class="lg-title">'+action('catalog','‹ 语言学习','linkbtn')+'<h1>'+esc(c.name)+'课程 <span class="muted">'+esc(c.native)+'</span></h1><p class="muted">'+count.lessons+' 节 · '+esc(level.label)+' · 可自由选择，不强制打卡。</p></div><div class="lg-levels">'+LEVELS[id].map(x=>action('level:'+x.id,esc(x.label),'btn '+(x.id===level.id?'outline':'ghost'),'aria-pressed="'+(x.id===level.id)+'"')).join('')+'</div><p class="muted small">'+esc(level.note||'当前为原创主题样课，按实际内容逐步扩展。')+' · '+guideLink(id)+'</p>'+flashEntry(id)+(id==='ja'?jaExamEntry(level.id)+(globalThis.CPAJapanAtlas?'<section class="card lg-flash-entry"><div><span class="badge">文化探索</span><h3>日本文化地图</h3><p class="muted small">47都道府县 · 地名、文化与美食</p></div>'+action('atlas','打开地图 ›','btn outline')+'</section>':''):'')+(id==='ja'?(level.id==='N5'?jaHub()+'<h2 class="lg-path-heading">循序课程 · 建议按顺序学习</h2>':'<section class="card lg-flash-entry"><div><h3>'+esc(level.id)+' 听力与读解</h3><p class="muted small">按当前等级的理解能力训练 · 原创起步</p></div>'+action('skills','专项练习 ›','btn outline')+'</section><section class="card lg-flash-entry"><div><h3>'+esc(level.id)+' 语法地图</h3><p class="muted small">易混句型、实例与迁移练习</p></div>'+action('grammar','文法辨析 ›','btn outline')+'</section>' ):'')+pathItems(c,items,id==='ja'&&level.id==='N5');
+   return '<div class="lg-title">'+action('catalog','‹ 语言学习','linkbtn')+'<h1>'+esc(c.name)+'课程 <span class="muted">'+esc(c.native)+'</span></h1><p class="muted">'+count.lessons+' 节 · '+esc(level.label)+' · 可自由选择，不强制打卡。</p></div><div class="lg-levels">'+LEVELS[id].map(x=>action('level:'+x.id,esc(x.label),'btn '+(x.id===level.id?'outline':'ghost'),'aria-pressed="'+(x.id===level.id)+'"')).join('')+'</div><p class="muted small">'+esc(level.note||'当前为原创主题样课，按实际内容逐步扩展。')+' · '+guideLink(id)+'</p>'+flashEntry(id)+(id!=='ja'?worldEntry():'')+(id==='ja'?jaExamEntry(level.id)+(globalThis.CPAJaKanjiCulture?'<section class="card lg-flash-entry"><div><span class="badge">文字文化</span><h3>中日汉字对照</h3><p class="muted small">历史、48字对照、20个易错词</p></div>'+action('kanjiculture','开始探索 ›','btn outline')+'</section>':'')+(globalThis.CPAJapanAtlas?'<section class="card lg-flash-entry"><div><span class="badge">文化探索</span><h3>日本文化地图</h3><p class="muted small">47都道府县 · 地名、文化与美食</p></div>'+action('atlas','打开地图 ›','btn outline')+'</section>':''):'')+(id==='ja'?(level.id==='N5'?jaHub()+'<h2 class="lg-path-heading">循序课程 · 建议按顺序学习</h2>':'<section class="card lg-flash-entry"><div><h3>'+esc(level.id)+' 听力与读解</h3><p class="muted small">按当前等级的理解能力训练 · 原创起步</p></div>'+action('skills','专项练习 ›','btn outline')+'</section><section class="card lg-flash-entry"><div><h3>'+esc(level.id)+' 语法地图</h3><p class="muted small">易混句型、实例与迁移练习</p></div>'+action('grammar','文法辨析 ›','btn outline')+'</section>' ):'')+pathItems(c,items,id==='ja'&&level.id==='N5');
   }
   function pathItems(c,items,grouped){
    const item=(l,j)=>{const i=c.lessons.indexOf(l);return '<button type="button" class="lg-path-item" data-la="lesson:'+i+'"><span class="lg-step">'+(state.completed.has(l.id)?'✓':String(j+1).padStart(2,'0'))+'</span><span class="lg-path-body"><b>'+esc(l.title)+'</b><span>'+esc(l.objective)+'</span><small>'+l.phrases.length+' 个词句 · '+l.questions.length+' 道练习'+(state.completed.has(l.id)?' · 本次已练习':'')+'</small></span><span aria-hidden="true" class="lg-chevron">›</span></button>'};
@@ -1578,7 +1623,7 @@ SOFTWARE.
   function audioStatus(){
    return '<p class="lg-audio-status muted small" data-lg-audio-status role="status">'+esc(state.audioMessage||'听读使用当前设备浏览器的'+(COURSES[state.lang]?.name||'本地')+'本地语音；无可用语音时仍可看文字与读音提示。')+'</p>';
   }
-  const strokePaths=char=>globalThis.CPAJaStrokePaths?.[char]||[];
+  const strokePaths=char=>globalThis.CPAJaStrokePaths?.[char]||globalThis.CPAJaCultureStrokePaths?.[char]||[];
   const kanjiData=()=>globalThis.CPAJaKanjiMeta||[];
   const kanjiGroups=[['numbers','数字'],['time','时间'],['people','人物'],['places','地点'],['nature','自然与形容'],['actions','动作'],['things','物品与描述']];
   function strokePanel(char){
@@ -1591,6 +1636,7 @@ SOFTWARE.
   }
   function currentStrokeChar(){
    if(state.screen==='kanji')return state.kanjiSelected;
+   if(state.screen==='kanjiculture')return state.cultureSelected;
    const k=JA_KANA_BY_H[state.kanaSelected];if(!k||k.kind!=='basic')return '';
    return state.kanaStrokeScript==='kata'?k.k:k.h;
   }
@@ -1635,6 +1681,26 @@ SOFTWARE.
     const count=state.run.filter(q=>q.section===key).length,wrong=state.wrong.filter(q=>q.section===key).length;
     return '<div><span>'+esc(title)+'</span><b>'+(count-wrong)+' / '+count+'</b><div class="bar"><i style="width:'+Math.round((count-wrong)/count*100)+'%"></i></div></div>';
    }).join('')+'</div>';
+  }
+  function cultureEntries(){
+   const d=cultureData(),query=state.cultureQuery.toLowerCase().trim();
+   if(state.cultureTab==='words')return d.words.filter(x=>!query||[x.word,x.kana,x.meaning,x.trap,x.example].join(' ').toLowerCase().includes(query));
+   return d.characters.filter(x=>(state.cultureGroup==='all'||x.group===state.cultureGroup)&&(!query||[x.ja,x.cn,x.old,x.word,x.kana,x.meaning,x.note].join(' ').toLowerCase().includes(query)));
+  }
+  function kanjiculture(){
+   const d=cultureData(),tab=state.cultureTab,head=jaBack('汉字文化 · 漢字の歴史','汉字有共同来源，但中日现代字形和词义各自发展。看懂差异，比机械背字更重要。')+
+   '<div class="lg-switches lg-topic-tabs">'+[['history','历史溯源'],['characters','字形对照'],['words','易混词义']].map(([k,n])=>action('culturetab:'+k,n,'btn '+(k===tab?'outline':'ghost'),'aria-pressed="'+(tab===k)+'"')).join('')+'</div>';
+   if(tab==='history')return head+'<section class="card lg-culture-overview"><h2>一条时间线读懂日语汉字</h2><p>汉字传入 → 万叶假名 → 平、片假名 → 近代用字整理 → 中日独立简化。<br>新字体不是繁体中文，也不是把所有汉字都简化。</p></section><section class="lg-history">'+JA_SCRIPT_HISTORY.map(x=>'<details class="card lg-history-step"><summary><span class="badge">'+esc(x.period)+'</span><b>'+esc(x.title)+'</b><small lang="ja">'+esc(x.sample)+'</small></summary><p>'+esc(x.body)+'</p><a target="_blank" rel="noopener noreferrer" href="'+esc(x.url)+'">'+esc(x.source)+' ↗</a></details>').join('')+'</section><section class="card lg-skill"><h3>汉字史自检</h3><p>区分历史、文字体系和字形标准。</p>'+action('culturequiz:history','开始 8 题','btn full')+'</section>';
+   const entries=cultureEntries();
+   const search='<form class="lg-search" data-lg-search><label for="lg-query">搜索'+(tab==='words'?'词义与读音':'简体、日文、旧字或读音')+'</label><div><input id="lg-query" type="search" autocomplete="off" placeholder="'+(tab==='words'?'例：手紙 / 学习':'例：广 / 広 / ひろしま')+'" value="'+esc(state.cultureQuery)+'"><button type="submit" class="btn outline">搜索</button>'+(state.cultureQuery?action('cultureclear','清除','btn ghost'):'')+'</div></form>';
+   const hint='<p class="muted small">依据日本文化厅<a href="https://www.bunka.go.jp/kokugo_nihongo/sisaku/joho/joho/kijun/naikaku/kanji/index.html" target="_blank" rel="noopener noreferrer">2010年常用汉字表</a>选例。旧字参照是该表括号内的历史字形；无变化字显示相同。中文/日文对照并非全语境一一对应。</p>';
+   const drill=entries.length?action('culturequiz:'+tab,'随机练习（'+Math.min(10,entries.length)+'题）','btn outline full'):'';
+   if(tab==='words')return head+search+'<section class="card lg-culture-summary"><b>'+entries.length+' / '+d.words.length+' 个易混词</b><p class="muted small">中文母语者容易望文生义；例句里的语境才决定词义。</p>'+drill+'</section><div class="lg-culture-list">'+entries.map(x=>'<details class="card lg-culture-word"><summary><b lang="ja">'+esc(x.word)+'</b><span lang="ja">'+esc(x.kana)+'</span></summary><div class="lg-culture-word-body"><div class="lg-contrast-rule"><b>日语常见义</b><p>'+esc(x.meaning)+'</p></div><div class="lg-contrast-trap"><b>别按中文理解成</b><p>'+esc(x.trap)+'</p></div><p lang="ja">'+esc(x.example)+'</p><small>'+esc(x.translation)+'</small>'+audioButton(x.kana,'听单词')+audioButton(x.example,'听例句')+'</div></details>').join('')+'</div>'+audioStatus();
+   const x=entries.find(v=>v.ja===state.cultureSelected)||entries[0];if(x&&state.cultureSelected!==x.ja){state.cultureSelected=x.ja;state.strokeStep=0;state.strokePlay=false}
+   const groups='<div class="lg-switches lg-topic-tabs">'+CULTURE_GROUPS.map(([k,n])=>action('culturegroup:'+k,n,'btn '+(state.cultureGroup===k?'outline':'ghost'),'aria-pressed="'+(state.cultureGroup===k)+'"')).join('')+'</div>';
+   const grid='<div class="lg-culture-chargrid">'+entries.map(v=>'<button type="button" class="lg-culture-char '+(x?.ja===v.ja?'on':'')+'" data-la="culturechar:'+v.ja+'" aria-pressed="'+(x?.ja===v.ja)+'"><b lang="ja">'+esc(v.ja)+'</b><small lang="zh-CN">'+esc(v.cn)+'</small></button>').join('')+'</div>';
+   const detail=x?'<section class="card lg-culture-card"><h2>字形辨析</h2><div class="lg-three-glyphs">'+[['日语现代',x.ja,'ja'],['中国简体',x.cn,'zh-CN'],['历史参照',x.old,'zh-TW']].map(([n,c,l])=>'<div><small>'+n+'</small><b lang="'+l+'">'+esc(c)+'</b></div>').join('')+'</div><p>'+esc(x.note)+'</p><div class="lg-culture-example"><b lang="ja">'+esc(x.word)+'</b><span lang="ja">'+esc(x.kana)+'</span><small>'+esc(x.meaning)+'</small>'+audioButton(x.kana,'听读')+'</div><details open class="lg-culture-stroke"><summary>现代日文汉字笔顺（KanjiVG）</summary>'+strokePanel(x.ja)+'</details></section>':'<div class="card empty">没有找到对应汉字，试试“京都”中的单字或常见中文含义。</div>';
+   return head+search+groups+'<div class="lg-culture-summary"><b>'+entries.length+' / '+d.characters.length+' 个字</b></div>'+grid+detail+audioStatus()+drill+hint;
   }
   function chart(){
    const tabs=[['basic','清音 46'],['voiced','浊/半浊 25'],['yoon','拗音 33'],['sounds','发音规则']];
@@ -1752,6 +1818,15 @@ SOFTWARE.
    return '<div class="lg-title">'+action('path','‹ '+esc(c.name)+'课程','linkbtn')+'<h1>本轮练习完成</h1><p class="muted">'+esc(state.lesson.title)+'</p></div><section class="card lg-result"><span class="lg-result-icon" aria-hidden="true">'+(wrong===0?'✓':'↻')+'</span><h2>'+Math.round(state.right/state.run.length*100)+'% 正确</h2><p>答对 '+state.right+' / '+state.run.length+' 题'+(wrong?' · 待巩固 '+wrong+' 题':' · 本轮全部答对')+'</p>'+(state.assisted?'<p class="muted small">其中 '+state.assisted+' 题借助原文，属于阅读辅助练习。</p>':'')+examBreakdown()+(wrong&&state.drill==='grammar'?action('grammarrevisit','按易混句型组一起重练','btn outline full'):'')+(wrong?action('retry','重练本轮错题（'+wrong+'）','btn full'):'')+'<div class="lg-actions">'+(!state.drill&&i>=0&&i+1<items.length?action('lesson:'+c.lessons.indexOf(items[i+1]),'下一节：'+esc(items[i+1].title),'btn outline full'):'')+action(state.drill||'path',state.drill?'返回学习资料':'返回课程目录','btn ghost full')+'</div></section><p class="muted small">本轮成绩仅在当前页面会话显示，不写入 CPA 或 ACCA，也不同步到其他设备。</p>';
   }
   function render(){
+   if(state.screen==='worldatlas'&&globalThis.CPAWorldAtlas){
+    if(flashView){audio.stop();flashView.destroy?.();flashView=null}
+    if(atlasView){atlasView.destroy();atlasView=null}
+    if(!worldView)worldView=globalThis.CPAWorldAtlas.mount(el,{state:worldState,onState:v=>{worldState=v},onBack:()=>dispatch(worldBack),onJapan:()=>{
+      audio.stop();state.lang='ja';state.level='N5';state.screen='atlas';state.drill=null;render();opts.onNavigate?.();
+    }});
+    return;
+   }
+   if(worldView){worldView.destroy();worldView=null}
    if(state.screen==='atlas'&&globalThis.CPAJapanAtlas){
     if(flashView){audio.stop();flashView.destroy?.();flashView=null}
     if(!atlasView)atlasView=globalThis.CPAJapanAtlas.mount(el,{state:atlasState,random:opts.random,onState:v=>{atlasState=v},stopAudio:audio.stop,speak:(text,button)=>audio.speak(text,'ja',button),onBack:()=>dispatch('path'),onQuiz:(kind,qs)=>{
@@ -1769,7 +1844,7 @@ SOFTWARE.
    const playing=audio.snapshot();
    const activeIndex=playing?state.audioIndex:-1;
    state.audioTexts=[];
-   const html={catalog:overview,path,study,quiz,result,chart,vocab:()=>library('vocab'),phrases:()=>library('phrases'),grammar,skills,kanji,exam}[state.screen]();
+   const html={catalog:overview,path,study,quiz,result,chart,vocab:()=>library('vocab'),phrases:()=>library('phrases'),grammar,skills,kanji,exam,kanjiculture}[state.screen]();
    el.innerHTML='<div class="lg-page">'+html+'</div>';
    el.querySelectorAll('[data-la]').forEach(button=>button.addEventListener('click',()=>dispatch(button.dataset.la,button)));
    if(playing&&activeIndex>=0&&state.audioTexts[activeIndex]===playing.text){const b=el.querySelector?.('[data-lg-audio-index="'+activeIndex+'"]');if(b)audio.rebind(b);else audio.stop()}else if(playing)audio.stop();
@@ -1777,7 +1852,7 @@ SOFTWARE.
    form?.addEventListener?.('submit',event=>{
     event.preventDefault();audio.stop();state.audioMessage='';
     const input=form.querySelector('input'),value=String(input.value||'').trim().slice(0,80);
-    if(state.screen==='vocab')state.vocabQuery=value;else if(state.screen==='phrases')state.phraseQuery=value;else if(state.screen==='grammar'){state.grammarQuery=value;state.grammarLevel=value?'all':state.level;state.grammarSelected=null}
+    if(state.screen==='vocab')state.vocabQuery=value;else if(state.screen==='phrases')state.phraseQuery=value;else if(state.screen==='grammar'){state.grammarQuery=value;state.grammarLevel=value?'all':state.level;state.grammarSelected=null}else if(state.screen==='kanjiculture'){state.cultureQuery=value;state.cultureGroup='all';state.strokeStep=0;state.strokePlay=false}
     render();
    });
   }
@@ -1786,12 +1861,13 @@ SOFTWARE.
    if(act!=='speak'){audio.stop();state.audioMessage=''}
    if(act==='back'&&typeof opts.onBack==='function')return opts.onBack();
    if(act==='acca'&&typeof opts.onAcca==='function')return opts.onAcca();
-   if(act==='catalog'){state.screen='catalog';state.lang=null;state.level=null}
+   if(act==='worldatlas'&&globalThis.CPAWorldAtlas){worldBack=state.screen==='path'?'path':'catalog';state.screen='worldatlas';state.drill=null}
+   else if(act==='catalog'){state.screen='catalog';state.lang=null;state.level=null}
    else if(act==='lang'&&COURSES[key]){state.lang=key;state.level=LEVELS[key][0].id;state.screen='path';state.drill=null;state.wrong=[]}
    else if(act==='level'&&state.lang&&LEVELS[state.lang].some(x=>x.id===key)){state.level=key;state.screen='path';state.drill=null;state.wrong=[]}
    else if(act==='flashcards'&&state.lang&&globalThis.CPALanguageVocab){state.drill=null;state.screen='flashcards'}
    else if(act==='path'&&state.lang){state.drill=null;state.audioMessage='';state.screen='path'}
-   else if(['chart','vocab','phrases','grammar','skills','kanji','exam','atlas'].includes(act)&&state.lang==='ja'){state.screen=act;state.drill=null;state.audioMessage='';state.strokeStep=0;state.strokePlay=false;if(act==='grammar'){state.grammarLevel=state.level;state.grammarQuery='';state.grammarSelected=null}}
+   else if(['chart','vocab','phrases','grammar','skills','kanji','exam','atlas','kanjiculture'].includes(act)&&state.lang==='ja'){state.screen=act;state.drill=null;state.audioMessage='';state.strokeStep=0;state.strokePlay=false;if(act==='grammar'){state.grammarLevel=state.level;state.grammarQuery='';state.grammarSelected=null}}
    else if(act==='charttab'&&state.screen==='chart'&&['basic','voiced','yoon','sounds'].includes(key)){state.chartGroup=key;state.kanaSelected=null;state.audioMessage='';state.strokeStep=0;state.strokePlay=false}
    else if(act==='script'&&state.screen==='chart'&&['both','hira','kata'].includes(key))state.chartScript=key;
    else if(act==='romaji'&&state.screen==='chart')state.showRomaji=!state.showRomaji;
@@ -1810,7 +1886,7 @@ SOFTWARE.
    else if(act==='kanjigroup'&&state.screen==='kanji'&&kanjiGroups.some(g=>g[0]===key)){state.kanjiGroup=key;state.kanjiSelected=kanjiData().find(x=>x.group===key)?.char;state.strokeStep=0;state.strokePlay=false}
    else if(act==='kanjiitem'&&state.screen==='kanji'&&kanjiData().some(x=>x.char===key&&x.group===state.kanjiGroup)){state.kanjiSelected=key;state.strokeStep=0;state.strokePlay=false}
    else if(act==='kanastroke'&&state.screen==='chart'&&['hira','kata'].includes(key)){state.kanaStrokeScript=key;state.strokeStep=0;state.strokePlay=false}
-   else if(['strokeplay','strokestep','strokeback'].includes(act)&&['chart','kanji'].includes(state.screen)&&strokePaths(currentStrokeChar()).length){
+   else if(['strokeplay','strokestep','strokeback'].includes(act)&&['chart','kanji','kanjiculture'].includes(state.screen)&&strokePaths(currentStrokeChar()).length){
     const n=strokePaths(currentStrokeChar()).length;if(act==='strokeplay'){state.strokeStep=0;state.strokePlay=true}else if(act==='strokestep'){state.strokePlay=false;state.strokeStep=state.strokeStep>=n?1:state.strokeStep+1}else {state.strokePlay=false;state.strokeStep=Math.max(1,state.strokeStep-1)}
    }
    else if(act==='skilldrill'&&state.lang==='ja'&&state.screen==='kanji'&&key==='kanji'){
@@ -1834,6 +1910,14 @@ SOFTWARE.
    }
    else if(act==='grammarrevisit'&&state.screen==='result'&&state.drill==='grammar'&&state.wrong.length){
     const ids=new Set(state.wrong.map(q=>q.grammarId));begin(JA_CONTRASTS.filter(g=>ids.has(g.id)).flatMap(g=>g.questions));
+   }
+   else if(act==='culturetab'&&state.screen==='kanjiculture'&&['history','characters','words'].includes(key)){state.cultureTab=key;state.cultureQuery='';state.strokeStep=0;state.strokePlay=false}
+   else if(act==='culturegroup'&&state.screen==='kanjiculture'&&CULTURE_GROUPS.some(x=>x[0]===key)){state.cultureGroup=key;state.strokeStep=0;state.strokePlay=false}
+   else if(act==='culturechar'&&state.screen==='kanjiculture'&&cultureEntries().some(x=>x.ja===key)){state.cultureSelected=key;state.strokeStep=0;state.strokePlay=false}
+   else if(act==='cultureclear'&&state.screen==='kanjiculture'){state.cultureQuery='';state.cultureGroup='all'}
+   else if(act==='culturequiz'&&state.screen==='kanjiculture'&&['history','characters','words'].includes(key)){
+    const qs=cultureQuestions(key,cultureEntries(),opts.random||Math.random);
+    if(!qs.length)return;state.lesson={id:'ja-culture-'+key,title:key==='history'?'汉字文化史':key==='words'?'中日易混词义':'中日字形辨析'};state.drill='kanjiculture';begin(qs);
    }
    else if(act==='transcript'&&state.screen==='quiz'&&state.run[state.index]?.audio&&!state.revealed){state.transcriptHint=true}
    else if(act==='drill'&&state.lang==='ja'){
@@ -1863,5 +1947,5 @@ SOFTWARE.
   // Exposed for deterministic tests only; the page has no persistent dependency on this state.
   return {dispatch, refresh:render, stopAudio:audio.stop, snapshot:()=>({screen:state.screen,lang:state.lang,level:state.level,index:state.index,selected:state.selected,revealed:state.revealed,right:state.right,wrong:state.wrong.length,completed:[...state.completed]})};
  }
- return {COURSES,LEVELS,createAudioPlayer,languageName,languageCode,levelFor,allCounts,shuffle,mount,JA_KANA,JA_VOCAB,JA_GRAMMAR,JA_PHRASE_GROUPS,JA_LISTEN,JA_READ,JA_LEVEL_SKILLS,JA_ROUTE,JA_OFFICIAL,JA_RESOURCE_GUIDE,JA_EXAM_SECTIONS,JA_EXAM,JA_GRAMMAR_SOURCES,JA_CONTRASTS,romanizeKana};
+ return {COURSES,LEVELS,createAudioPlayer,languageName,languageCode,levelFor,allCounts,shuffle,mount,JA_KANA,JA_VOCAB,JA_GRAMMAR,JA_PHRASE_GROUPS,JA_LISTEN,JA_READ,JA_LEVEL_SKILLS,JA_ROUTE,JA_OFFICIAL,JA_RESOURCE_GUIDE,JA_EXAM_SECTIONS,JA_EXAM,JA_GRAMMAR_SOURCES,JA_CONTRASTS,JA_SCRIPT_HISTORY,JA_SCRIPT_HISTORY_QUIZ,cultureQuestions,romanizeKana};
 });

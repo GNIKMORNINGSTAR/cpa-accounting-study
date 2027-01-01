@@ -221,3 +221,34 @@
 .lg-contrast-examples>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:9px;border:1px solid var(--line);border-radius:10px}
 .lg-contrast-examples small{display:block;margin-top:4px;color:var(--muted);line-height:1.6}
 .lg-contrast-examples b{overflow-wrap:anywhere}
+/* Japanese font selection follows language, not the surrounding Simplified Chinese interface. */
+.lg-page [lang="ja"],.ja-atlas [lang="ja"],.ja-map-label{font-family:"Hiragino Kaku Gothic ProN","Yu Gothic","Meiryo","Noto Sans CJK JP","Noto Sans JP",system-ui,sans-serif}
+.lg-culture-overview p,.lg-history-step p{line-height:1.75}
+.lg-history{display:grid;gap:10px}
+.lg-history-step{padding:13px 15px}
+.lg-history-step summary{cursor:pointer;display:grid;gap:6px;list-style:none}
+.lg-history-step summary::-webkit-details-marker{display:none}
+.lg-history-step summary b{font-size:16px}
+.lg-history-step summary .badge{justify-self:start}
+.lg-history-step small{color:var(--muted)}
+.lg-history-step a,.lg-culture-card a{color:var(--main)}
+.lg-culture-summary{display:grid;gap:7px}
+.lg-culture-chargrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(45px,1fr));gap:6px;max-height:235px;overflow:auto;overscroll-behavior:contain}
+.lg-culture-char{display:grid;gap:2px;padding:7px 4px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:10px;min-width:0}
+.lg-culture-char b{font-size:23px;line-height:1.2}.lg-culture-char small{font-size:11px;color:var(--muted)}
+.lg-culture-char.on{border-color:var(--red);background:var(--red-soft)}
+.lg-culture-card h2{margin:0 0 10px}
+.lg-three-glyphs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
+.lg-three-glyphs>div{display:grid;justify-items:center;gap:6px;background:var(--soft);border-radius:12px;padding:11px 3px}
+.lg-three-glyphs small{font-size:12px;color:var(--muted)}
+.lg-three-glyphs b{font-size:36px;line-height:1.2;font-weight:600}
+.lg-culture-card p{line-height:1.65}
+.lg-culture-example{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;padding:10px;border:1px solid var(--line);border-radius:12px;gap:5px}
+.lg-culture-example b{font-size:20px}.lg-culture-example span{color:var(--muted)}
+.lg-culture-example small{grid-column:1}.lg-culture-example button{grid-column:2;grid-row:2}
+.lg-culture-stroke{margin-top:10px}.lg-culture-stroke summary{font-weight:650;margin-bottom:9px;cursor:pointer}
+.lg-culture-list{display:grid;gap:8px}.lg-culture-word summary{display:flex;gap:12px;justify-content:space-between;align-items:center;cursor:pointer}
+.lg-culture-word summary b{font-size:18px}.lg-culture-word summary span{color:var(--muted);font-size:12px}
+.lg-culture-word-body{display:grid;gap:9px;margin-top:10px}.lg-culture-word-body p{margin:3px 0}
+.lg-three-glyphs [lang="zh-CN"]{font-family:"PingFang SC","Noto Sans CJK SC","Microsoft YaHei",system-ui,sans-serif}
+.lg-three-glyphs [lang="zh-TW"]{font-family:"PingFang TC","Noto Sans CJK TC","Microsoft JhengHei",system-ui,sans-serif}

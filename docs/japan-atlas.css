@@ -68,3 +68,9 @@
 .ja-atlas a{color:var(--main);text-decoration:underline;text-underline-offset:2px}
 .ja-map-credit{font-size:11px;line-height:1.5;margin-top:5px}
 .ja-map-credit summary{cursor:pointer}
+.ja-map-label[lang="ja"]{font-family:"Hiragino Kaku Gothic ProN","Yu Gothic","Meiryo","Noto Sans CJK JP","Noto Sans JP",system-ui,sans-serif}
+.ja-map-lookup{display:grid;gap:7px;margin-top:8px}
+.ja-map-lookup input{font-size:16px;padding:9px 10px;background:var(--surface);border:1px solid var(--line);color:var(--ink);border-radius:10px;min-width:0;width:100%}
+.ja-map-quick-picks,.ja-map-quick-results{display:flex;gap:5px;flex-wrap:wrap}
+.ja-map-quick-picks button,.ja-map-quick-results button{border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:8px;padding:5px 8px;min-height:30px;font-size:12px}
+.ja-map-quick-results small{display:block;color:var(--muted);font-size:10px}
