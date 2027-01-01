@@ -299,6 +299,7 @@ pre.note{white-space:pre-wrap;overflow-wrap:anywhere;font-family:inherit;line-he
 <script src="course-ui.js"></script>
 <script src="study-stats.js"></script>
 <script src="acca-full.js"></script>
+<script src="acca-course.js"></script>
 <script src="acca-bank-pack.js"></script>
 <script src="journal-entry.js"></script>
 <script src="pwa.js" defer></script>
@@ -385,10 +386,11 @@ function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');cl
 const isTax=()=>studyScope()==='cpa-tax';
 const taxData=()=>window.CPATaxData||{questions:[],cards:[],chapters:[]};
 const extraData=()=>exam==='cpa'&&CPAExtra.supports(subject)?CPAExtra.bank(subject,taxData()):null;
-const scopeQs=()=>extraData()?.questions||D.questions;
-const scopeKnowledge=()=>extraData()?.knowledgePoints||D.knowledgePoints;
-const scopeChapters=()=>extraData()?.chapters||D.chapters;
-const allCards=()=>(extraData()?.cards||[...D.presetCards,...D.clozeCards]).map(c=>({...c,_id:c.key}));
+const accaUnit=()=>window.CPAAccaCourse?.lesson(CPAAcca.code(subject));
+const scopeQs=()=>exam==='acca'?accaCurrent():extraData()?.questions||D.questions;
+const scopeKnowledge=()=>exam==='acca'?[accaUnit()].filter(Boolean):extraData()?.knowledgePoints||D.knowledgePoints;
+const scopeChapters=()=>exam==='acca'?[accaChapter()]:extraData()?.chapters||D.chapters;
+const allCards=()=>(exam==='acca'?(accaUnit()?.cards||[]):extraData()?.cards||[...D.presetCards,...D.clozeCards]).map(c=>({...c,_id:c.key}));
 const pool=()=>[...D.questions,...D.accaQuestions,...CPAExtra.allQuestions(taxData())];
 const qById=id=>pool().find(q=>q.id===id);
 const dueWrong=()=>scopeQs().filter(q=>store.wrong[q.id]&&store.wrong[q.id].due<=today())
@@ -439,6 +441,9 @@ function todayQueue(){
  if(exam==='acca'){
   const ch=accaChapter();
   const wrong=D.accaQuestions.filter(q=>q.chapter===ch&&store.done[q.id]===false);
+  if(accaUnit()&&!items.length&&!wrong.length&&!accaCurrent().some(q=>q.id in store.done))
+   items.push({title:accaUnit().title,detail:accaUnit().term,btn:'学习本节',act:"goCourse('acca')"});
+  if(dueCards().length)items.push({title:'记忆卡到期',detail:ch+' · '+dueCards().length+' 张',btn:'复习卡片',act:"goReview('cards')"});
   if(wrong.length)items.push({title:'重练错题 '+wrong.length+' 道',detail:ch+' · 当前科目',btn:'复习',act:"startAccaWrong()"});
   items.push({title:'继续 '+ch+' 练习',detail:'原创综合案例与参数化练习 · 每组至多20题',btn:'开始做',act:"accaPractice()"});
   return items;
@@ -487,7 +492,7 @@ function renderTop(){
   ${menuOpen==='subject'&&exam==='lang'?`<div class="menu right">${(window.CPALanguage?.LEVELS?.[languageCode()]||[]).map(l=>`<button class="${languageLevel===l.id?'on':''}" onclick="setLanguageLevel('${esc(l.id)}')">${esc(l.label)}<span class="tag">${l.ids.length} 节</span></button>`).join('')}</div>`:menuOpen==='subject'?`<div class="menu right">${EXAMS[exam].subjects.map(([n,b])=>
     `<button class="${subject===n?'on':''}" onclick="setSubject('${esc(n)}')">${esc(n)}
      <span class="tag ${b?'':'build'}">${b?(exam==='cpa'&&n!=='会计'?'首批已开放':'已开放'):'建设中'}</span></button>`).join('')}</div>`:''}`;
- const rq=exam==='acca'?D.accaQuestions.filter(q=>q.chapter===(accaChapter())&&store.done[q.id]===false).length:(exam==='cpa')?Math.min(reviewQueueItems().length,reviewLeft()):0;
+ const rq=exam==='acca'?D.accaQuestions.filter(q=>q.chapter===(accaChapter())&&store.done[q.id]===false).length+Math.min(reviewLeft(),dueCards().length):(exam==='cpa')?Math.min(reviewQueueItems().length,reviewLeft()):0;
  $('#bottomNav').innerHTML=[['home','首页'],['course','课程'],['review','复习'],['mine','我的']]
   .map(([k,n])=>`<button class="${tab===k?'on':''}" aria-current="${tab===k?'page':'false'}" onclick="go('${k}')">${navGraphic(k)}<span>${n}</span>${k==='review'&&rq?`<span class="bdg">${rq}</span>`:''}</button>`).join('');
 }
@@ -509,11 +514,11 @@ function setDomain(domain){
 }
 function setExam(e){
  if(!EXAMS[e])return;const wasMine=tab==='mine';if(exam!=='lang'&&e==='lang')lastFinance={exam,subject};
- cardList=[];cardIdx=0;cardFlipped=false;cardChapter='';cardKind='';exam=e;subject=e==='acca'?CPAAcca.label('FR'):EXAMS[e].subjects[0][0];if(e==='lang')languageLevel=window.CPALanguage?.LEVELS?.[languageCode()]?.[0]?.id||'basic';menuOpen=null;
+ cardList=[];cardIdx=0;cardFlipped=false;cardChapter='';cardKind='';cardKw='';cardCatalog=false;cardDueOnly=true;reviewSeg='queue';exam=e;subject=e==='acca'?CPAAcca.label('FR'):EXAMS[e].subjects[0][0];if(e==='lang')languageLevel=window.CPALanguage?.LEVELS?.[languageCode()]?.[0]?.id||'basic';menuOpen=null;
  document.body.classList.toggle('acca',e==='acca');
  tab=wasMine?'mine':'home';cur=null;courseSub=null;reviewRunning=false;newScope();render();
 }
-function setSubject(s){if(!EXAMS[exam].subjects.some(x=>x[0]===s))return;const wasMine=tab==='mine';cardList=[];cardIdx=0;cardFlipped=false;cardChapter='';cardKind='';subject=s;if(exam==='lang')languageLevel=window.CPALanguage?.LEVELS?.[languageCode()]?.[0]?.id||'basic';menuOpen=null;tab=wasMine?'mine':exam==='lang'?'course':'home';cur=null;courseSub=null;reviewRunning=false;newScope();render()}
+function setSubject(s){if(!EXAMS[exam].subjects.some(x=>x[0]===s))return;const wasMine=tab==='mine';cardList=[];cardIdx=0;cardFlipped=false;cardChapter='';cardKind='';cardKw='';cardCatalog=false;cardDueOnly=true;reviewSeg='queue';subject=s;if(exam==='lang')languageLevel=window.CPALanguage?.LEVELS?.[languageCode()]?.[0]?.id||'basic';menuOpen=null;tab=wasMine?'mine':exam==='lang'?'course':'home';cur=null;courseSub=null;reviewRunning=false;newScope();render()}
 function go(t){tab=t;cur=null;courseSub=null;reviewRunning=false;render();window.scrollTo({top:0})}
 function goReview(seg){tab='review';reviewSeg=seg;cur=null;reviewRunning=false;render();window.scrollTo({top:0})}
 function goCourse(sub){if(sub==='cloze')clozeRun=null;if(sub==='lang'){setExam('lang');tab='home';render();return}tab='course';courseSub=sub;cur=null;reviewRunning=false;render();window.scrollTo({top:0})}
@@ -707,9 +712,18 @@ function renderChapters(){
 function renderReview(){
  if(!isBuilt())return renderBuilding();
  if(exam==='acca'){
-  const ch=accaChapter();
-  const wrong=D.accaQuestions.filter(q=>q.chapter===ch&&store.done[q.id]===false);
-  $('#view').innerHTML='<h1>复习 · '+esc(ch)+'</h1><div class="card"><h3>当前科目错题 '+wrong.length+' 道</h3><p class="muted">这里仅显示 ACCA 当前科目错题，不混入 CPA 的记忆卡和复习额度。</p><button class="btn" '+(wrong.length?'':'disabled')+' onclick="startAccaWrong()">重练错题</button></div>';
+  const ch=accaChapter(),wrong=accaCurrent().filter(q=>store.done[q.id]===false);
+  $('#view').innerHTML=`<h1>复习 · ${esc(ch)}</h1>
+   <div class="seg"><button class="${reviewSeg!=='cards'?'on':''}" onclick="goReview('wrong')">错题 ${wrong.length}</button>
+   <button class="${reviewSeg==='cards'?'on':''}" onclick="goReview('cards')">记忆卡 ${allCards().length}</button></div>
+   <div id="reviewBody"></div>`;
+  if(reviewSeg==='cards')return renderCards();
+  $('#reviewBody').innerHTML=`<div class="card"><h3>当前科目错题 ${wrong.length} 道</h3>
+   <p class="muted">按最近一次作答筛选，答对后自动移出。</p>
+   <button class="btn" ${wrong.length?'':'disabled'} onclick="startAccaWrong()">重练错题</button></div>
+   <div class="card"><h3>记忆卡 · 到期 ${dueCards().length} 张</h3><p>${newCards().length} 张新卡 · 全站今日剩余 ${reviewLeft()} 次评分</p>
+   <button class="btn outline" onclick="goReview('cards')">复习卡片</button></div>
+   ${wrong.slice(0,20).map(q=>`<article class="card"><b>${esc(q.topic)}</b><p>${esc(q.stem)}</p><details><summary>复盘答案</summary>${explainHTML(q.standardAnswer)}${explainHTML(q.explanation)}</details></article>`).join('')}`;
   return;
  }
  const segs=[['queue','复习队列'],['wrong','错题本'],['cards','记忆卡'],['curve','记忆曲线']];
@@ -885,7 +899,7 @@ function practiceRelated(id){
 }
 function cardDetailHTML(c){
  const detail=c.detail||window.CPACardDetails?.[c.key],kp=scopeKnowledge().find(k=>k.id===c.kpId);
- const related=scopeQs().filter(q=>q.kpId===c.kpId).sort((a,b)=>Number(['calc','entry','comprehensive'].includes(b.type))-Number(['calc','entry','comprehensive'].includes(a.type))).slice(0,2);
+ const related=scopeQs().filter(q=>exam==='acca'?q.id===kp?.example:q.kpId===c.kpId).sort((a,b)=>Number(['calc','entry','comprehensive'].includes(b.type))-Number(['calc','entry','comprehensive'].includes(a.type))).slice(0,2);
  const section=(title,body)=>body?'<h4>'+title+'</h4><p>'+esc(body)+'</p>':'';
  const core=detail?section('为什么这样处理',detail[0])+section('具体案例',detail[1])+section('易错与边界',detail[2])+(detail[3]?'<p><a href="'+esc(detail[3])+'" target="_blank" rel="noopener noreferrer">官方法规依据</a></p>':''):'';
  const context=kp?'<details><summary>关联知识点与理解</summary>'+section(esc(kp.title||kp.name),kp.summary)+section('延伸理解',kp.extension)+'</details>':'';
@@ -1084,16 +1098,29 @@ function renderNotes(){
 
 /* ============ ACCA / language ============ */
 function selectAcca(code){if(exam!=='acca')setExam('acca');setSubject(CPAAcca.label(code));goCourse('acca')}
+function accaUnitHTML(unit,qs){
+ if(!unit)return '';
+ const exercise=qs.find(q=>q.id===unit.example);
+ return `<article class="card acca-unit">
+ <div class="hub-hero-top"><span class="muted small">第 1 节 · ${esc(unit.term)}</span><span class="badge">入门讲义</span></div>
+ <h2>${esc(unit.title)}</h2><p>${esc(unit.summary)}</p>
+ <div class="case-prompt"><b>先想一想</b><p>${esc(unit.scenario)}</p></div>
+ <details><summary>查看推导与易错点</summary><p>${esc(unit.solution)}</p><h3>换个条件</h3><p>${esc(unit.extension)}</p></details>
+ <div class="row">${exercise?`<button class="btn" onclick="practiceRelated('${esc(exercise.id)}')">同主题综合题</button>`:''}
+ <button class="btn outline" onclick="goReview('cards')">记忆卡 · ${unit.cards.length}</button></div></article>`;
+}
 function renderAcca(){
  const active=exam==='acca'?CPAAcca.code(subject):'FR',ch='ACCA '+active,qs=D.accaQuestions.filter(q=>q.chapter===ch),summary=accaStats(ch),meta=D.accaPackMeta;
  const counts={all:qs.length,independent:qs.filter(q=>q.questionKind&&q.questionKind!=='参数化变式').length,variant:qs.filter(q=>q.questionKind==='参数化变式').length,challenge:qs.filter(q=>q.questionKind==='独立高阶综合').length};
  const categories=[...new Set(qs.map(q=>q.category).filter(Boolean))];
  const link=meta?.links?.[active];
- $('#view').innerHTML=`<h1>ACCA 全科题库</h1>
- <p class="muted">${meta?'15个传统科目＋SDS改革预习 · 5,040道新增原创练习：142独立案例、4,898参数化变式，保留原36题。':'全科扩展包尚未加载，原FR/FM可继续使用。请先检测新版离线包。'} 中英混合题面，中文分步解析；非官方原题或完整考纲。</p>
+ $('#view').innerHTML=`<div class="hub-heading"><h1>ACCA ${esc(active)}</h1><span class="hub-counter">${esc(CPAAcca.label(active).slice(active.length+1))}</span></div>
+ ${exam==='acca'?accaUnitHTML(accaUnit(),qs):''}
+ <h2>ACCA 全科题库</h2>
+ <p class="muted">${meta?'15个传统科目＋SDS改革预习 · 142 道独立案例、4,898 道参数化变式，另保留原 36 题。每科 1 节入门讲义，尚未覆盖完整考纲。':'全科扩展包尚未加载，原FR/FM可继续使用。请先检测新版离线包。'} 中英混合题面，中文分步解析；非官方原题或完整考纲。</p>
  <div class="card"><div class="title-row"><h2>${esc(CPAAcca.label(active))}</h2><span class="badge">${active==='SDS'?'2027改革预习':'当前题库'}</span></div>
  <div class="stats-grid"><div class="stat"><b>${summary.total}</b><span>可练习</span></div><div class="stat"><b>${summary.done}</b><span>已答</span></div><div class="stat"><b>${summary.done?Math.round(summary.right/summary.done*100)+'%':'—'}</b><span>正确率</span></div></div>
- ${exam==='acca'?'<div class="row" style="margin-top:14px"><button class="btn" onclick="accaPractice()">开始20题</button><button class="btn outline" onclick="goCourse(&quot;questionBank&quot;)">题库总览 / Word</button></div><div class="row" style="margin-top:12px">'+[['independent','独立案例'],['challenge','高阶综合'],['variant','参数化练习']].map(([k,l])=>'<button class="btn ghost" '+(counts[k]?'':'disabled')+' onclick="accaPractice(&quot;'+k+'&quot;)">'+l+' '+counts[k]+'</button>').join('')+'</div>':'<button class="btn" onclick="selectAcca(&quot;FR&quot;)">进入 ACCA</button>'}
+ ${exam==='acca'?'<div class="row" style="margin-top:14px"><button class="btn" onclick="accaPractice()">开始练习 · 最多 20 题</button><button class="btn outline" onclick="goCourse(&quot;questionBank&quot;)">题库总览 / Word</button></div><div class="row" style="margin-top:12px">'+[['independent','独立案例'],['challenge','高阶综合'],['variant','参数化练习']].map(([k,l])=>'<button class="btn ghost" '+(counts[k]?'':'disabled')+' onclick="accaPractice(&quot;'+k+'&quot;)">'+l+' '+counts[k]+'</button>').join('')+'</div>':'<button class="btn" onclick="selectAcca(&quot;FR&quot;)">进入 ACCA</button>'}
  ${exam==='acca'&&store.draft?'<div class="row" style="margin-top:12px"><button class="btn outline" onclick="resumeDraft()">断点续做</button></div>':''}
  ${link&&link.startsWith('https://www.accaglobal.com/')?'<p class="muted small"><a href="'+esc(link)+'" target="_blank" rel="noopener noreferrer">官方考纲及考试资源</a></p>':''}</div>
  ${exam==='acca'&&categories.length?'<div class="section"><h2>分考点练习</h2><div class="ch-grid">'+categories.map(c=>'<button class="ch-card" data-acca-cat="'+esc(c)+'"><b>'+esc(c)+'</b><p class="muted small">'+qs.filter(q=>q.category===c).length+'题 · 每组最多20题</p></button>').join('')+'</div></div>':''}
@@ -1156,7 +1183,7 @@ let myScope='all';
 function mineGroups(){
  return [{key:'cpa-accounting',label:'CPA 会计',questions:D.questions,cards:[...D.presetCards,...D.clozeCards]},
  ...CPAExtra.groups(taxData()),
- ...CPAAcca.subjects.map(([c,n])=>({key:'acca-'+c.toLowerCase(),label:'ACCA '+c+' '+n,questions:D.accaQuestions.filter(q=>q.chapter==='ACCA '+c),cards:[]}))];
+ ...CPAAcca.subjects.map(([c,n])=>({key:'acca-'+c.toLowerCase(),label:'ACCA '+c+' '+n,questions:D.accaQuestions.filter(q=>q.chapter==='ACCA '+c),cards:window.CPAAccaCourse?.lesson(c)?.cards||[]}))];
 }
 function setMyScope(key){if(key!=='all'&&key!=='acca-all'&&key!=='language'&&!mineGroups().some(g=>g.key===key))return;myScope=key;statChapter='';if(tab==='mine')renderMine()}
 function languageSummary(){

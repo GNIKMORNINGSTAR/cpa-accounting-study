@@ -1,6 +1,10 @@
 /* GitHub Pages only. No Worker, Muse or real credentials. */
 (function(global){
 'use strict';
+// ACCA cards use the same versioned rating event and legacy-readable card patch.
+const cardScope=(scope,key)=>['cpa-accounting','cpa-tax','cpa-audit','cpa-fm','cpa-law','cpa-strategy'].includes(scope)||
+ (/^acca-(bt|ma|fa|lw|pm|tx|fr|aa|fm|sbl|sbr|afm|apm|atx|aaa|sds)$/.test(scope)&&
+ typeof key==='string'&&key.startsWith(scope+'-unit-'));
 const REPO='GNIKMORNINGSTAR/cpa-study-data', PATH='study.enc.json';
 const K={device:'ls-pages-device-v1',doc:'ls-pages-ledger-v1',cred:'ls-pages-sync-code-v1',association:'ls-pages-sync-account-v1',init:'ls-pages-sync-init-v1'};
 const LEGACY_KEYS=["acc-card-01","acc-card-02","acc-card-03","acc-card-04","acc-card-05","acc-card-06","acc-card-07","acc-card-08","acc-card-09","acc-card-10","acc-card-11","acc-card-12","acc-card-13","acc-card-14","acc-card-15","acc-card-16","acc-card-17","acc-card-18","cloze-01a","cloze-01b","cloze-02a","cloze-02b","cloze-03a","cloze-03b","cloze-04a","cloze-04b","cloze-05a","cloze-05b","cloze-06a","cloze-06b","cloze-07a","cloze-07b","cloze-08a","cloze-08b","cloze-09a","cloze-09b","cloze-10a","cloze-10b","cloze-11a","cloze-11b","cloze-12a","cloze-12b","cloze-13a","cloze-13b","cloze-14a","cloze-14b","cloze-15a","cloze-15b","cloze-16a","cloze-16b","cloze-17a","cloze-17b","cloze-18a","cloze-18b","cloze-19a","cloze-19b","cloze-20a","cloze-20b","cloze-21a","cloze-21b","cloze-22a","cloze-22b","cloze-23a","cloze-23b","cloze-24a","cloze-24b","cloze-25a","cloze-25b","cloze-26a","cloze-26b","cloze-27a","cloze-27b","cloze-28a","cloze-28b","cloze-29a","cloze-29b","cloze-30a","cloze-30b","cloze-n01","cloze-n02","cloze-n03","cloze-n04","cloze-n05","cloze-n06","cloze-n07","cloze-n08","cloze-n09","cloze-n10","cloze-n11","cloze-n12","cloze-n13","cloze-n14","cloze-n15","cloze-n16","cloze-n17","cloze-n18","cloze-n19","cloze-n20","cloze-n21","cloze-n22","cloze-n23","cloze-n24","cloze-n25","cloze-n26","cloze-n27","cloze-n28","cloze-n29","cloze-n30","cloze-p03-1","cloze-p05-1","cloze-p06-2","cloze-p06-4","cloze-p07-2","cloze-p07-3","cloze-p09-3","cloze-p10-4","cloze-p11-1","cloze-p12-3","cloze-p13-2","cloze-p13-4","cloze-p14-1","cloze-p14-4","cloze-p15-3","cloze-p16-4","cloze-p17-2","cloze-p17-4","cloze-p19-3","cloze-p20-3","cloze-p21-3","cloze-p23-2","cloze-p24-3","cloze-p24-4","cloze-p26-3","cloze-p26-4","cloze-p27-1","cloze-p27-2","cloze-p28-2","cloze-p29-2","cloze-q07-2","cloze-q22-1","cloze-q08-2","cloze-q10-2","cloze-q11-2","cloze-q11-3","cloze-q12-3","cloze-q15-2","cloze-q16-2","cloze-q20-2","cloze-q21-2","cloze-q23-3","cloze-q24-3","cloze-q25-1","cloze-q26-2","cloze-q26-3","cloze-q29-3","cloze-q03-1","cloze-q06-2","cloze-q07-4","cloze-q10-1","cloze-q11-1","cloze-q13-4","cloze-q14-4","cloze-q15-1","cloze-q16-4","cloze-q18-1","cloze-q21-1","cloze-q23-1","cloze-q24-2","cloze-q01-4","cloze-q04-4","cloze-q08-3","cloze-r08-4","cloze-r09-2","cloze-r09-3","cloze-r10-3","cloze-r10-4","cloze-r11-4","cloze-r12-2","cloze-r12-4","cloze-r14-1","cloze-r15-3","cloze-r15-4","cloze-r16-1","cloze-r16-3","cloze-r17-4","cloze-r18-3","cloze-r18-4","cloze-r19-4","cloze-r20-3","cloze-r20-4","cloze-r21-3","cloze-r21-4","cloze-r22-2","cloze-r22-3","cloze-r22-4","cloze-r23-2","cloze-r23-4","cloze-r24-1","cloze-r24-4","cloze-r25-2","cloze-r25-3","cloze-r25-4","cloze-r26-1","cloze-r26-4","cloze-r27-1","cloze-r27-4","cloze-r28-1","cloze-r28-2","cloze-r28-4","cloze-r29-1","cloze-r29-2","cloze-r29-4","cloze-r30-1","cloze-r30-2","cloze-r30-3","cloze-r30-4"]; // pinned 216-card order at 504019e; never derive from later ordering
@@ -99,7 +103,7 @@ function project(doc,device,scope){
   for(const [id,v] of entries(p.done))if(typeof v==='boolean')state.done[id]=v;
   for(const [id,v] of entries(p.wrong)){if(v===null)delete state.wrong[id];else{const n=normWrong(v,e.day);if(n)state.wrong[id]=n}}
   // Replay only real, dated card rating events. Legacy snapshots have no review chronology.
-  const fsrs=global.CPAFSRS,cardReview=e.kind==='review'&&e.reviewKind==='card'&&['cpa-accounting','cpa-tax','cpa-audit','cpa-fm','cpa-law','cpa-strategy'].includes(e.scope)&&safeId(e.ref)&&fsrs&&fsrs.validDay(e.day)&&[1,3,7,15].includes(e.rating);
+  const fsrs=global.CPAFSRS,cardReview=e.kind==='review'&&e.reviewKind==='card'&&cardScope(e.scope,e.ref)&&safeId(e.ref)&&fsrs&&fsrs.validDay(e.day)&&[1,3,7,15].includes(e.rating);
   const cardBefore=cardReview?state.cards[e.ref]:null;
   let result=null;
   if(cardReview){
@@ -227,7 +231,7 @@ function open(opts={}){
   const uid='e-'+random(), ts=Object.values(doc.events).reduce((max,e)=>Math.max(max,e.ts+1),Date.now());
   const e={uid,device,scope,ts,day:dateNow(),kind,patch};
   if(kind==='answer'){e.ref=meta.ref;e.ok=!!meta.ok}
-  if(kind==='review'){e.ref=meta.ref;e.rating=Number.isFinite(meta.rating)?meta.rating:null;e.reviewKind=meta.reviewKind||'wrong';if(e.reviewKind==='card'&&['cpa-accounting','cpa-tax','cpa-audit','cpa-fm','cpa-law','cpa-strategy'].includes(scope)&&global.CPAFSRS&&meta.scheduler===global.CPAFSRS.VERSION&&[1,3,7,15].includes(e.rating))e.scheduler=meta.scheduler}
+  if(kind==='review'){e.ref=meta.ref;e.rating=Number.isFinite(meta.rating)?meta.rating:null;e.reviewKind=meta.reviewKind||'wrong';if(e.reviewKind==='card'&&cardScope(scope,e.ref)&&global.CPAFSRS&&meta.scheduler===global.CPAFSRS.VERSION&&[1,3,7,15].includes(e.rating))e.scheduler=meta.scheduler}
   const local=empty();local.events[uid]=e;
   persist(local);pending=true;notify();schedule();return view(scope);
  }
