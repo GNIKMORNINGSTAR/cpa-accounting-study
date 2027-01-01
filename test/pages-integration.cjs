@@ -214,8 +214,8 @@ assert.equal(a.run('D.questions.length'),566);
 console.log('PASS all 16 ACCA scopes, real 5076 questions, independent and variant practice, scoring, reports, no CPA bank changes.');
 // Journal questions keep their original new stable IDs and use the existing answer event ledger.
 a.run("setExam('cpa');installJournal(D)");
-assert.equal(a.run('D.questions.length'),610);
-assert.equal(a.run('D.questions.filter(q=>q.journalEntry).length'),44);
+assert.equal(a.run('D.questions.length'),566+a.run('CPAJournalEntry.questions.length'));
+assert.equal(a.run('D.questions.filter(q=>q.journalEntry).length'),a.run('CPAJournalEntry.questions.length'));
 assert.equal(a.run('installJournal(D)'),0);
 a.run("goCourse('journalEntry');journalView.dispatch('item:je-02-01')");
 assert(a.html().includes('原材料购入'));
@@ -229,9 +229,9 @@ assert(a.run("Object.values(JSON.parse(syncEngine.backup()).events).filter(e=>e.
 a.run("journalView.dispatch('course')");assert(a.html().includes('第2章 存货'));
 a.run("openJournal(3)");assert.equal(a.run('journalView.snapshot().chapter'),'3');
 const b2=a.run('store.attemptCount');a.run("journalView.dispatch('item:je-02-02');journalView.dispatch('reveal')");assert.equal(a.run('store.attemptCount'),b2);
-a.run("go('mine');mineSeg='stats';setMyScope('cpa-accounting')");assert(a.run("document.querySelector('#mineBody').innerHTML").includes('610'));
+a.run("go('mine');mineSeg='stats';setMyScope('cpa-accounting')");assert(a.run("document.querySelector('#mineBody').innerHTML").includes(String(a.run('D.questions.length'))));
 console.log('PASS new journal question IDs, real balanced submission records exactly one standard CPA answer event, reveal-only not scored, chapter routing, stats uses same history.');
-// Textbook upgrade: 32 deeply worked sections plus curated rationales for all 120.
+// Textbook upgrade: 64 deeply worked sections plus curated rationales for all 120.
 a.run("setExam('cpa');openLesson(5)");
 assert(a.html().includes('本章 4 节已加深度推导'));
 assert(a.html().includes('教材式精讲')&&a.html().includes('解题判断框架')&&a.html().includes('本章完整基础讲义'));
@@ -240,14 +240,16 @@ const beforeLecture=a.run('syncEngine.backup()');
 a.run("jumpLessonSection('kp06-3')");assert.equal(a.run('lessonFocus'),2);
 a.run("toggleLessonMode()");assert.equal((a.html().match(/class="lesson-unit" hidden/g)||[]).length,0);
 a.run("toggleLessonMode();selectNoteChapter(0)");assert.equal(a.run('lessonFocus'),0);assert(a.html().includes('理解原理与适用条件')&&a.html().includes('为什么这么处理？'));
+assert(a.html().includes('本章 4 节已加深度推导'));
+a.run('selectNoteChapter(4)');assert(a.html().includes('2027会计科目新旧口径')&&a.html().includes('处置净损益计资产处置损益'));
 assert.equal(a.run('syncEngine.backup()'),beforeLecture);
-console.log('PASS textbook reading, focus/full chapter switch, 32 depth sections, all 120 curated followups, no study-record writes.');
+console.log('PASS textbook reading, focus/full chapter switch, 64 depth sections, all 120 curated followups, no study-record writes.');
 // One common My view across domains, filters and cards are read-only.
 a.run("go('mine');mineSeg='stats';setMyScope('all')");
 assert(a.html().includes('全站共用')&&a.html().includes('my-subject-filter'));
 assert(a.run("document.querySelector('#mineBody').innerHTML").includes('ACCA 全科'));
 assert(a.run("document.querySelector('#mineBody').innerHTML").includes('语言学习'));
-assert.equal(a.run('statsContent().questions.length'),a.run('610+5076+CPAExtra.allQuestions(taxData()).length'));
+assert.equal(a.run('statsContent().questions.length'),a.run('D.questions.length+5076+CPAExtra.allQuestions(taxData()).length'));
 const allScopeBefore=a.run('syncEngine.backup()');
 const total=a.run("CPAStudyStats.model({today:today(),history:store.history,done:store.done,wrong:store.wrong,cards:store.cards,...statsContent(),events:JSON.parse(syncEngine.backup()).events}).allAttempts");
 assert(total>=17,'mixed ACCA and CPA answer events counted together');
@@ -257,7 +259,7 @@ a.run("setMyScope('language')");assert(a.run("document.querySelector('#mineBody'
 a.run("setDomain('finance')");assert.equal(a.run('exam'),'cpa');assert.equal(a.run('tab'),'mine');
 a.run("setMyScope('acca-all')");assert.equal(a.run('statsContent().questions.length'),5076);
 a.run("setMyScope('acca-bt')");assert.equal(a.run('statsContent().questions.length'),302);
-a.run("setMyScope('cpa-accounting')");assert.equal(a.run('statsContent().questions.length'),610);
+a.run("setMyScope('cpa-accounting')");assert.equal(a.run('statsContent().questions.length'),a.run('D.questions.length'));
 assert.equal(a.run('syncEngine.backup()'),allScopeBefore);
 a.run("go('home');setDomain('language');setSubject('日语')");assert.equal(a.run('exam'),'lang');assert.equal(a.run('subject'),'日语');assert(a.html().includes('第一步，从50音开始'));
 a.run("setSubject('英语')");assert(a.html().includes('英语课程'));
@@ -306,7 +308,7 @@ a.run('goReview("cards");cardDueOnly=false;resetCardFilter()');assert(a.run('car
 a.run('cardFlipped=true;rateCard(cardList[0].key,7)');assert(a.run('!!store.cardMemory["cpa-audit-card-assurance-1"]'));
 a.run('setSubject("财务成本管理")');assert.equal(a.run('store.draft'),null);assert.equal(a.run('dueWrong().length'),0);
 a.run('go("mine");setMyScope("cpa-audit")');assert.equal(a.run('statsContent().questions.length'),124);
-a.run('setMyScope("all")');assert.equal(a.run('statsContent().questions.length'),5854);
+a.run('setMyScope("all")');assert.equal(a.run('statsContent().questions.length'),a.run('D.questions.length+D.accaQuestions.length+CPAExtra.allQuestions(taxData()).length'));
 console.log('PASS: CPA five new curricula, all six scopes, question bank, answer and FSRS persistence, isolated drafts and stats');
 
 // Related wrong-answer practice inserts verified contrasting items and one original retry, without losing pending items.

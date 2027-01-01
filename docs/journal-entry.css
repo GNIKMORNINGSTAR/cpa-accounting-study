@@ -40,3 +40,5 @@
 .je-result{text-align:center}.je-result-mark{display:grid;place-items:center;margin:0 auto 8px;border-radius:18px;background:var(--soft);width:60px;height:60px;font-size:28px;font-weight:700;color:var(--main)}.je-result p{margin:4px 0 12px}
 .je-page button:focus-visible,.je-page select:focus-visible,.je-page input:focus-visible{outline:2px solid var(--main);outline-offset:2px}
 @media(max-width:650px){.je-page{gap:8px}.je-page .card{padding:12px;border-radius:15px}.je-list{grid-template-columns:1fr}.je-column-label,.je-row-edit{grid-template-columns:36px minmax(0,1fr) minmax(62px,78px) 28px;gap:4px}.je-answer-line strong,.je-answer-line>div b{font-size:13px}.je-question h2{font-size:18px}.je-question p{font-size:14px}.je-row-feedback{font-size:11px}.je-balance b{font-size:14px}.je-row-edit select,.je-row-edit input{padding:5px 2px!important}.je-actions{border-radius:13px}}
+
+.je-pager{display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--muted);font-size:12px}.je-pager .btn{min-height:44px}.je-related{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}.je-related p{margin:0 0 8px}

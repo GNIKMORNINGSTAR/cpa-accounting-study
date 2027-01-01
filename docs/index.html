@@ -7,7 +7,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#7F1D2D">
-<meta name="study-build" content="v24">
+<meta name="study-build" content="v25">
 <meta name="description" content="学习空间：CPA《会计》今日队列、学习队列、复习队列、课程、错题本、记忆卡、知识点、笔记、ACCA">
 <style>
 :root{
@@ -268,7 +268,7 @@ pre.note{white-space:pre-wrap;overflow-wrap:anywhere;font-family:inherit;line-he
 @media(max-width:480px){#studyDock{width:calc(100% - 16px);padding:6px 8px;border-radius:12px}#studyDock .rate button,#studyDock .cloze-rate button{border-radius:10px}}
 </style><link rel="stylesheet" href="annotate.css"><link rel="stylesheet" href="language-learning.css"><link rel="stylesheet" href="course-ui.css"><link rel="stylesheet" href="course-depth.css"><link rel="stylesheet" href="study-stats.css"><link rel="stylesheet" href="mobile-compact.css"><link rel="stylesheet" href="journal-entry.css"></head><body>
 <header class="topbar"><div class="topbar-in" id="topbar"></div></header>
-<div class="offline-banner" aria-live="polite"><div class="offline-line"><span class="offline-label" id="offline-label">正在检查离线包…</span><span class="muted small" style="font-size:10px">v24</span><button class="offline-action" id="offline-action" type="button">准备离线</button></div><div class="offline-help" id="offline-help" hidden><span id="offline-detail"></span></div></div>
+<div class="offline-banner" aria-live="polite"><div class="offline-line"><span class="offline-label" id="offline-label">正在检查离线包…</span><span class="muted small" style="font-size:10px">v25</span><button class="offline-action" id="offline-action" type="button">准备离线</button></div><div class="offline-help" id="offline-help" hidden><span id="offline-detail"></span></div></div>
 <div class="wrap" id="view"><div class="empty">加载题库中…</div></div>
 <div id="studyDock" role="region" aria-label="固定学习操作" hidden></div>
 <nav class="bottomnav" id="bottomNav"></nav>
@@ -525,49 +525,20 @@ function renderHome(){
  if(!isBuilt())return renderBuilding();
  if(exam==='acca')return renderAccaHome();
  const nc=nextChapter(),tq=todayQueue(),first=tq[0];
- const done=doneQs().length,right=rightQs().length;
- const rq=reviewQueueItems();
+ const done=doneQs().length,right=rightQs().length,rq=reviewQueueItems();
+ const chapter=nc?esc(nc.ch):'全章已作答';
  $('#view').innerHTML=`
-  <div class="title-row"><h1>${esc(subject)}</h1><span class="sys">${EXAMS[exam].name}</span>
-   <span class="tag">已建成</span></div>
-  ${lessonEntry()}
-  <div class="home-grid">
-   <div class="card">
-    <div class="learn-where">学到哪 · ${nc?esc(nc.ch):'全部章节已作答'}</div>
-    <div class="summary">章节 ${chaptersDone()}/30 已学完 · 深度解析 ${deepCount()}/${D.questions.length} 题 · 已作答 ${done}/${D.questions.length}</div>
-    <div class="divider"></div>
-    <div class="next-kicker">下一步 · 不用做决定</div>
-    <div class="next-title">${esc(first.title)}</div>
-    <div class="prog-rows">
-     ${progRow('章节进度',chaptersDone(),30)}
-     ${progRow('作答进度',done,D.questions.length)}
-     ${progRow('深度解析',deepCount(),D.questions.length)}
-    </div>
-    <button class="btn full" style="margin-top:16px" onclick="${first.act}">立即开始：${esc(first.btn)} ›</button>
-    <div class="home-foot"><span>今日 ${store.history[today()]||0} 项</span><span>·</span>
-     <span>累计 ${done}</span><span>·</span>
-     <span>正确率 ${done?Math.round(right/done*100):0}%</span><span>·</span>
-     <button class="due" onclick="goReview('queue')">待复习 ${Math.min(rq.length,reviewLeft())} ›</button></div>
-   </div>
-   <div>
-    <div class="today-head"><b>今天做什么 · 前 3 项</b>
-     <button class="linkbtn" onclick="go('course')">全部计划</button></div>
-    ${tq.slice(0,3).map((it,i)=>`
-     <div class="qitem ${i===0?'first':''}"><span class="no">${i+1}</span>
-      <div class="body"><b>${esc(it.title)}</b><span>${esc(it.detail)}</span></div>
-      <button class="btn ${it.outline?'outline':''}" onclick="${it.act}">${esc(it.btn)}</button></div>`).join('')}
-    <div class="card compose">
-     <h3>今日复习构成</h3>
-     <div class="nums">
-      <div><b>${dueWrong().length}</b><span>到期错题</span></div>
-      <div><b>${dueCards().length}</b><span>到期记忆卡</span></div>
-      <div><b>${Math.min(rq.length,reviewLeft())}</b><span>今日剩余（封顶30）</span></div>
-     </div>
-     <p class="muted" style="margin:0 0 14px">${rq.length>reviewLeft()?'超出今日剩余额度的部分顺延到下一天，逾期最久排前。':'在每日上限之内，今天能清完。'}</p>
-     <button class="btn full" ${rq.length&&reviewLeft()>0?'':'disabled'} onclick="goReview('queue')">开始复习</button>
-    </div>
-   </div>
-  </div>`;
+ <div class="hub-heading"><div><p class="hub-kicker">CPA · 当前学习</p><h1>${esc(subject)}</h1></div><span class="hub-counter">${chaptersDone()}/30 章</span></div>
+ <section class="card hub-hero">
+  <div class="hub-hero-top"><span class="hub-kicker">下一步</span><button class="linkbtn" onclick="go('course')">查看课程 ›</button></div>
+  <h2>${esc(first.title)}</h2><p class="muted small">${esc(first.detail)}</p>
+  <button class="btn full" onclick="${first.act}">${esc(first.btn)} ›</button>
+  <div class="hub-metrics"><div><b>${store.history[today()]||0}</b><span>今日学习</span></div><div><b>${done}/${D.questions.length}</b><span>已作答</span></div><div><b>${done?Math.round(right/done*100)+'%':'—'}</b><span>正确率</span></div></div>
+ </section>
+ <section class="card hub-focus"><div><p class="hub-kicker">课程学习</p><h3>${chapter}</h3><p class="muted small">${nc?'本章 '+nc.left+' 题未做':'继续复习巩固'} · ${window.CPACourseDepth?.coverage?.count||0} 节深度精讲</p></div><div class="hub-actions"><button class="btn outline" onclick="continueLesson()">继续学习讲义</button><button class="btn ghost" onclick="goCourse('chapters')">浏览全部课程</button></div></section>
+ <section class="hub-section"><div class="hub-section-heading"><h2>今日安排</h2><button class="linkbtn" onclick="tab='mine';mineSeg='plan';render()">学习计划 ›</button></div>
+ ${tq.slice(1,4).map((it,i)=>`<div class="qitem hub-next"><span class="no">${i+2}</span><div class="body"><b>${esc(it.title)}</b><span>${esc(it.detail)}</span></div><button class="btn outline" onclick="${it.act}">${esc(it.btn)}</button></div>`).join('')||'<p class="muted small">当前没有其他任务。</p>'}
+ <div class="hub-reviewline"><span>错题 ${dueWrong().length} · 记忆卡 ${dueCards().length}</span><button class="linkbtn" onclick="goReview('queue')">待复习 ${Math.min(rq.length,reviewLeft())} ›</button></div></section>`;
 }
 function renderBuilding(){
  $('#view').innerHTML=`
@@ -601,30 +572,14 @@ function accaStats(ch){
  return{total:qs.length,done:dn.length,right:rt.length,wrong:dn.length-rt.length};
 }
 function renderAccaHome(){
- const ch=accaChapter();
- const s=accaStats(ch),tq=todayQueue();
+ const ch=accaChapter(),s=accaStats(ch),tq=todayQueue(),first=tq[0];
  $('#view').innerHTML=`
-  <div class="title-row"><h1>${esc(subject)}</h1><span class="sys">ACCA</span><span class="tag red">题库可用</span></div>
+  <div class="hub-heading"><div><p class="hub-kicker">ACCA · 当前学习</p><h1>${esc(subject)}</h1></div><span class="hub-counter">${s.total} 题</span></div>
   ${D.accaPackError?'<div class="amber-card"><b>全科题包加载未完成</b><p class="muted small">原FR/FM仍可使用，学习记录不会丢失。请检查新版离线包。</p><a href="update.html" class="btn ghost">检测并更新</a></div>':''}
-  <div class="home-grid">
-   <div class="card">
-    <div class="learn-where">${ch} 题库</div>
-    <div class="summary">题库 ${s.total} 题 · 已做 ${s.done} · 正确率 ${s.done?Math.round(s.right/s.done*100):0}% · 未掌握错题 ${s.wrong}</div>
-    <div class="divider"></div>
-    <div class="next-kicker">下一步 · 不用做决定</div>
-    <div class="next-title">${esc(tq[0].title)}</div>
-    <button class="btn full" onclick="${tq[0].act}">立即开始：${esc(tq[0].btn)} ›</button>
-    <div class="home-foot"><span>原创案例 · 逐步解析</span><span>·</span><span>与 CPA 数据隔离</span></div>
-    <button class="btn ghost full" style="margin-top:12px" onclick="goCourse('questionBank')">题库总览 · Word 导出</button>
-   </div>
-   <div>
-    <div class="today-head"><b>今天做什么 · 前 3 项</b><button class="linkbtn" onclick="goCourse('acca')">ACCA 系统</button></div>
-    ${tq.slice(0,3).map((it,i)=>`
-     <div class="qitem ${i===0?'first':''}"><span class="no">${i+1}</span>
-      <div class="body"><b>${esc(it.title)}</b><span>${esc(it.detail)}</span></div>
-      <button class="btn ${it.outline?'outline':''}" onclick="${it.act}">${esc(it.btn)}</button></div>`).join('')}
-   </div>
-  </div>`;
+  <section class="card hub-hero"><div class="hub-hero-top"><span class="hub-kicker">下一步</span><button class="linkbtn" onclick="goCourse('acca')">查看课程 ›</button></div><h2>${esc(first.title)}</h2><p class="muted small">${esc(first.detail)}</p><button class="btn full" onclick="${first.act}">${esc(first.btn)} ›</button><div class="hub-metrics"><div><b>${s.done}/${s.total}</b><span>已作答</span></div><div><b>${s.done?Math.round(s.right/s.done*100)+'%':'—'}</b><span>正确率</span></div><div><b>${s.wrong}</b><span>待巩固</span></div></div></section>
+  <section class="card hub-focus"><p class="hub-kicker">学习入口</p><h3>${esc(ch)}</h3><p class="muted small">原创案例与参数化练习 · 与 CPA 数据隔离</p><div class="hub-actions"><button class="btn outline" onclick="goCourse('acca')">分考点练习</button><button class="btn ghost" onclick="goCourse('questionBank')">题库总览 · Word</button></div></section>
+  ${tq.length>1?`<section class="hub-section"><div class="hub-section-heading"><h2>其他安排</h2></div>${tq.slice(1,3).map((it,i)=>`<div class="qitem hub-next"><span class="no">${i+2}</span><div class="body"><b>${esc(it.title)}</b><span>${esc(it.detail)}</span></div><button class="btn outline" onclick="${it.act}">${esc(it.btn)}</button></div>`).join('')}</section>`:''}
+  `;
 }
 
 /* ============ course ============ */
@@ -645,77 +600,35 @@ function renderCourse(){
  if(courseSub==='acca')return renderAcca();
  if(courseSub==='lang')return renderLang();
  if(courseSub==='chapters')return renderChapters();
- const nc=nextChapter();
+ const nc=nextChapter(),completed=doneQs().length;
+ const tile=(label,desc,action,icon)=>`<button class="hub-tile" onclick="${action}"><span class="hub-icon" aria-hidden="true">${icon}</span><b>${label}</b><small>${desc}</small></button>`;
  $('#view').innerHTML=`
-  <h1>课程</h1>
-  ${lessonEntry()}
-  <p class="muted">CPA《会计》30 章 · ${D.questions.length} 题 · 深度解析 ${deepCount()}/${D.questions.length}</p>
-  <div class="bar" style="margin:12px 0 4px"><i style="width:${doneQs().length/D.questions.length*100}%"></i></div>
-  <p class="muted small">已作答 ${doneQs().length}/${D.questions.length} · 章节 ${chaptersDone()}/30 已学完</p>
-
-  ${store.draft?`<div class="section"><div class="amber-card">
-    <h3>断点续做</h3><p class="muted" style="margin:0 0 12px">${esc(store.draft.mode)} · 第 ${store.draft.qi+1}/${store.draft.ids.length} 题</p>
-    <div class="row"><button class="btn" onclick="resumeDraft()">继续上次</button>
-    <button class="btn outline" onclick="store.draft=null;save();render()">放弃断点</button></div>
-  </div></div>`:''}
-
-  <div class="section">
-   <div class="big-next" onclick="startLearnQueue()">
-    <div class="k">统一学习队列 · 下一组</div>
-    <div class="t">${nc?esc(nc.ch):'全部作答完毕'}</div>
-    <div class="s">${nc?'本章剩 '+nc.left+' 题 · 全书未做 '+undone().length+' 题 · 一次 20 题，断点自动保存':'去复习队列巩固错题与记忆卡'}</div>
-   </div>
-  </div>
-
-  <div class="section"><button class="lib-card" style="width:100%;text-align:left" onclick="goCourse('questionBank')"><b>题库总览 · Word 导出</b><p class="muted" style="margin:6px 0 0">${exam==='acca'?D.accaQuestions.length:D.questions.length} 道原创题 · 搜索、筛选、查看解析 · 导出全部或筛选题目</p></button></div>
-
-  <div class="section"><button class="lib-card" style="width:100%;text-align:left" onclick="openJournal()"><b>分录实战 · 亲手做借贷分录</b><p class="muted" style="margin:6px 0 0">44道原创实务 · 科目、借贷、金额自动校验 · 逐行解析与错题记录</p></button></div>
-
-  <div class="section"><button class="lib-card" style="width:100%;text-align:left" onclick="goCourse('followups')"><b>进一步追问 · 为什么</b><p class="muted" style="margin:6px 0 0">按章节或疑问搜索已核对的追问，例如政府长投为什么用权益法。</p></button></div>
-
-  <div class="section"><button class="lib-card" style="width:100%;text-align:left" onclick="openCloze()"><b>挖空训练 · 记忆型章节</b><p class="muted" style="margin:6px 0 0">${D.clozeCards.length} 道挖空 · 按章复习条件、分类、定义、准则规则 · 与记忆卡进度同步</p></button></div>
-
-  <div class="section"><button class="lib-card" style="width:100%;text-align:left" onclick="goCourse('advanced')"><b>高阶挑战 · 多条件与跨章实务</b><p class="muted" style="margin:6px 0 0">${advancedQs().length} 道高阶原创题 · 复杂情境与分步解析 · 原题库完整保留</p></button></div>
-  <div class="section"><h2>专项练习</h2>
-   <div class="card">
-    <p class="muted" style="margin-top:0">${D.questions.length} 题全题型：单选 / 多选 / 判断 / 计算 / 分录 / 简答 / 综合，可筛章、题型、难度、题量。</p>
-    <div class="filters">
-     <select onchange="prac.ch=this.value"><option value="">全部章节</option>
-      ${D.chapters.map(ch=>`<option ${prac.ch===ch?'selected':''}>${esc(ch)}</option>`).join('')}</select>
-     <select onchange="prac.type=this.value"><option value="">全部题型</option>
-      ${Object.keys(typeName).map(t=>`<option value="${t}" ${prac.type===t?'selected':''}>${typeName[t]}</option>`).join('')}</select>
-     <select onchange="prac.diff=this.value"><option value="">全部难度</option>
-      ${[1,2,3].map(d=>`<option value="${d}" ${prac.diff==d?'selected':''}>难度 ${d}</option>`).join('')}</select>
-     <select onchange="prac.count=+this.value">
-      ${[10,15,20,30].map(n=>`<option value="${n}" ${prac.count===n?'selected':''}>${n} 题</option>`).join('')}</select>
-    </div>
-    <div class="row">
-     <button class="btn" onclick="startPractice()">开始专项练习</button>
-     <button class="btn ghost" onclick="startRandomSet()">强化随机组卷</button>
-    </div>
-   </div>
-  </div>
-
-  <div class="section"><h2>笔记与知识点</h2><div class="lib-grid">
-   <button class="lib-card" onclick="goCourse('notes')"><b>完整课程讲义</b>
-    <p class="muted" style="margin:6px 0 0">30 章分节精讲 + 120 个原创案例 · 开源讲义原文与全文搜索</p></button>
-   <button class="lib-card" onclick="goCourse('kp')"><b>知识点清单</b>
-    <p class="muted" style="margin:6px 0 0">120 个知识点 · 等级筛选 · 掌握强度</p></button>
-   <button class="lib-card" onclick="goCourse('chapters')"><b>章节目录与进度</b>
-    <p class="muted" style="margin:6px 0 0">按章阅读讲义，单独进入练习</p></button>
-  </div></div>
-
-  <div class="section"><h2>课程库</h2><div class="lib-grid">
-   ${EXAMS.cpa.subjects.slice(1).map(([n,b])=>
-    `<button class="lib-card" onclick="exam='cpa';setSubject('${esc(n)}')"><b>CPA ${esc(n)}</b>
-     <p style="margin:8px 0 0"><span class="tag ${b?'':'build'}">${b?'可练习':'建设中'}</span></p></button>`).join('')}
-   <button class="lib-card red" onclick="goCourse('acca')"><b style="color:#B42318">ACCA 学习系统</b>
-    <p class="muted" style="margin:6px 0 0">全科原创题库 · 15科＋SDS改革预习 · 独立系统</p></button>
-
-   <button class="lib-card" onclick="tab='mine';mineSeg='plan';render()"><b>学习计划</b>
-    <p class="muted" style="margin:6px 0 0">今日到期任务自动进首页队列</p></button>
-  </div></div>`;
+ <div class="hub-heading"><div><p class="hub-kicker">CPA · 会计</p><h1>课程</h1></div><span class="hub-counter">${completed}/${D.questions.length} 题</span></div>
+ ${store.draft?`<div class="card hub-resume"><div><b>断点续做</b><p class="muted small">${esc(store.draft.mode)} · 第 ${store.draft.qi+1}/${store.draft.ids.length} 题</p></div><button class="btn" onclick="resumeDraft()">继续上次</button><button class="linkbtn" onclick="if(confirm('确定放弃本次答题断点？已保存记录不受影响。')){store.draft=null;save();render()}">放弃断点</button></div>`:''}
+ <section class="card hub-course-main"><div class="hub-section-heading"><h2>课程学习</h2><span class="badge">${window.CPACourseDepth?.coverage?.count||0}/120 深度精讲</span></div>
+  <h3>${nc?esc(nc.ch):'全部章节已作答'}</h3><p class="muted small">30章 · ${chaptersDone()}章已做完 · ${nc?'本章剩 '+nc.left+' 题':'按章回顾'}</p>
+  <div class="hub-actions"><button class="btn" onclick="continueLesson()">继续学习讲义</button><button class="btn outline" onclick="goCourse('chapters')">浏览全部课程</button></div>
+  <div class="hub-progress"><span>作答进度</span><div class="bar"><i style="width:${completed/D.questions.length*100}%"></i></div><button class="linkbtn" onclick="startLearnQueue()">下一组练习 ›</button></div>
+ </section>
+ <section class="hub-section"><div class="hub-section-heading"><h2>练习工具</h2><span class="muted small">按需要选择</span></div><div class="hub-tiles">
+  ${tile('分录实战', (window.CPAJournalEntry?.ITEMS?.length||44)+' 道 · 借贷金额校验','openJournal()','借贷')}
+  ${tile('挖空训练',D.clozeCards.length+' 张 · 主动回忆','openCloze()','填空')}
+  ${tile('高阶挑战',advancedQs().length+' 道 · 综合推导',"goCourse('advanced')",'进阶')}
+  ${tile('题库总览','搜索与 Word 导出',"goCourse('questionBank')",'题库')}
+  ${tile('知识点清单',D.knowledgePoints.length+' 个 · 快速定位',"goCourse('kp')",'考点')}
+  ${tile('进一步追问','理解原理与边界',"goCourse('followups')",'问答')}
+ </div></section>
+ <details class="card hub-fold"><summary><b>自定义刷题</b><small>章节、题型、难度、数量</small></summary>
+  <div class="filters">
+   <select aria-label="章节" onchange="prac.ch=this.value"><option value="">全部章节</option>${D.chapters.map(ch=>`<option ${prac.ch===ch?'selected':''}>${esc(ch)}</option>`).join('')}</select>
+   <select aria-label="题型" onchange="prac.type=this.value"><option value="">全部题型</option>${Object.keys(typeName).map(t=>`<option value="${t}" ${prac.type===t?'selected':''}>${typeName[t]}</option>`).join('')}</select>
+   <select aria-label="难度" onchange="prac.diff=this.value"><option value="">全部难度</option>${[1,2,3].map(d=>`<option value="${d}" ${prac.diff==d?'selected':''}>难度 ${d}</option>`).join('')}</select>
+   <select aria-label="数量" onchange="prac.count=+this.value">${[10,15,20,30].map(n=>`<option value="${n}" ${prac.count===n?'selected':''}>${n} 题</option>`).join('')}</select>
+  </div><div class="row"><button class="btn" onclick="startPractice()">开始专项练习</button><button class="btn ghost" onclick="startRandomSet()">强化随机组卷</button></div>
+ </details>
+ <details class="card hub-fold"><summary><b>更多课程与计划</b><small>CPA六科 · ACCA</small></summary><div class="hub-tiles hub-other">${EXAMS.cpa.subjects.slice(1).map(([n,b])=>tile('CPA '+esc(n),b?'首批已开放':'建设中',"exam='cpa';setSubject('"+esc(n)+"')",'CPA')).join('')}${tile('ACCA 学习系统','全科题库',"setExam('acca');goCourse('acca')",'ACCA')}${tile('学习计划','今日任务',"tab='mine';mineSeg='plan';render()",'计划')}</div></details>`;
 }
+
 function startPractice(){
  let qs=D.questions.filter(q=>(!prac.ch||q.chapter===prac.ch)&&(!prac.type||q.type===prac.type)&&(!prac.diff||q.difficulty==prac.diff));
  if(!qs.length){toast('筛选下没有题目');return}
@@ -785,7 +698,7 @@ function renderReviewQueue(){
    <button class="btn" ${n?'':'disabled'} onclick="startReviewRun()">开始复习</button>
   </div>
   ${items.length?`<div class="card" style="margin-top:16px;padding:10px 24px">
-   ${items.slice(0,12).map((it,i)=>`
+   ${items.slice(0,5).map((it,i)=>`
     <div class="preview-item"><span class="no">${i+1}</span>
      <div class="body" style="flex:1;min-width:0">
       <div class="row" style="gap:8px"><span class="badge ${it.kind==='wrong'?'red':''}">${it.kind==='wrong'?'错题':'记忆卡'}</span>
@@ -793,7 +706,7 @@ function renderReviewQueue(){
        ${it.overdue?`<span class="badge red">逾期 ${it.overdue} 天</span>`:''}</div>
       <div style="margin-top:4px">${esc(it.title.slice(0,80))}${it.title.length>80?'…':''}</div>
      </div></div>`).join('')}
-   ${items.length>12?`<p class="muted small">…还有 ${items.length-12} 项在队列中</p>`:''}
+   ${items.length>5?`<details class="hub-queue-more"><summary>查看后续队列（还有 ${items.length-5} 项）</summary>${items.slice(5,12).map((it,i)=>'<div class="preview-item"><span class="no">'+(i+6)+'</span><div class="body"><span class="muted small">'+(it.kind==='wrong'?'错题':'记忆卡')+' · '+esc(it.meta)+'</span><div>'+esc(it.title.slice(0,80))+'</div></div></div>').join('')}${items.length>12?'<p class="muted small">仅预览前12项，开始复习后按完整队列执行。</p>':''}</details>`:''}
   </div>`
   :'<div class="card empty" style="margin-top:16px"><b>今日复习已清完</b>去课程页学新内容，或明天再来。</div>'}`;
 }
@@ -1101,6 +1014,7 @@ function renderNotes(){
  }
  const legend='<div class="lesson-legend"><span class="lesson-label">基础</span><span class="lesson-label key">重点 · 金色</span><span class="lesson-label hard">难点 / 易错 · 红色</span></div>';
  const warning=noteCh===22?'<div class="lesson-source-note"><b>2027准则版本提示</b><p>财政部财会〔2026〕11号修订列报准则，2027年起先适用于境内外同时上市和规定的境外上市企业，其他境内上市企业2029年起、执行企业会计准则的非上市企业2030年起实施。利润表新增经营、投资、筹资等分类；既有题库中未指定新口径的题目保留为旧口径练习。2027考试大纲公布后再明确考试口径。</p><a href="https://kjs.mof.gov.cn/zhengcefabu/202608/t20260805_3994927.htm" target="_blank" rel="noopener noreferrer">财政部新列报准则</a> · <a href="https://kjs.mof.gov.cn/zhengcejiedu/202612/t20261230_4007689.htm" target="_blank" rel="noopener noreferrer">12月配套说明</a></div>'
+ :[3,4,7].includes(noteCh)?'<div class="lesson-source-note"><b>2027会计科目新旧口径</b><p>财会〔2026〕25号自2027年1月1日起施行。研发费用化支出期末转研发费用、资本化支出转开发支出；投资性房地产处置净损益计资产处置损益；保证类质量保证计主营业务成本等。旧题与开源旧讲义按其历史口径复习，教材式精讲新增示例按新科目讲解，2027考试以正式大纲为准。</p><a href="https://kjs.mof.gov.cn/zhengcefabu/202612/t20261229_4007601.htm" target="_blank" rel="noopener noreferrer">财政部新科目及主要账务处理</a></div>'
  :noteCh===29?'<div class="lesson-source-note"><b>2026民非新制度</b><p>民间非营利组织自2026年1月1日起实行财会〔2024〕25号新制度。按新版区分服务捐赠、限定性收支及费用，不机械套用企业会计。</p><a href="https://kjs.mof.gov.cn/zhengcefabu/202501/t20250103_3951055.htm" target="_blank" rel="noopener noreferrer">财政部文件</a></div>':'';
  let main='';
  if(noteLayer==='guide'){
@@ -1256,7 +1170,7 @@ function renderStats(){
  const model=CPAStudyStats.model({today:today(),history:store.history,done:store.done,wrong:store.wrong,cards:store.cards,...content,events,scope,range:statRange,chapter:statChapter});
  const target=$('#mineBody'),done=model.answered,right=model.right;
  const hist=store.history[today()]||0;
- target.innerHTML=(myScope==='all'?mineOverview():'')+`<div class="stats-grid">
+ target.innerHTML=`<div class="stats-grid">
  <div class="stat"><b>${done}/${model.questionTotal}</b><span>已作答题目</span></div>
  <div class="stat"><b>${done?Math.round(right/done*100)+'%':'—'}</b><span>最近答题正确率</span></div>
  <div class="stat"><b>${hist}</b><span>全科今日学习项</span></div>
@@ -1269,6 +1183,7 @@ function renderStats(){
  target.innerHTML+=`<section class="card" style="margin-top:14px"><div class="row" style="justify-content:space-between"><h3>近 ${chartDays} 天学习项 · 全科</h3><div class="row"><button class="btn ${chartDays===7?'':'ghost'}" style="padding:7px 14px" onclick="chartDays=7;renderStats()">7 天</button><button class="btn ${chartDays===30?'':'ghost'}" style="padding:7px 14px" onclick="chartDays=30;renderStats()">30 天</button></div></div><div style="overflow-x:auto"><div style="min-width:${chartDays===30?510:0}px">${chartHTML(chartDays,'hist')}</div></div></section>
  ${weak.length?`<section class="card" style="margin-top:14px"><h3>薄弱章节 · 优先练习</h3>${weak.map(w=>`<div class="list-row"><div class="body"><b class="small">${esc(w.ch)}</b><div class="muted small">已做 ${w.answered} · 错题 ${w.wrong}</div></div><span class="badge amber">${Math.round(w.right/w.answered*100)}%</span><button class="btn ghost" style="padding:8px 14px" onclick="startQueue(statsContent().questions.filter(q=>q.chapter===statsContent().chapters[${content.chapters.indexOf(w.ch)}]),statsContent().chapters[${content.chapters.indexOf(w.ch)}])">练</button></div>`).join('')}</section>`:''}
  <section class="card" style="margin-top:14px"><h3>内容覆盖（题库）</h3>${progRow('深度解析',qs.filter(isDeep).length,qs.length)}${progRow('作答进度',done,qs.length)}<p class="muted small">覆盖是题库的，进度是你的，两者分开看。</p><div class="row"><button class="btn ghost" onclick="myReview()">去复习</button><button class="btn ghost" onclick="mineSeg='progress';render()">各章练习入口</button></div></section>`;
+ if(myScope==='all')target.innerHTML+='<details class="card hub-fold"><summary><b>各学科学习概览</b><small>CPA / ACCA / 语言</small></summary>'+mineOverview()+'</details>';
  CPAStudyStats.bind(target);
 }
 function renderProgress(){
@@ -1326,7 +1241,7 @@ function refreshStudyApp(){
 function renderSettings(){
  $('#mineBody').innerHTML=`
   <div class="card">
-   <h3>应用更新 <span class="muted small">v24</span></h3>
+   <h3>应用更新 <span class="muted small">v25</span></h3>
    <p class="muted small">iPhone 主屏幕和电脑均可从这里检查、刷新到最新版。已保存的学习记录及已记住的同步配置不受影响；英日课程尚未保存的本次会话进度会在刷新后重置。</p>
    <button class="btn" type="button" onclick="refreshStudyApp()">刷新／检查更新</button>
   </div>
@@ -1527,6 +1442,7 @@ function renderQ(){
    <span class="muted">${qi+1} / ${queue.length}</span>
    <span class="muted">${esc(q.chapter)} · ${esc(q.topic||'')}</span>
    <span class="badge grey">${typeName[q.type]||q.type}</span>
+   ${["n04-e1","q2-04-c1"].includes(q.id)?'<span class="badge amber">历史科目口径（2027前）</span>':''}
    ${q.difficulty?`<span class="badge amber">难度 ${'●'.repeat(q.difficulty)}${'○'.repeat(Math.max(0,3-q.difficulty))}</span>`:''}
    ${q.questionKind?'<span class="badge grey">'+esc(q.questionKind)+(q.marks?' · '+q.marks+'分':'')+'</span>':''}
    ${isDeep(q)?'<span class="badge">深度解析</span>':''}
@@ -1545,6 +1461,7 @@ function renderQ(){
   </section>
   ${revealed?`
    <section class="pa-analysis">${opts.length?`<div class="verdict ${isCorrect()?'ok':'bad'}">${isCorrect()?'✓ 回答正确':'✗ 回答错误，已加入错题本并排明天复习'}</div>`:''}
+   ${["n04-e1","q2-04-c1"].includes(q.id)?'<div class="lesson-source-note"><b>2027新科目提醒</b><p>原题和历史答案按旧科目口径保留。财会〔2026〕25号规定，期末费用化研发支出转入研发费用、资本化研发支出转入开发支出。</p><a href="https://kjs.mof.gov.cn/zhengcefabu/202612/t20261229_4007601.htm" target="_blank" rel="noopener noreferrer">财政部依据</a></div>':''}
    ${relatedPracticeHTML(q)}
    <h3 style="margin-top:16px">标准答案</h3>
    <div class="answer-box">${esc(q.standardAnswer||'（见解析）')}</div>

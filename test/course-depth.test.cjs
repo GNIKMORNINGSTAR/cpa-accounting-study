@@ -2,10 +2,10 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
 const root=path.resolve(__dirname,'../docs'),D=JSON.parse(fs.readFileSync(root+'/data.json'));
 const source=fs.readFileSync(root+'/course-depth.js','utf8');
 const X=require(root+'/course-depth.js');
-const expected=D.knowledgePoints.filter(k=>[2,3,6,13,14,17,19,27].includes(k.chapterNo));
-assert.equal(expected.length,32);assert.equal(X.coverage.count,32);
+const expected=D.knowledgePoints.filter(k=>[1,2,3,4,5,6,7,8,9,10,13,14,17,19,26,27].includes(k.chapterNo));
+assert.equal(expected.length,64);assert.equal(X.coverage.count,64);
 assert.equal(X.coverage.wholeCourseCount,120);
-assert.deepEqual(X.coverage.chapters,[2,3,6,13,14,17,19,27]);
+assert.deepEqual(X.coverage.chapters,[1,2,3,4,5,6,7,8,9,10,13,14,17,19,26,27]);
 let totalEntries=0;
 for(const k of D.knowledgePoints)assert.equal(!!X.get(k.id),expected.some(q=>q.id===k.id),k.id+' coverage');
 for(const k of expected){
@@ -31,13 +31,25 @@ for(const k of expected){
  assert(html.includes('边界辨析与易混情形')&&html.includes('准则参考'));
  assert(!/<details\b[^>]*\bopen\b/.test(html));
 }
-assert.equal(totalEntries,84);
-assert.equal(X.sectionHTML('kp01-1'),'');assert.equal(X.get('__proto__'),null);assert.equal(X.sectionHTML('<script>'), '');
+assert.equal(totalEntries,168);
+assert.equal(X.sectionHTML('kp11-1'),'');assert.equal(X.get('__proto__'),null);assert.equal(X.sectionHTML('<script>'), '');
 const abc=X.get('kp06-3');assert(abc.example.steps.join(' ').includes('287.4'));
 const tax=X.get('kp19-3');assert(tax.example.steps.join(' ').includes('148'));
 const inter=X.get('kp27-3');assert(inter.example.steps.join(' ').includes('税后未实现利润影响12'));
+const batch=require('../content/accounting/depth2/build.cjs');
+assert.equal(Object.keys(batch).length,32);
+for(const [id,lesson] of Object.entries(batch))assert.deepEqual(X.get(id),lesson,id+' reproducible content');
+assert.equal(Object.values(batch).reduce((n,x)=>n+x.journal.length,0),84);
+assert(X.get('kp04-2').journal.some(j=>j.debit.some(l=>l.account==='开发支出'&&l.amount===60)));
+const disposal=X.get('kp05-4').journal.at(-1);
+assert(disposal.credit.some(l=>l.account==='资产处置损益'&&l.amount===20));
+assert(!disposal.credit.some(l=>l.account==='其他业务收入'));
+assert(X.get('kp08-4').journal[0].debit.some(l=>l.account==='主营业务成本'&&l.amount===8));
+assert(X.get('kp07-3').journal[0].credit.some(l=>l.account==='固定资产减值准备——B'&&l.amount===20));
+assert(X.get('kp26-4').selfCheck.answer.includes('200万元'));
+assert(Object.values(batch).every(x=>x.references.some(r=>r.url.includes('20261229_4007601'))));
 const context=vm.createContext({window:{},localStorage:{getItem(){throw Error('storage read')},setItem(){throw Error('storage write')}},fetch(){throw Error('network')}});
 vm.runInContext(source,context);const y=context.window.CPACourseDepth;
-assert.equal(y.coverage.count,32);
+assert.equal(y.coverage.count,64);
 assert(y.sectionHTML('kp03-1').includes('预计负债'));
-console.log('PASS 32 core sections / 8 complete chapters / 32 independent examples / 32 transfer questions / 84 balanced journal or consolidation entries; static browser branch, frozen content, no progress/network side effects; offline-friendly HTML with folded answers and official sources.');
+console.log('PASS 64 core sections / 16 complete chapters / 64 independent examples / 64 transfer questions / 168 balanced journal or consolidation entries; static browser branch, frozen content, no progress/network side effects; offline-friendly HTML with folded answers and official sources.');

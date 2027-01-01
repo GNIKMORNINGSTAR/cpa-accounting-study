@@ -26,5 +26,5 @@ assert(sample.includes('<h2>标题</h2>')&&sample.includes('<strong>重点</stro
 assert(sample.includes('&lt;script&gt;')&&!sample.includes('<script>'));
 assert(cases['kp23-2'].solution.includes('旧口径')&&cases['kp30-3'].solution.includes('新制度'));
 const baseline=JSON.parse(fs.readFileSync(path.join(src,'data.json'),'utf8'));assert.equal(baseline.questions.length,566);assert.equal(baseline.clozeCards.length,198);assert.equal(baseline.knowledgePoints.length,120);
-assert.equal(ctx.CPACourseDepth.coverage.count,32);
+assert.equal(ctx.CPACourseDepth.coverage.count,64);
 console.log('PASS: all 30 × 4 existing KP IDs, 120 distinct original scenarios, case concealment, linked exercises, safe rich-text and transition notes.');

@@ -110,7 +110,10 @@ async function run(browser){
   await course();
   await click(accounting?'[onclick="continueLesson()"]':'[data-action="lesson:'+lesson.id+'"]');
   await visible('#view',lesson.body);
-  if(accounting)await page.locator('#lesson-kp01-1 .lesson-case').waitFor();
+  if(accounting){
+   await page.locator('#lesson-kp01-1 .lesson-case-label').filter({hasText:'原创案例 · 先思考，再看解析'}).waitFor();
+   await page.locator('#lesson-kp01-1 [data-depth-kp="kp01-1"] .lesson-case-label').filter({hasText:'独立综合例题'}).waitFor();
+  }
   await button(accounting?'练习补充讲义':'练习 2 道 · 已答 0');
   await visible('.qstem',question.stem);
   await click('[onclick="pick(1)"]');
@@ -132,8 +135,29 @@ async function run(browser){
  await visible('.qstem',packs[0].questions[1].stem);
  await visible('.verdict.ok','回答正确');
  assert.deepEqual(await state(),finished);
+ // New multi-line entry: actual controls, offline, no duplicate award on reload.
+ await click('.quiz-exit');
+ await course();
+ await click('[onclick="openJournal()"]');
+ const journal=require('../docs/journal-entry.js'),item=journal.ITEMS.find(x=>x.id==='je-06-13');
+ assert(item&&item.lines.length===7);
+ await visible('.je-overview',String(journal.ITEMS.length));
+ await page.locator('[data-je-filter=chapter]').selectOption(String(item.chapter));
+ await click('[data-je-action="item:'+item.id+'"]');
+ for(let i=2;i<item.lines.length;i++)await click('[data-je-action="add"]');
+ for(const [i,line] of item.lines.entries()){
+  await page.locator('[data-je-field="side"][data-je-row="'+i+'"]').selectOption(line.side);
+  await page.locator('[data-je-field="account"][data-je-row="'+i+'"]').selectOption(line.account);
+  await page.locator('[data-je-field="amount"][data-je-row="'+i+'"]').fill(String(line.amount));
+ }
+ await click('[data-je-action="submit"]');
+ await visible('.je-answer-title','100 / 100');
+ const journalDone=await state();
+ assert.equal(Object.values(journalDone.doc.events).filter(e=>e.ref===item.id&&e.kind==='answer'&&e.ok===true).length,1);
+ await page.reload();await visible('#offline-label','离线学习中');
+ assert.deepEqual(await state(),journalDone);
  assert.deepEqual(errors,[]);
- console.log('PASS actual offline upgrade, preserved ledger and resume, six curricula, multi-blank drills, FSRS, related practice and six DOCX downloads');
+ console.log('PASS actual offline upgrade, preserved ledger and resume, six curricula, multi-blank drills, FSRS, related practice, seven-line journal entry and six DOCX downloads');
 }
 (async()=>{
  check(packs);

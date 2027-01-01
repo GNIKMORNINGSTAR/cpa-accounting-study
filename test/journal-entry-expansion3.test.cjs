@@ -1,0 +1,28 @@
+'use strict';
+const assert=require('node:assert/strict'),crypto=require('node:crypto'),fs=require('node:fs'),path=require('node:path');
+const J=require('../docs/journal-entry.js'),added=J.ITEMS.slice(104),byId=new Map(added.map(q=>[q.id,q]));
+assert.equal(crypto.createHash('sha256').update(JSON.stringify(J.ITEMS.slice(0,104))).digest('hex'),'ea95f06c3c450d7c83799bc4eeb8419154facd648f8653ac418b3261e7557beb');
+assert.equal(added.length,96);assert.equal(new Set(added.map(q=>q.title)).size,96);
+const dir=path.join(__dirname,'../content/journal-entry/batch3');
+const lines=fs.readdirSync(dir).filter(x=>x.endsWith('.txt')).sort().flatMap(f=>fs.readFileSync(path.join(dir,f),'utf8').trim().split('\n'));
+assert.equal(lines.length,96);
+for(const raw of lines){const [id,kp,l,title,stem,rule,std,ls]=raw.split('|'),q=byId.get('je-'+id);
+ assert(q);assert.deepEqual([q.kp,q.level,q.title,q.stem,q.rule,q.standard],[kp,+l,title,stem,rule,std]);
+ assert.deepEqual(q.lines,ls.split(';').map(row=>{const [side,account,amount,why]=row.split('~');return{side,account,amount:+amount,why}}));
+ assert(J.grade(q,q.lines.slice().reverse()).correct);
+ assert(!J.grade(q,q.lines.map(l=>({...l,side:l.side==='D'?'C':'D'}))).correct);
+ assert(!J.grade(q,q.lines.map((l,i)=>i===0?{...l,account:J.accounts.find(a=>!q.lines.some(y=>y.account===a))}:l)).correct);
+}
+const line=(id,account,side,amount)=>assert(byId.get('je-'+id).lines.some(l=>l.account===account&&l.side===side&&Math.abs(l.amount-amount)<1e-7),id+' '+account);
+line('02-06','生产成本','D',(20+39)/500*150);
+line('02-07','存货跌价准备','C',(.2-(.16-.01))*150);
+line('05-07','资产处置损益','C',230-(300-80-20));
+line('07-05','累计折旧','C',(105-25-5)/5);
+line('08-04','应付债券—利息调整','D',1000*.06-1050*.05);
+line('08-05','应付债券—利息调整','C',950*.05-1000*.04);
+line('11-03','在建工程','D',200*6/12*.06);
+line('15-04','固定资产减值准备','C',100-15-80);
+line('21-05','投资收益','C',180-150);
+line('25-01','以前年度损益调整','D',80-60);
+line('26-02','资本公积—股本溢价','D',150-(90+110-80));
+console.log('PASS: 96 batch3 source rows, original 104 SHA, exact mapping, 11 independent calculations, grading and direction/account traps.');
