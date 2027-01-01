@@ -104,9 +104,11 @@ function zip(parts){
 function buildDocx(questions,options){return zip(docxParts(questions,options));}
 function download(questions,options){
  const bytes=buildDocx(questions,options);
+ const name=options.title+'-'+(options.includeAnswers?'含答案解析':'练习版')+'-'+questions.length+'题-'+prettyDate()+'.docx';
+ if(root.StudyHost)return root.StudyHost.exportFile(name,bytes);
  const blob=new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
  const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;
- link.download=options.title+'-'+(options.includeAnswers?'含答案解析':'练习版')+'-'+questions.length+'题-'+prettyDate()+'.docx';
+ link.download=name;
  document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
 }
 function mount(host,data,options={}){
@@ -141,9 +143,9 @@ function mount(host,data,options={}){
  q('[data-qb-back]').addEventListener('click',()=>{if(options.onBack)options.onBack();});
  prev.addEventListener('click',()=>{page--;draw();results.scrollIntoView({block:'start'});});
  next.addEventListener('click',()=>{page++;draw();results.scrollIntoView({block:'start'});});
- function doExport(all){
+ async function doExport(all){
   const items=all?selected.questions:current;const scope=all?'全部题目':(['筛选',ch.value,ty.value?types[ty.value]:'',diff.value?difficultyNames[diff.value]:'',query.value?'搜索：'+query.value:''].filter(Boolean).join(' · '));
-  try{download(items,{title:selected.title,includeAnswers:answers.checked,scope});status.textContent='已发起 '+items.length+' 题 Word 文件下载，请在浏览器下载列表查看。';}
+  try{await download(items,{title:selected.title,includeAnswers:answers.checked,scope});status.textContent='已发起 '+items.length+' 题 Word 文件下载，请在浏览器下载列表查看。';}
   catch(e){status.textContent='导出失败：请重试或减少筛选题量。';if(options.onNotice)options.onNotice('Word 导出失败');}
  }
  filteredBtn.addEventListener('click',()=>doExport(false));allBtn.addEventListener('click',()=>doExport(true));draw();

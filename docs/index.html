@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f7f7f7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#191919" media="(prefers-color-scheme: dark)">
-<meta name="study-build" content="v37">
+<meta name="study-build" content="v40">
 <meta name="description" content="学习空间：CPA《会计》今日队列、学习队列、复习队列、课程、错题本、记忆卡、知识点、笔记、ACCA">
 <style>
 :root{
@@ -269,7 +269,7 @@ pre.note{white-space:pre-wrap;overflow-wrap:anywhere;font-family:inherit;line-he
 @media(max-width:480px){#studyDock{width:calc(100% - 16px);padding:6px 8px;border-radius:12px}#studyDock .rate button,#studyDock .cloze-rate button{border-radius:10px}}
 </style><link rel="stylesheet" href="annotate.css"><link rel="stylesheet" href="language-learning.css"><link rel="stylesheet" href="japan-atlas.css"><link rel="stylesheet" href="world-atlas.css"><link rel="stylesheet" href="language-vocab.css"><link rel="stylesheet" href="course-ui.css"><link rel="stylesheet" href="course-depth.css"><link rel="stylesheet" href="study-stats.css"><link rel="stylesheet" href="mobile-compact.css"><link rel="stylesheet" href="journal-entry.css"><link rel="stylesheet" href="glass-material.css"><link rel="stylesheet" href="study-design.css"><link rel="stylesheet" href="editorial-study.css"></head><body>
 <header class="topbar"><div class="topbar-in" id="topbar"></div></header>
-<div class="offline-banner" aria-live="polite"><div class="offline-line"><span class="offline-label" id="offline-label">正在检查离线包…</span><span class="muted small" style="font-size:10px">v37</span><button class="offline-action" id="offline-action" type="button">准备离线</button></div><div class="offline-help" id="offline-help" hidden><span id="offline-detail"></span></div></div>
+<div class="offline-banner" aria-live="polite"><div class="offline-line"><span class="offline-label" id="offline-label">正在检查离线包…</span><span class="muted small" style="font-size:10px">v40</span><button class="offline-action" id="offline-action" type="button">准备离线</button></div><div class="offline-help" id="offline-help" hidden><span id="offline-detail"></span></div></div>
 <div class="wrap" id="view"><div class="empty">加载题库中…</div></div>
 <div id="studyDock" role="region" aria-label="固定学习操作" hidden></div>
 <nav class="bottomnav" id="bottomNav"></nav>
@@ -345,11 +345,11 @@ let syncEngine=null,store=null;
 const studyScope=()=>exam==='acca'?('acca-'+CPAAcca.code(subject).toLowerCase()):(exam==='cpa'?CPAExtra.scope(subject):'other');
 const reviewLeft=()=>Math.max(0,REVIEW_CAP-(store?.reviewHistory?.[today()]||0));
 function newScope(){if(syncEngine)store=syncEngine.view(studyScope())}
-function save(meta){if(!syncEngine)return false;try{store=syncEngine.commit(store,studyScope(),meta);return true}catch(e){toast('本机学习记录保存失败，请先导出备份');console.error('study save failed');return false}} // no credentials or raw user records in logs
+function save(meta){if(!syncEngine)return false;try{store=syncEngine.commit(store,studyScope(),meta);return true}catch(e){store=syncEngine.view(studyScope());toast('未保存，请检查可用空间后重试');console.error('study save failed');return false}} // no credentials or raw user records in logs
 function syncPill(s){return s?.busy?'同步中':s?.warning?'需备份':s?.configured?(s.pending?'待同步':'已同步'):'本机'}
 function syncStatus(s){const line=(s.status||'本机模式')+(s.pending?' · 本机有待确认记录':'')+(s.warning?' · '+s.warning:'');const el=$('#sync-status');if(el)el.textContent=line;const pill=$('#sync-pill');if(pill){pill.textContent=syncPill(s);pill.title=line}}
-function initSync(){
- syncEngine=CpaPagesSync.open({onStatus:syncStatus,onChange(next){store=next;if(D&&!cur&&!reviewRunning&&!(exam==='lang'&&tab==='course')&&!(tab==='review'&&reviewSeg==='cards')&&!(tab==='mine'&&mineSeg==='settings')&&!(tab==='course'&&courseSub==='journalEntry'))render();}});
+function initSync(credentials={}){
+ syncEngine=CpaPagesSync.open({...credentials,onStatus:syncStatus,onChange(next){store=next;if(D&&!cur&&!reviewRunning&&!(exam==='lang'&&tab==='course')&&!(tab==='review'&&reviewSeg==='cards')&&!(tab==='mine'&&mineSeg==='settings')&&!(tab==='course'&&courseSub==='journalEntry'))render();}});
  store=syncEngine.view(studyScope());syncEngine.start();
 }
 function openSync(){tab='mine';mineSeg='settings';cur=null;reviewRunning=false;render()}
@@ -369,7 +369,15 @@ async function rotateSyncToken(){const el=$('#new-sync-token');const token=el?.v
 async function syncManual(){const ok=await syncEngine.syncNow();toast(ok?'已确认云端同步':'同步未完成，请查看状态')}
 async function importStudyBackup(el){const file=el.files?.[0];el.value='';if(!file)return;try{if(file.size>30*1024*1024)throw Error('备份文件过大');syncEngine.importBackup(await file.text());toast('已合并备份，原记录保留');render()}catch(e){toast(e.message||'备份文件无法识别')}}
 function downloadRawLocal(){const raw={};for(const k of ['ls-v1','ls-v2','ls-pages-ledger-v1'])try{raw[k]=localStorage.getItem(k)}catch{};downloadJSON(raw,'学习记录本机恢复备份')}
-function downloadJSON(data,name){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([typeof data==='string'?data:JSON.stringify(data,null,2)],{type:'application/json'}));a.download=name+'-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+async function disconnectSync(){
+ try{await syncEngine.disconnect();toast('已退出同步，学习记录保留')}catch{toast('同步已停用，但系统未清除保存的同步码，请重试')}
+}
+function downloadJSON(data,name){
+ if(window.StudyHost){
+  const bytes=new TextEncoder().encode(typeof data==='string'?data:JSON.stringify(data,null,2));
+  return window.StudyHost.exportFile(name+'-'+today()+'.json',bytes).then(()=>toast('备份已导出'),()=>toast('备份未导出，请重试'));
+ }
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([typeof data==='string'?data:JSON.stringify(data,null,2)],{type:'application/json'}));a.download=name+'-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2300)}
 
@@ -847,7 +855,7 @@ function renderWrong(){
    </div>`).join('')
   :'<div class="card empty"><b>暂无错题</b>答错的题会自动收录到这里。</div>'}`;
 }
-function masterWrong(id){delete store.wrong[id];save();toast('已标记掌握，移出错题本');render()}
+function masterWrong(id){delete store.wrong[id];if(save())toast('已标记掌握，移出错题本');render()}
 const cardType=c=>({knowledge:'知识卡',cloze:'挖空卡',compare:'对比卡',case:'案例卡'}[c.cardType])|| (c.key.startsWith('cloze-')?'挖空卡':c.key.startsWith('study-compare-')?'对比卡':c.key.startsWith('study-case-')?'案例卡':'知识卡');
 function filteredCards(){return allCards().filter(c=>(!cardKind||cardType(c)===cardKind)&&(!cardChapter||c.topic===cardChapter)&&(!cardDueOnly||!store.cards[c.key]||store.cards[c.key].due<=today())&&(!cardKw||[c.front,c.back,c.topic,...(c.detail||window.CPACardDetails?.[c.key]||[])].join(' ').includes(cardKw)))}
 function resetCardFilter(){cardList=[];cardIdx=0;cardFlipped=false;renderCards()}
@@ -1242,10 +1250,11 @@ function addPlan(){
  if(!t){toast('先写任务内容');return}
  store.plan.push({id:'p-'+crypto.randomUUID(),title:t,date:d,done:false});save();render();
 }
-function donePlan(id){const p=store.plan.find(x=>x.id===id);if(p)p.done=true;save();toast('计划已完成');render()}
+function donePlan(id){const p=store.plan.find(x=>x.id===id);if(p)p.done=true;if(save())toast('计划已完成');render()}
 function delPlan(id){store.plan=store.plan.filter(x=>x.id!==id);save();render()}
 // Open the uncached recovery entry in the same installed app. No storage resets.
 function refreshStudyApp(){
+ if(window.StudyHost){toast('从原渠道安装更新，保留应用和本机数据');return}
  if(!window.CPAAppCanReload()){toast('请先完成或退出当前学习，再刷新');return}
  if(navigator.onLine===false){toast('当前离线，联网后可检查网页更新');return}
  window.location.assign('./update.html');
@@ -1253,7 +1262,7 @@ function refreshStudyApp(){
 function renderSettings(){
  $('#mineBody').innerHTML=`
   <div class="card">
-   <h3>应用更新 <span class="muted small">v37</span></h3>
+   <h3>应用更新 <span class="muted small">v40</span></h3>
    <p class="muted small">iPhone 主屏幕和电脑均可从这里检查、刷新到最新版。已保存的学习记录及已记住的同步配置不受影响；语言课程本次会话进度会在刷新后重置；快速背词的本机复习记录保留。</p>
    <button class="btn" type="button" onclick="refreshStudyApp()">刷新／检查更新</button>
   </div>
@@ -1262,7 +1271,7 @@ function renderSettings(){
    <p class="muted">设置后顶栏显示倒计时。</p>
    <div class="row">
     <input type="date" id="examDate" value="${store.examDate||''}">
-    <button class="btn" onclick="store.examDate=document.getElementById('examDate').value;save();toast('已保存');render()">保存</button>
+    <button class="btn" onclick="store.examDate=document.getElementById('examDate').value;if(save())toast('已保存');render()">保存</button>
    </div>
   </div>
   <div class="card" style="margin-top:16px">
@@ -1280,7 +1289,7 @@ function renderSettings(){
     </details>
     <details><summary>管理本机连接</summary><p class="muted small">更换已撤销的令牌时，沿用已有同步码内的加密密钥。旧码更换令牌后，其他设备需粘贴更新后的同步码。</p>
      <input id="new-sync-token" type="password" autocomplete="off" spellcheck="false" placeholder="新的专用仓库令牌" aria-label="新的专用仓库令牌">
-     <div class="row"><button class="btn ghost" onclick="rotateSyncToken()">更新令牌</button><button class="btn outline" onclick="syncEngine.disconnect();toast('已退出同步，学习记录保留')">退出同步</button></div>
+     <div class="row"><button class="btn ghost" onclick="rotateSyncToken()">更新令牌</button><button class="btn outline" onclick="disconnectSync()">退出同步</button></div>
     </details>
    </div>
    <div class="divider"></div>
@@ -1309,7 +1318,7 @@ function startQueue(qs,m){
  window.scrollTo({top:0});
 }
 function currentDraft(){return {ids:queue.map(q=>q.id),qi,mode,revealed,recorded,sel:[...sel],sessionRight,sessionDone}}
-function saveDraft(){store.draft=currentDraft();save()}
+function saveDraft(){store.draft=currentDraft();return save()}
 function resumeDraft(){
  if(!store.draft)return;
  const draft=store.draft,mapped=draft.ids.map(qById);
@@ -1487,7 +1496,7 @@ function renderQ(){
          <button class="btn ghost" onclick="selfRate(false)">答错了</button>`)}
    <span class="spacer"></span>
    <span class="muted small quiz-progress">本组 ${sessionDone} 题 · 对 ${sessionRight}</span>
-   <button class="btn ghost quiz-exit" title="退出（进度已存）" onclick="cur=null;saveDraft();render()">退出 · 已存</button>
+   <button class="btn ghost quiz-exit" title="退出（进度已存）" onclick="if(saveDraft()){cur=null;render()}">退出 · 已存</button>
   </div></div>`;
  mountStudyDock();
 }
@@ -1510,13 +1519,18 @@ function record(ok){
    }
   }else store.wrong[cur.id]={reps:0,due:addDays(today(),1)};
  }
- store.draft=currentDraft();save({kind:'answer',ref:id,ok});return true;
+ store.draft=currentDraft();
+ if(!save({kind:'answer',ref:id,ok})){
+  sessionDone--;if(ok)sessionRight--;
+  recorded=false;return false;
+ }
+ return true;
 }
 function submitQ(){
  if(!cur||revealed||recorded)return;
  if(cur.options&&cur.options.length){
   if(sel.size===0){toast('先选一个选项');return}
-  revealed=true;record(isCorrect());
+  revealed=true;if(!record(isCorrect()))revealed=false;
  }else{revealed=true;saveDraft()}
  renderQ();renderTop();
 }
@@ -1525,7 +1539,7 @@ function nextQ(){
  if(!cur||!revealed||!recorded)return;
  qi++;
  if(qi>=queue.length){
-  cur=null;store.draft=null;save();
+  store.draft=null;if(!save()){qi--;return}cur=null;
   toast('本组完成：'+sessionDone+' 题，对 '+sessionRight+' 题');
   render();return;
  }
@@ -1573,7 +1587,15 @@ function render(){
  ({home:renderHome,course:renderCourse,review:renderReview,mine:renderMine}[tab]||renderHome)();
 }
 fetch('data.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()})
- .then(async d=>{D=d;CPAExtra.installAccounting(D,window.CPACourseLessons);installJournal(D);try{const pack=await CPAAcca.decode(window.CPAAccaPack);CPAAcca.install(D,pack);EXAMS.acca.subjects=CPAAcca.subjects.map(([c,n])=>[c+' '+n,1]);}catch{D.accaPackError=true}initSync();render()})
+ .then(async d=>{D=d;CPAExtra.installAccounting(D,window.CPACourseLessons);installJournal(D);try{const pack=await CPAAcca.decode(window.CPAAccaPack);CPAAcca.install(D,pack);EXAMS.acca.subjects=CPAAcca.subjects.map(([c,n])=>[c+' '+n,1]);}catch{D.accaPackError=true}
+  if(document.documentElement.hasAttribute('data-bundled')){
+   const vault=window.StudyHost?.vault;
+   if(!vault)throw Error('系统安全组件未就绪，请重新打开应用');
+   let savedCredential='',vaultError=false;
+   try{savedCredential=await vault.load()}catch{vaultError=true}
+   initSync({vault,savedCredential,vaultError});
+  }else initSync();
+  render()})
  .catch(e=>{$('#view').innerHTML='<div class="card empty" style="margin-top:30px"><b>学习空间加载失败</b>'+esc(e.message||'请刷新重试')+'<p>未清空任何本机记录。</p><button class="btn" onclick="downloadRawLocal()">导出本机恢复备份</button></div>'});
 </script></body></html>
 
