@@ -1483,14 +1483,14 @@ function rateCloze(days){
 }
 // Keyword / stable knowledge-point ranking plus curated confusable cases.
 function relationPool(q){return q.chapter?.startsWith('ACCA')?D.accaQuestions.filter(x=>x.chapter===q.chapter):scopeQs().filter(x=>CPAExtra.subjectForQuestion(x.id)===CPAExtra.subjectForQuestion(q.id))}
-function relatedPlan(q,ignore=[]){return window.CPARelated?.related(q,relationPool(q),scopeKnowledge(),ignore,4)||{items:[],group:null}}
+function relatedPlan(q,ignore=[]){return window.CPARelated?.practice(q,relationPool(q),scopeKnowledge(),ignore,4)||{items:[],group:null}}
 function relatedPending(){const past=new Set(queue.slice(0,qi+1).map(q=>q.id));return queue.slice(qi+1).some(q=>past.has(q.id))}
 function canInsertRelated(q){return q===cur&&revealed&&recorded&&q.options?.length&&!isCorrect()&&!relatedPending()&&!queue.slice(0,qi).some(x=>x.id===q.id)&&queue.length<995}
 function relatedPracticeHTML(q){
  if(!canInsertRelated(q))return '';
  const p=relatedPlan(q,queue.slice(0,qi).map(x=>x.id));if(!p.items.length)return '';
  const g=p.group;
- return '<section class="card" style="margin:12px 0;padding:14px"><h3 style="margin:0 0 6px">关联考点 · 辨析强化</h3><p class="small muted" style="margin:0 0 10px">'+esc(g?.title||'同知识点与关键词匹配')+' · '+p.items.length+' 道关联题；先练差异，再重做本题。原题组剩余题目保留。</p><button class="btn" style="width:100%;min-height:44px" onclick="insertRelatedPractice()">立即辨析 · '+p.items.length+'+1 道</button>'+(g?'<details style="margin-top:9px"><summary>先查看易混条件对照（含答案线索）</summary>'+g.rows.map(([k,v])=>'<div style="border-top:1px solid var(--line);padding:9px 0"><b>'+esc(k)+'</b><p class="small" style="margin:3px 0">'+esc(v)+'</p></div>').join('')+g.refs.map(([k,u])=>'<p class="small"><a href="'+esc(u)+'" target="_blank" rel="noopener noreferrer">'+esc(k)+'</a></p>').join('')+'</details>':'<p class="small muted" style="margin:8px 0 0">按稳定考点及同章关键词匹配，不跨科目。</p>')+'</section>';
+ return '<section class="card" style="margin:4px 0 10px;padding:10px"><h3 style="margin:0 0 4px;font-size:15px">关联考点 · 辨析强化</h3><p class="small muted" style="margin:0 0 10px">'+esc(p.transfer||g?.title||'同考点练习')+' · 保留原题组，练后重做。</p><button class="btn" style="width:100%;min-height:44px" onclick="insertRelatedPractice()">立即辨析 · '+p.items.length+'+1 道</button>'+(g?'<details style="margin-top:9px"><summary>先查看易混条件对照（含答案线索）</summary>'+g.rows.map(([k,v])=>'<div style="border-top:1px solid var(--line);padding:9px 0"><b>'+esc(k)+'</b><p class="small" style="margin:3px 0">'+esc(v)+'</p></div>').join('')+g.refs.map(([k,u])=>'<p class="small"><a href="'+esc(u)+'" target="_blank" rel="noopener noreferrer">'+esc(k)+'</a></p>').join('')+'</details>':'')+'</section>';
 }
 function insertRelatedPractice(){
  if(!canInsertRelated(cur))return;
