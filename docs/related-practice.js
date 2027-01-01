@@ -43,5 +43,40 @@ function related(q,candidates,knowledge=[],ignore=[],limit=4){
  for(const r of ranked)push(r.q,r.reason);
  return {items,group:g||null};
 }
-root.CPARelated={GROUPS,related};
+// Curated cross-format follow-ups only when the objective-question index has no match.
+// Edges are directed: a short decision is followed by an application or boundary case.
+const transfers={
+ 'acc02-q5':['n02-c1','发出计价方法如何改变单位成本'],
+ 'acc03-q4':['q2-03-c1','处置损益从账面价值算起'],
+ 'n08-s1':['je-08-03','商业承兑到期未付的负债重分类'],
+ 'p28-j1':['q2-28-c1','亏损情形下检查反稀释'],
+ 'q2-20-j1':['p20-c1','以交换公允价值核对补价比例'],
+ 'q3-04-s1':['q3-04-c1','专利权出售的损益计算'],
+ 'q4-15-j2':['q4-15-c2','退出持有待售分类时重新计量'],
+ 'q4-16-j2':['q4-16-c2','对比法定与任意盈余公积'],
+ 'q4-19-j1':['je-19-09','用未来应纳税所得额约束亏损抵扣'],
+ 'q4-21-s2':['q4-21-c2','债务人修改条款后的计量'],
+ 'aud04-q4':['aud04-q5','从样本量转向评价样本偏差率'],
+ 'aud04-q6':['aud04-q7','判断适用性后计算 PPS 样本量'],
+ 'aud04-q10':['aud04-q12','从异常错报转向评价推断错报'],
+ 'aud06-q12':['aud06-q13','对照保存要求与归档后补充记录'],
+ 'aud08-q1':['aud08-q2','区分总体应对与进一步审计程序'],
+ 'tax-new-vat-02':['tax-new-vat-04','区分混用长期资产与普通共同进项'],
+ 'cpa-tax-q-vat-basic-2':['cpa-tax-q-vat-basic-1','把进项抵扣条件用于应纳税额计算'],
+ 'cpa-tax-q-iit-basic-2':['cpa-tax-q-iit-basic-1','用居民个人综合所得练习扣除口径'],
+ 'cpa-tax-q-ct-basic-2':['cpa-tax-q-ct-basic-1','把计税方法用于消费税计算'],
+ 'cpa-fm-q-capital-2':['cpa-fm-q-capital-1','将资本结构权重用于计算 WACC'],
+ 'cpa-fm-q-npv-2':['cpa-fm-q-npv-1','把相关现金流按时点折现'],
+ 'cpa-law-q-contract-2':['cpa-law-q-contract-1','对比损害赔偿范围与定金效力上限']
+};
+function practice(q,candidates,knowledge=[],ignore=[],limit=4){
+ const plan=related(q,candidates,knowledge,ignore,limit);
+ if(plan.items.length||!valid(q)||limit<1||!Object.hasOwn(transfers,q.id))return plan;
+ const [id,reason]=transfers[q.id];
+ const other=candidates.find(x=>x.id===id);
+ if(!other||ignore.includes(id)||scope(q)!==scope(other)||q.chapter!==other.chapter||
+    !other.stem||!other.explanation||!other.standardAnswer)return plan;
+ return {items:[{q:other,reason}],group:null,transfer:reason};
+}
+root.CPARelated={GROUPS,related,practice};
 })(globalThis);
