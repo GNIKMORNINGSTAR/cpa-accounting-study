@@ -19,9 +19,9 @@ try{
  await p.goto('http://127.0.0.1:'+server.address().port+scope);await p.locator('#offline-label').filter({hasText:'离线包已就绪'}).waitFor();const before=await ledger();
  const cpa=await inspect('cpa');assert.equal(await p.locator('.hub-next.qitem').first().evaluate(x=>getComputedStyle(x).boxShadow),'none');
  await p.locator('button.capsule[onclick*="exam"]').click();await p.locator('.menu button[onclick*="acca"]').first().click();const acca=await inspect('acca');
- await p.locator('.brand-icon').click();await p.locator('.menu button[onclick*="lang"]').first().click();const lang=await inspect('lang');assert.equal(new Set([cpa.main,acca.main,lang.main]).size,3);assert.equal(new Set([cpa.success,acca.success,lang.success]).size,1);assert.equal(new Set([cpa.red,acca.red,lang.red]).size,1);
+ await p.locator('.brand-icon').click();await p.locator('.menu button[onclick*="lang"]').first().click();const lang=await inspect('lang');assert.equal(new Set([cpa.main,acca.main,lang.main]).size,1);for(const x of [cpa,acca,lang])for(const k of ['bg','s','ink','muted','main','on'])assert.equal(new Set(rgb(x[k])).size,1,k+' must be achromatic');assert.equal(new Set([cpa.success,acca.success,lang.success]).size,1);assert.equal(new Set([cpa.red,acca.red,lang.red]).size,1);
  await p.locator('[data-la="lang:ja"]').click();await p.locator('[data-la="flashcards"]').click();await p.locator('[data-vocab-action="start:new"]').click();await p.locator('[data-vocab-action="reveal"]').click();assert.equal(await p.locator('.lv-grade').count(),4);await inspect('lang',false);
  if(process.env.DESIGN_PREVIEW)await p.screenshot({path:'/tmp/design-vocab-'+w+'.png'});
- assert.deepEqual(await ledger(),before);assert.deepEqual(errors,[]);await c.close();console.log('PASS design '+w+'x'+h+' '+colorScheme+': three distinct brand palettes, 4.5:1 contrast, nav, language recall, no data edits');
+ assert.deepEqual(await ledger(),before);assert.deepEqual(errors,[]);await c.close();console.log('PASS design '+w+'x'+h+' '+colorScheme+': shared achromatic palette, 4.5:1 contrast, nav, language recall, no data edits');
  }
 }finally{await b?.close();server.close()}})().catch(e=>{console.error(e);process.exit(1)});

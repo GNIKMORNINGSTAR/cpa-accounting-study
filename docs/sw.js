@@ -1,11 +1,11 @@
 /* CPA Pages offline app shell only. No learning records, token or private API caching. */
 'use strict';
 const CACHE_PREFIX='cpa-accounting-study-shell-';
-const CACHE=CACHE_PREFIX+'20270101-pwa-v35-content';
+const CACHE=CACHE_PREFIX+'20270101-pwa-v37-content';
 const CONTENT_SHA='855f272a369f3dcf6909ac40f185cd44c78ef9dfa737d427ca10b522e004ce48';
 const ROOT=new URL(self.registration.scope);
 const FILES=['index.html','data.json','fsrs-day.js','card-details.js','card-visuals.js','study-dock.js','tax-data.js','content-batches.js','audit-muse-batch1.js','cpa-subjects.js','cpa-subject-ui.js','related-practice.js','tax-archive.js','pages-sync.js','question-bank.js','annotate.js',
-  'annotate.css','followup-cards.js','followup-model.js','followup-rank.js','logo.svg','apple-touch-icon.png','manifest.webmanifest','icon-192.png','icon-512.png','pwa.js','ja-stroke-data.js','ja-kanji-meta.js','ja-culture-stroke-data.js','ja-kanji-culture-data.js','language-learning.js','language-learning.css','japan-atlas-data.js','japan-atlas.js','japan-atlas.css','world-atlas-data.js','world-atlas.js','world-atlas.css','language-vocab.js','language-vocab.css','course-lessons.js','course-ui.js','course-ui.css','study-stats.js','study-stats.css','acca-full.js','acca-bank-pack.js','mobile-compact.css','journal-entry.js','journal-entry.css','course-depth.js','course-depth.css','glass-material.css','study-design.css'];
+  'annotate.css','followup-cards.js','followup-model.js','followup-rank.js','logo.svg','apple-touch-icon.png','manifest.webmanifest','icon-192.png','icon-512.png','pwa.js','ja-stroke-data.js','ja-kanji-meta.js','ja-culture-stroke-data.js','ja-kanji-culture-data.js','language-learning.js','language-learning.css','japan-atlas-data.js','japan-atlas.js','japan-atlas.css','world-atlas-data.js','world-atlas.js','world-atlas.css','language-vocab.js','language-vocab.css','course-lessons.js','course-ui.js','course-ui.css','study-stats.js','study-stats.css','acca-full.js','acca-bank-pack.js','mobile-compact.css','journal-entry.js','journal-entry.css','course-depth.js','course-depth.css','glass-material.css','study-design.css','editorial-study.css'];
 const url=f=>new URL(f,ROOT).href;
 const key=f=>url(f);
 const DATA='data.json';
