@@ -183,23 +183,40 @@ function apiFor(c,fetcher){
 }
 function open(opts={}){
  const storage=opts.storage||global.localStorage, fetcher=opts.fetcher||global.fetch.bind(global);
+ const vault=opts.vault;
  const onChange=opts.onChange||(()=>{}), onStatus=opts.onStatus||(()=>{});
  let warning='', device, doc, association, code='', profile=null, status='本机模式', busy=null, timer=null, pending=false, lastStart=0, allowCreate=false, blocked=false, previous=null, currentScope='cpa-accounting', stopped=false, generation=0;
  let listeners=[],periodic=null;
- function get(k){try{return storage.getItem(k)}catch{warning='浏览器无法读取本机存储；请导出备份';return null}}
+ function get(k){
+  try{return storage.getItem(k)}
+  catch{throw Error('无法读取本机存储，已停止写入。请检查存储权限并重新打开。')}
+ }
  function put(k,v){try{storage.setItem(k,v);return true}catch{warning='本机保存失败，关闭前请导出备份';return false}}
  function notify(){onStatus({status,pending,configured:!!profile,warning,busy:!!busy})}
- device=get(K.device);if(!safeId(device)){device='d-'+random();put(K.device,device)}
+ device=get(K.device);if(!safeId(device)){device='d-'+random();if(!put(K.device,device))throw Error(warning)}
  association=get(K.association);
  const rawDoc=get(K.doc);
- if(rawDoc){doc=validate(JSON.parse(rawDoc))}
+ if(rawDoc!==null){
+  try{doc=validate(JSON.parse(rawDoc))}catch{throw Error('原有学习记录无法识别。请先导出恢复备份。')}
+ }
  else{
   doc=empty();const raw={'ls-v1':get('ls-v1'),'ls-v2':get('ls-v2')};
   if(raw['ls-v1']!==null||raw['ls-v2']!==null){doc.legacy[device]={device,day:dateNow(),raw}}
-  put(K.doc,canonical(doc)); // originals unchanged forever
+  if(!put(K.doc,canonical(doc)))throw Error(warning); // originals unchanged forever
  }
- function reread(){const s=get(K.doc);if(s)doc=merge(doc,validate(JSON.parse(s)))}
- function persist(){reread();put(K.doc,canonical(doc));notify()}
+ function reread(){
+  const s=get(K.doc);
+  if(s===null)throw Error('本机记录已被移除，请检查后重新打开');
+  doc=merge(doc,validate(JSON.parse(s)));
+ }
+ function persist(next=doc){
+  reread();
+  const combined=merge(doc,next);
+  if(!put(K.doc,canonical(combined))){notify();throw Error(warning)}
+  doc=combined;
+  if(warning.startsWith('本机保存失败'))warning='';
+  notify();
+ }
  function view(scope=currentScope){currentScope=scope;previous=project(doc,device,scope);return clone(previous)}
  function changed(){onChange(view(currentScope));notify()}
  function addEvent(next,scope,meta){
@@ -211,8 +228,8 @@ function open(opts={}){
   const e={uid,device,scope,ts,day:dateNow(),kind,patch};
   if(kind==='answer'){e.ref=meta.ref;e.ok=!!meta.ok}
   if(kind==='review'){e.ref=meta.ref;e.rating=Number.isFinite(meta.rating)?meta.rating:null;e.reviewKind=meta.reviewKind||'wrong';if(e.reviewKind==='card'&&['cpa-accounting','cpa-tax','cpa-audit','cpa-fm','cpa-law','cpa-strategy'].includes(scope)&&global.CPAFSRS&&meta.scheduler===global.CPAFSRS.VERSION&&[1,3,7,15].includes(e.rating))e.scheduler=meta.scheduler}
-  const local=empty();local.events[uid]=e;doc=merge(doc,local);
-  pending=true;persist();schedule();return view(scope);
+  const local=empty();local.events[uid]=e;
+  persist(local);pending=true;notify();schedule();return view(scope);
  }
  function schedule(delay=3000){
   if(stopped||!profile||blocked||opts.autoSync===false)return;
@@ -233,7 +250,7 @@ function open(opts={}){
     if(!remote){if(!allowCreate)throw new ApiError(404,'云端同步文件不存在；先在第一台设备完成初始化');rdoc=empty()}
     else rdoc=await unseal(remote.raw,c);
     if(stopped||epoch!==generation)throw Error('同步已停止');
-    association=id;put(K.association,id);reread();doc=merge(doc,rdoc);persist();
+    if(!put(K.association,id))throw Error(warning);association=id;persist(rdoc);
     const snap=doc;
     if(!remote||!eq(snap,rdoc)){
      const encrypted=await seal(snap,c);
@@ -265,28 +282,37 @@ function open(opts={}){
   if(busy)await busy;
   const c=readCode(newCode), id=await accountId(c);
   if(association&&association!==id)throw Error('本机学习记录已绑定另一套加密密钥；请使用原同步码，不能直接切换');
+  if(vault){
+   if(remember)await vault.save(encodeCode(c));
+   else await vault.clear();
+  }
   generation++;profile=c;code=encodeCode(c);allowCreate=initialize;pending=true;blocked=false;
   // User chose to remember this credential; remember first-init intent to recover an ambiguous response.
-  if(remember){put(K.cred,code);if(initialize)put(K.init,'1');else try{storage.removeItem(K.init)}catch{}}
-  else try{storage.removeItem(K.cred);storage.removeItem(K.init)}catch{warning='无法清除保存的同步码，请检查浏览器存储'}
+  if(remember){if(!vault)put(K.cred,code);if(initialize)put(K.init,'1');else try{storage.removeItem(K.init)}catch{}}
+  else try{if(!vault)storage.removeItem(K.cred);storage.removeItem(K.init)}catch{warning='无法清除保存的同步码，请检查浏览器存储'}
   const ok=await syncNow();notify();return ok;
  }
  function disconnect(){
   generation++;profile=null;code='';allowCreate=false;blocked=false;if(timer!==null){clearTimeout(timer);timer=null}
-  try{storage.removeItem(K.cred);storage.removeItem(K.init)}catch{warning='无法清除本机同步码，请检查浏览器存储'}
+  try{if(!vault)storage.removeItem(K.cred);storage.removeItem(K.init)}catch{warning='无法清除本机同步码，请检查浏览器存储'}
   status='本机模式 · 学习记录已保留';notify();
+  if(vault)return vault.clear().catch(()=>{
+   warning='系统未能移除保存的同步码，请重试退出';notify();
+   throw Error(warning);
+  });
  }
  function importBackup(raw){
-  const x=JSON.parse(raw);
-  if(obj(x)&&x.format==='cpa-pages-ledger'){doc=merge(doc,validate(x))}
+  const x=JSON.parse(raw);let incoming;
+  if(obj(x)&&x.format==='cpa-pages-ledger'){incoming=validate(x)}
   else if(obj(x)&&['done','wrong','cards','history'].some(k=>own(x,k))){
    const lid='backup-'+random(), snap=empty();snap.legacy[lid]={device:lid,day:dateNow(),raw:{backup:raw}};
-   doc=merge(doc,snap);
+   incoming=snap;
   }else throw Error('不是可识别的学习备份');
-  pending=true;persist();changed();schedule();
+  persist(incoming);pending=true;changed();schedule();
  }
  function backup(){reread();return canonical(doc)}
- const saved=get(K.cred);
+ const saved=vault?opts.savedCredential:get(K.cred);
+ if(opts.vaultError)warning='系统安全存储暂不可用，当前仅本机学习。解锁后请重新打开。';
  if(saved){try{profile=readCode(saved);code=saved;allowCreate=get(K.init)==='1';status='已记住设备 · 等待同步';pending=true}catch{status='保存的同步码无效，需重新连接'}}
  function start(){
   if(profile)schedule(0);notify();
