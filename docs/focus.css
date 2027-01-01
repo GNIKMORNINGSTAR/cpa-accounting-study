@@ -41,3 +41,11 @@
  #view .quiz-card{margin-top:5px!important}
  .quiz-card .opt{padding-block:9px}
 }
+#view .acca-unit{padding:clamp(14px,3vw,25px)}
+.acca-unit h2{margin:8px 0 12px;line-height:1.35}
+.acca-unit p{margin:6px 0 14px;max-width:68ch;line-height:1.75}
+.acca-unit .case-prompt{background:var(--bg);padding:12px 16px;border-radius:12px}
+.acca-unit .case-prompt p{margin-bottom:0}
+.acca-unit summary{cursor:pointer;padding:14px 0;font-weight:600}
+.acca-unit .row{gap:8px;margin-top:5px}
+.acca-unit .btn{flex:1;min-height:44px;padding:9px 6px}
