@@ -49,3 +49,5 @@
 .acca-unit summary{cursor:pointer;padding:14px 0;font-weight:600}
 .acca-unit .row{gap:8px;margin-top:5px}
 .acca-unit .btn{flex:1;min-height:44px;padding:9px 6px}
+#view .concept-links{gap:12px;margin:3px 0 0}
+.concept-links .linkbtn{min-height:42px;padding:5px 0;font-size:14px}
