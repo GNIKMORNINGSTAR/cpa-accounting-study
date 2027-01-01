@@ -2,7 +2,7 @@ const assert=require('node:assert/strict');
 const path=require('node:path'),fs=require('node:fs'),vm=require('node:vm');
 const {COURSES,LEVELS,allCounts,shuffle,mount,JA_KANA,JA_VOCAB,JA_GRAMMAR,JA_PHRASE_GROUPS,romanizeKana}=require('../docs/language-learning.js');
 assert.deepEqual(Object.keys(COURSES),['en','ja','de']);
-const expected={en:14,ja:71,de:12},ids=new Set();
+const expected={en:18,ja:71,de:16},ids=new Set();
 for(const [id,course] of Object.entries(COURSES)){
  const count=allCounts(course);
  assert.equal(count.lessons,expected[id]);assert.equal(count.questions,count.lessons*4);
@@ -21,7 +21,7 @@ for(const [id,course] of Object.entries(COURSES)){
   }
  }
 }
-assert.equal(ids.size,97);
+assert.equal(ids.size,105);
 assert.deepEqual(shuffle(['a','b','c'],()=>0),['b','c','a']);
 const source=fs.readFileSync(path.join(__dirname,'../docs/language-learning.js'),'utf8');
 const blocked=()=>{throw new Error('language module must not read or write persistent state or network')};
@@ -63,7 +63,7 @@ for(const name of ['language-learning.js','language-learning.css']){
 }
 assert(html.includes("CPALanguage.mount($('#view')"));
 assert(html.includes("else languageView.refresh()")&&html.includes("exam==='lang'")&&html.includes("setDomain('language')"));
-console.log('PASS: 97 original lessons / 388 practice questions; bilingual vocabulary, kana, input checks, reveal gating, single grading, transient retry and course switching; language files offline-precache linked.');
+console.log('PASS: 105 original lessons / 420 practice questions; bilingual vocabulary, kana, input checks, reveal gating, single grading, transient retry and course switching; language files offline-precache linked.');
 
 
 // Japanese beginner reference: complete modern kana, vocabulary and grammar.
@@ -145,4 +145,4 @@ assert(el.innerHTML.includes('不提供歌曲、受保护歌词或音频'));
 app.dispatch('lang:ja');app.dispatch('level:N1');assert(!el.innerHTML.includes('打开50音图'));
 app.dispatch('level:N5');assert(el.innerHTML.includes('打开50音图'));
 app.dispatch('lang:de');app.dispatch('level:C2');assert(el.innerHTML.includes('暂非完整考试课程'));
-console.log('PASS: all 16 language levels route to real original lessons; Japanese N5 resources preserved; German and song-theme exercises with explicit scope.');
+console.log('PASS: all 17 language levels route to real original lessons; Japanese N5 resources preserved; German and song-theme exercises with explicit scope.');
