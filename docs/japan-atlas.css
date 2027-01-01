@@ -1,0 +1,70 @@
+/* Educational Japan atlas: local SVG, neutral colors and responsive learning cards. */
+.ja-atlas [hidden]{display:none!important}
+.ja-atlas-top{display:grid;gap:12px}
+.ja-atlas-intro{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap}
+.ja-atlas-intro span{font-size:13px;color:var(--muted)}
+.ja-atlas-mode{display:flex;gap:8px}
+.ja-atlas-mode button{flex:1}
+.ja-atlas-filters{display:flex;gap:6px;flex-wrap:wrap}
+.ja-region{display:inline-flex;align-items:center;gap:6px;min-height:33px;padding:5px 9px;background:var(--surface);border:1px solid var(--line);border-radius:999px;color:var(--ink);font-size:12px}
+.ja-region i,.ja-atlas-listitem i{width:10px;height:10px;border-radius:3px;flex-shrink:0}
+.ja-region[aria-pressed=true]{border-color:var(--main);box-shadow:inset 0 0 0 1px var(--main);font-weight:700}
+.ja-atlas-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px;align-items:start}
+.ja-atlas-mapcard,.ja-atlas-detail{min-width:0;margin:0;padding:14px}
+.ja-map-head,.ja-map-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.ja-map-stage{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:16px;background:#e6eef1;margin:10px 0;isolation:isolate}
+.ja-map-stage svg{display:block;width:100%;height:auto;aspect-ratio:870/900;max-height:660px;touch-action:none;cursor:grab;background:#e6eef1;user-select:none}
+.ja-map-stage svg:active{cursor:grabbing}
+.ja-map-sea{fill:#e6eef1}
+.ja-map-inset{fill:#dfeaec;stroke:#9daeb5;stroke-dasharray:5 4;stroke-width:1}
+.ja-map-caption{font-size:15px;fill:#43545d;letter-spacing:.2px}
+.ja-map-north{fill:#43545d}
+.ja-pref{stroke:#fff;stroke-width:.95;stroke-linejoin:round;cursor:pointer;vector-effect:non-scaling-stroke;outline:none}
+.ja-pref:hover,.ja-pref:focus-visible{stroke:#333d46;stroke-width:2}
+.ja-pref.ja-dim{opacity:.28}
+.ja-pref.ja-selected,.ja-pref.ja-answer-right{fill:#a63036;stroke:#541a20;stroke-width:1.7;opacity:1}
+.ja-pref.ja-answer-wrong{fill:#dca63c;stroke:#946600;opacity:1}
+.ja-map-label{font-weight:700;fill:#23313b;stroke:#f2f6f7;paint-order:stroke fill;stroke-linejoin:round}
+.ja-map-label.selected{fill:#7b1724;font-weight:900}
+.ja-map-controls{position:absolute;right:8px;bottom:8px;display:grid;gap:4px}
+.ja-map-controls button{width:38px;height:38px;border-radius:10px;border:1px solid #a9b8bf;background:#fdfefe;color:#263b43;font-size:20px;line-height:1;box-shadow:0 1px 4px #2342;cursor:pointer}
+.ja-map-foot button{padding:5px 8px}
+.ja-map-attribution{line-height:1.5;margin:6px 0 0}
+.ja-atlas-detail{display:grid;gap:10px;align-content:start}
+.ja-detail-top h2{margin:8px 0 4px;font-size:25px}
+.ja-detail-title{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.ja-detail-title .ja-atlas-audio{white-space:nowrap}
+.ja-detail-fact{display:grid;gap:4px;border:1px solid var(--line);border-radius:13px;padding:11px;min-width:0}
+.ja-detail-kicker{font-size:11px;color:var(--muted);font-weight:650}
+.ja-detail-fact b{font-size:16px;overflow-wrap:anywhere}
+.ja-detail-fact small{color:var(--muted);font-size:12px;overflow-wrap:anywhere}
+.ja-detail-fact p{margin:3px 0;line-height:1.6;font-size:13px}
+.ja-atlas-audio{justify-self:start;font-size:12px;padding:5px 8px}
+.ja-sentence{background:var(--soft)}
+.ja-detail-links,.ja-detail-nav{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:12px}
+.ja-detail-nav button{flex:1;white-space:nowrap;padding:7px 4px;font-size:12px}
+.ja-atlas-directory{display:grid;gap:9px}
+.ja-atlas-directory-head{display:flex;align-items:center;justify-content:space-between}
+.ja-atlas-directory-head h2{margin:0;font-size:18px}
+.ja-atlas-directory input{padding:11px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);width:100%;font-size:16px}
+.ja-atlas-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.ja-atlas-listitem{min-width:0;display:grid;grid-template-columns:8px minmax(0,1fr) 8px;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:8px;text-align:left;color:var(--ink)}
+.ja-atlas-listitem small{display:block;color:var(--muted);font-size:11px;margin-top:3px;overflow-wrap:anywhere}
+.ja-atlas-listitem[aria-pressed=true]{border-color:var(--red);background:var(--red-soft)}
+.ja-atlas-question{display:grid;gap:7px;background:var(--soft);border-radius:12px;padding:11px;margin-top:8px}
+.ja-atlas-question p{margin:4px 0}
+.ja-atlas-question .badge{justify-self:start}
+.ja-quiz-ok{color:var(--main);font-weight:700}
+.ja-quiz-error{color:var(--red);font-weight:700}
+.ja-atlas-more p{line-height:1.6}
+@media(max-width:700px){.ja-atlas-grid{grid-template-columns:minmax(0,1fr)}.ja-atlas-list{grid-template-columns:repeat(2,minmax(0,1fr))}.ja-atlas-mapcard{padding:10px}.ja-atlas-top{padding:12px}.ja-map-stage svg{max-height:480px}.ja-atlas-detail{padding:12px}}
+@media(max-width:350px){.ja-region{padding:4px 7px;font-size:11px}.ja-map-controls button{width:34px;height:34px}.ja-atlas-listitem{padding:7px 5px;gap:4px}.ja-detail-nav{gap:4px}}
+.ja-map-selection{display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid var(--line);border-radius:11px;padding:8px 10px;margin:5px 0 7px;background:var(--surface)}
+.ja-map-selection small{display:block;font-size:11px;color:var(--muted)}
+.ja-map-selection button{font-size:12px;padding:5px 8px;white-space:nowrap}
+.ja-atlas-mapcard,.ja-atlas-detail{scroll-margin-top:95px}
+.ja-atlas-list{max-height:365px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:2px}
+@media(max-width:700px){.ja-atlas-top{gap:8px}.ja-atlas-intro span{font-size:11px}.ja-atlas-mode button{padding:7px 9px}.ja-atlas-filters{gap:4px}.ja-region{min-height:29px}.ja-map-selection button{padding:5px 7px}.ja-atlas-list{max-height:340px}}
+.ja-atlas a{color:var(--main);text-decoration:underline;text-underline-offset:2px}
+.ja-map-credit{font-size:11px;line-height:1.5;margin-top:5px}
+.ja-map-credit summary{cursor:pointer}

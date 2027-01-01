@@ -1,0 +1,190 @@
+{
+  "01": {
+    "tourism": "https://www.japan.travel/en/destinations/hokkaido/hokkaido/",
+    "food": "https://www.maff.go.jp/e/policies/market/k_ryouri/areastory/40/index.html"
+  },
+  "02": {
+    "tourism": "https://www.japan.travel/en/destinations/tohoku/aomori/",
+    "food": "https://www.maff.go.jp/e/policies/market/k_ryouri/areastory/1171/index.html"
+  },
+  "03": {
+    "tourism": "https://www.japan.travel/en/destinations/tohoku/iwate/",
+    "food": "https://www.maff.go.jp/e/policies/market/k_ryouri/areastory/1174/index.html"
+  },
+  "04": {
+    "tourism": "https://www.japan.travel/en/destinations/tohoku/miyagi/",
+    "food": "https://www.maff.go.jp/e/policies/market/k_ryouri/areastory/1022/index.html"
+  },
+  "05": {
+    "tourism": "https://www.japan.travel/en/destinations/tohoku/akita/",
+    "food": "https://www.maff.go.jp/e/policies/market/k_ryouri/areastory/1177/index.html"
+  },
+  "06": {
+    "tourism": "https://www.japan.travel/en/destinations/tohoku/yamagata/",
+    "food": "https://www.maff.go.jp/e/policies/market/k_ryouri/areastory/1028/index.html"
+  },
+  "07": {
+    "tourism": "https://www.japan.travel/en/destinations/tohoku/fukushima/",
+    "food": "https://www.maff.go.jp/e/policies/market/k_ryouri/areastory/1180/index.html"
+  },
+  "08": {
+    "tourism": "https://www.japan.travel/en/destinations/kanto/ibaraki/",
+    "food": "https://www.maff.go.jp/e/policies/market/k_ryouri/areastory/1043/index.html"
+  },
+  "09": {
+    "tourism": "https://www.japan.travel/en/destinations/kanto/tochigi/",
+    "food": "https://www.maff.go.jp/e/policies/market/k_ryouri/areastory/1183/index.html"
+  },
+  "10": {
+    "tourism": "https://www.japan.travel/en/destinations/kanto/gunma/",
+    "food": "https://www.maff.go.jp/e/policies/market/k_ryouri/areastory/1263/index.html"
+  },
+  "11": {
+    "tourism": "https://www.japan.travel/en/destinations/kanto/saitama/",
+    "food": "https://www.maff.go.jp/e/policies/market/k_ryouri/areastory/1268/index.html"
+  },
+  "12": {
+    "tourism": "https://www.japan.travel/en/destinations/kanto/chiba/",
+    "food": "https://www.maff.go.jp/e/policies/market/k_ryouri/areastory/1025/index.html"
+  },
+  "13": {
+    "tourism": "https://www.japan.travel/en/destinations/kanto/tokyo/",
+    "food": "https://www.maff.go.jp/e/policies/market/k_ryouri/areastory/1272/index.html"
+  },
+  "14": {
+    "tourism": "https://www.japan.travel/en/destinations/kanto/kanagawa/",
+    "food": "https://www.maff.go.jp/e/policies/market/k_ryouri/areastory/1316/index.html"
+  },
+  "15": {
+    "tourism": "https://www.japan.travel/en/destinations/hokuriku-shinetsu/niigata/",
+    "food": "https://www.maff.go.jp/e/policies/market/k_ryouri/areastory/1346/index.html"
+  },
+  "16": {
+    "tourism": "https://www.japan.travel/en/destinations/hokuriku-shinetsu/toyama/",
+    "food": "https://www.maff.go.jp/e/policies/market/k_ryouri/areastory/1394/index.html"
+  },
+  "17": {
+    "tourism": "https://www.japan.travel/en/destinations/hokuriku-shinetsu/ishikawa/",
+    "food": "https://www.maff.go.jp/e/policies/market/k_ryouri/areastory/1053/index.html"
+  },
+  "18": {
+    "tourism": "https://www.japan.travel/en/destinations/hokuriku-shinetsu/fukui/",
+    "food": "https://www.maff.go.jp/e/policies/market/k_ryouri/areastory/1403/index.html"
+  },
+  "19": {
+    "tourism": "https://www.japan.travel/en/destinations/tokai/yamanashi/",
+    "food": "https://www.maff.go.jp/e/policies/market/k_ryouri/areastory/1373/index.html"
+  },
+  "20": {
+    "tourism": "https://www.japan.travel/en/destinations/hokuriku-shinetsu/nagano/",
+    "food": "https://www.maff.go.jp/e/policies/market/k_ryouri/areastory/1360/index.html"
+  },
+  "21": {
+    "tourism": "https://www.japan.travel/en/destinations/tokai/gifu/",
+    "food": "https://www.maff.go.jp/e/policies/market/k_ryouri/areastory/1416/index.html"
+  },
+  "22": {
+    "tourism": "https://www.japan.travel/en/destinations/tokai/shizuoka/",
+    "food": "https://www.maff.go.jp/e/policies/market/k_ryouri/areastory/1386/index.html"
+  },
+  "23": {
+    "tourism": "https://www.japan.travel/en/destinations/tokai/aichi/",
+    "food": "https://www.maff.go.jp/e/policies/market/k_ryouri/areastory/1168/index.html"
+  },
+  "24": {
+    "tourism": "https://www.japan.travel/en/destinations/tokai/mie/",
+    "food": "https://www.maff.go.jp/e/policies/market/k_ryouri/areastory/1437/index.html"
+  },
+  "25": {
+    "tourism": "https://www.japan.travel/en/destinations/kansai/shiga/",
+    "food": "https://www.maff.go.jp/e/policies/market/k_ryouri/areastory/1420/index.html"
+  },
+  "26": {
+    "tourism": "https://www.japan.travel/en/destinations/kansai/kyoto/",
+    "food": "https://www.maff.go.jp/e/policies/market/k_ryouri/areastory/111/index.html"
+  },
+  "27": {
+    "tourism": "https://www.japan.travel/en/destinations/kansai/osaka/",
+    "food": "https://www.maff.go.jp/e/policies/market/k_ryouri/areastory/1443/index.html"
+  },
+  "28": {
+    "tourism": "https://www.japan.travel/en/destinations/kansai/hyogo/",
+    "food": "https://www.maff.go.jp/e/policies/market/k_ryouri/areastory/1449/index.html"
+  },
+  "29": {
+    "tourism": "https://www.japan.travel/en/destinations/kansai/nara/",
+    "food": "https://www.maff.go.jp/e/policies/market/k_ryouri/areastory/1440/index.html"
+  },
+  "30": {
+    "tourism": "https://www.japan.travel/en/destinations/kansai/wakayama/",
+    "food": "https://www.maff.go.jp/e/policies/market/k_ryouri/areastory/1446/index.html"
+  },
+  "31": {
+    "tourism": "https://www.japan.travel/en/destinations/chugoku/tottori/",
+    "food": "https://www.maff.go.jp/e/policies/market/k_ryouri/areastory/1452/index.html"
+  },
+  "32": {
+    "tourism": "https://www.japan.travel/en/destinations/chugoku/shimane/",
+    "food": "https://www.maff.go.jp/e/policies/market/k_ryouri/areastory/100/index.html"
+  },
+  "33": {
+    "tourism": "https://www.japan.travel/en/destinations/chugoku/okayama/",
+    "food": "https://www.maff.go.jp/e/policies/market/k_ryouri/areastory/1459/index.html"
+  },
+  "34": {
+    "tourism": "https://www.japan.travel/en/destinations/chugoku/hiroshima/",
+    "food": "https://www.maff.go.jp/e/policies/market/k_ryouri/areastory/1463/index.html"
+  },
+  "35": {
+    "tourism": "https://www.japan.travel/en/destinations/chugoku/yamaguchi/",
+    "food": "https://www.maff.go.jp/e/policies/market/k_ryouri/areastory/1466/index.html"
+  },
+  "36": {
+    "tourism": "https://www.japan.travel/en/destinations/shikoku/tokushima/",
+    "food": "https://www.maff.go.jp/e/policies/market/k_ryouri/areastory/1476/index.html"
+  },
+  "37": {
+    "tourism": "https://www.japan.travel/en/destinations/shikoku/kagawa/",
+    "food": "https://www.maff.go.jp/e/policies/market/k_ryouri/areastory/1470/index.html"
+  },
+  "38": {
+    "tourism": "https://www.japan.travel/en/destinations/shikoku/ehime/",
+    "food": "https://www.maff.go.jp/e/policies/market/k_ryouri/areastory/1473/index.html"
+  },
+  "39": {
+    "tourism": "https://www.japan.travel/en/destinations/shikoku/kochi/",
+    "food": "https://www.maff.go.jp/e/policies/market/k_ryouri/areastory/91/index.html"
+  },
+  "40": {
+    "tourism": "https://www.japan.travel/en/destinations/kyushu/fukuoka/",
+    "food": "https://www.maff.go.jp/e/policies/market/k_ryouri/areastory/1019/index.html"
+  },
+  "41": {
+    "tourism": "https://www.japan.travel/en/destinations/kyushu/saga/",
+    "food": "https://www.maff.go.jp/e/policies/market/k_ryouri/areastory/1482/index.html"
+  },
+  "42": {
+    "tourism": "https://www.japan.travel/en/destinations/kyushu/nagasaki/",
+    "food": "https://www.maff.go.jp/e/policies/market/k_ryouri/areastory/1485/index.html"
+  },
+  "43": {
+    "tourism": "https://www.japan.travel/en/destinations/kyushu/kumamoto/",
+    "food": "https://www.maff.go.jp/e/policies/market/k_ryouri/areastory/1479/index.html"
+  },
+  "44": {
+    "tourism": "https://www.japan.travel/en/destinations/kyushu/oita/",
+    "food": "https://www.maff.go.jp/e/policies/market/k_ryouri/areastory/78/index.html"
+  },
+  "45": {
+    "tourism": "https://www.japan.travel/en/destinations/kyushu/miyazaki/",
+    "food": "https://www.maff.go.jp/e/policies/market/k_ryouri/areastory/1490/index.html"
+  },
+  "46": {
+    "tourism": "https://www.japan.travel/en/destinations/kyushu/kagoshima/",
+    "food": "https://www.maff.go.jp/e/policies/market/k_ryouri/areastory/64/index.html"
+  },
+  "47": {
+    "tourism": "https://www.japan.travel/en/destinations/okinawa/okinawa/",
+    "food": "https://www.maff.go.jp/e/policies/market/k_ryouri/areastory/1494/index.html"
+  }
+}

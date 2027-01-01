@@ -1,0 +1,14 @@
+{
+  "boundaryID": "JPN-ADM1-85111906",
+  "boundaryYearRepresented": "2020",
+  "boundarySource": "Statistics Bureau of Japan, 2020 Population Census Small Area Boundaries, 47 prefecture Shapefile downloads in JGD2000 via the Portal Site of Official Statistics of Japan (e-Stat). 出典：「令和2年国勢調査 小地域（町丁・字等別）境界データ」（政府統計の総合窓口 e-Stat）。 https://www.e-stat.go.jp/gis/statmap-search?type=2, Prefecture name romanization and representative test locations derived from the Digital Agency Address Base Registry via yuiseki/jp-admin-2026-09, CC BY 4.0. https://huggingface.co/datasets/yuiseki/jp-admin-2026-09/tree/e6c87b1d7095c17422147962185071a986e13135",
+  "boundaryLicense": "Creative Commons Attribution 4.0 (CC BY 4.0)",
+  "licenseSource": "https://www.e-stat.go.jp/en/terms-of-use",
+  "simplifiedGeometryGeoJSON": "https://www.geoboundaries.org/data/snapshots/64c2d8ecd0fe8481558ab931dbeeb8a5f74353ee79406e3b10576d22fb4e03ed/gbOpen/JPN/ADM1/geoBoundaries-JPN-ADM1_simplified.geojson",
+  "admUnitCount": "47",
+  "buildUpdateDate": null,
+  "sha256": "eb9a69f813b5f2de924a730341d363a8ed1892c52ff1f0e34684890f70871c08",
+  "attribution": "geoBoundaries; Statistics Bureau of Japan / e-Stat (2020 Population Census Small Area Boundaries); Digital Agency Address Base Registry via yuiseki/jp-admin-2026-09",
+  "licenseURL": "https://creativecommons.org/licenses/by/4.0/",
+  "scope": "Educational map, simplified boundaries; some remote/tiny islands omitted; southwest islands displayed in inset; not for legal/navigation use."
+}

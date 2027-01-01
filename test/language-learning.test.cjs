@@ -2,7 +2,7 @@ const assert=require('node:assert/strict');
 const path=require('node:path'),fs=require('node:fs'),vm=require('node:vm');
 const {COURSES,LEVELS,allCounts,shuffle,mount,JA_KANA,JA_VOCAB,JA_GRAMMAR,JA_PHRASE_GROUPS,romanizeKana}=require('../docs/language-learning.js');
 assert.deepEqual(Object.keys(COURSES),['en','ja','de']);
-const expected={en:14,ja:31,de:12},ids=new Set();
+const expected={en:14,ja:71,de:12},ids=new Set();
 for(const [id,course] of Object.entries(COURSES)){
  const count=allCounts(course);
  assert.equal(count.lessons,expected[id]);assert.equal(count.questions,count.lessons*4);
@@ -21,7 +21,7 @@ for(const [id,course] of Object.entries(COURSES)){
   }
  }
 }
-assert.equal(ids.size,57);
+assert.equal(ids.size,97);
 assert.deepEqual(shuffle(['a','b','c'],()=>0),['b','c','a']);
 const source=fs.readFileSync(path.join(__dirname,'../docs/language-learning.js'),'utf8');
 const blocked=()=>{throw new Error('language module must not read or write persistent state or network')};
@@ -32,7 +32,7 @@ let app=mount(el,{random:()=>0,onBack:()=>back++,onAcca:()=>acca++});
 assert(el.innerHTML.includes('英语')&&el.innerHTML.includes('日语')&&el.innerHTML.includes('不会保存或同步语言作答'));
 app.dispatch('acca');assert.equal(acca,1);
 app.dispatch('back');assert.equal(back,1);
-app.dispatch('lang:ja');assert(el.innerHTML.includes('23 节')&&el.innerHTML.includes('片假名'));
+app.dispatch('lang:ja');assert(el.innerHTML.includes('39 节')&&el.innerHTML.includes('片假名'));
 app.dispatch('lesson:0');assert(el.innerHTML.includes('a i u e o')&&el.innerHTML.includes('学习要点'));
 app.dispatch('start');assert.equal(app.snapshot().screen,'quiz');
 assert(!el.innerHTML.includes('正确答案'));assert(!el.innerHTML.includes('あ 对应 a。'));
@@ -63,7 +63,7 @@ for(const name of ['language-learning.js','language-learning.css']){
 }
 assert(html.includes("CPALanguage.mount($('#view')"));
 assert(html.includes("else languageView.refresh()")&&html.includes("exam==='lang'")&&html.includes("setDomain('language')"));
-console.log('PASS: 57 original lessons / 228 practice questions; bilingual vocabulary, kana, input checks, reveal gating, single grading, transient retry and course switching; language files offline-precache linked.');
+console.log('PASS: 97 original lessons / 388 practice questions; bilingual vocabulary, kana, input checks, reveal gating, single grading, transient retry and course switching; language files offline-precache linked.');
 
 
 // Japanese beginner reference: complete modern kana, vocabulary and grammar.
@@ -84,8 +84,8 @@ assert.equal(romanizeKana('きゃく'),'kyaku');
 assert.equal(romanizeKana('しゃしん'),'shashin');
 assert(JA_VOCAB.reduce((n,g)=>n+g.entries.length,0)>=170);
 for(const group of JA_VOCAB)for(const x of group.entries){assert(x.text&&x.reading&&x.meaning);assert(!/[^a-z'ー]/.test(romanizeKana(x.reading)),x.text+' '+romanizeKana(x.reading));}
-assert.equal(JA_GRAMMAR.length,13);
-assert.equal(JA_PHRASE_GROUPS.length,11);
+assert.equal(JA_GRAMMAR.length,26);
+assert.equal(JA_PHRASE_GROUPS.length,22);
 assert(source.includes('Copyright (c) 2013 WaniKani Community Github')&&source.includes('Copyright (c) 2016 https://github.com/ilpoo/'));
 app.dispatch('catalog');app.dispatch('lang:ja');assert(el.innerHTML.includes('50音图')&&el.innerHTML.includes('语法地图'));
 app.dispatch('chart');assert.equal((el.innerHTML.match(/class="lg-kana-cell /g)||[]).length,46);

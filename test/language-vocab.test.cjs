@@ -6,8 +6,8 @@ const reads=[],writes=[],data=new Map(),calls=[],navigations=[];
 const context=vm.createContext({localStorage:{getItem(k){reads.push(k);return data.get(k)||null},setItem(k,v){writes.push(k);data.set(k,v)}},fetch(){throw Error('network not permitted')},setTimeout(){throw Error('timer not permitted')}});
 vm.runInContext(fsrs,context);vm.runInContext(code,context);
 const V=context.CPALanguageVocab,model=context.CPAFSRS;
-assert.equal(V.CARDS.length,117);
-assert.equal(V.CARDS.filter(c=>c.lang==='ja').length,61);
+assert.equal(V.CARDS.length,409);
+assert.equal(V.CARDS.filter(c=>c.lang==='ja').length,353);
 assert.equal(V.CARDS.filter(c=>c.lang==='en').length,28);
 assert.equal(V.CARDS.filter(c=>c.lang==='de').length,28);
 assert.equal(new Set(V.CARDS.map(c=>c.id)).size,V.CARDS.length);
@@ -16,7 +16,7 @@ assert(V.CARDS.every(c=>c.id.startsWith('lv-'+c.lang+'-')));
 const date={value:'2027-01-01'};
 function fake(){const n={innerHTML:'',buttons:[],querySelectorAll(sel){if(sel==='[data-vocab-speak]'){this.buttons=[...this.innerHTML.matchAll(/data-vocab-speak="(word|example)"/g)].map((m)=>({dataset:{vocabSpeak:m[1]},addEventListener(e,cb){this.click=cb}}));return this.buttons}return []}};return n}
 const el=fake(),app=V.mount(el,{lang:'ja',today:()=>date.value,speak:(text,lang,n)=>calls.push({text,lang,n}),onNavigate:()=>navigations.push(1)});
-assert.equal(app.snapshot().fresh,61);assert.equal(app.snapshot().availableNew,15);app.dispatch('start:mixed');assert.equal(app.snapshot().queue.length,15);
+assert.equal(app.snapshot().fresh,353);assert.equal(app.snapshot().availableNew,15);app.dispatch('start:mixed');assert.equal(app.snapshot().queue.length,15);
 assert.equal(new Set(app.snapshot().queue).size,15);assert(!el.innerHTML.includes('我喝水。'));
 el.buttons[0].click();assert.equal(calls[0].text,'みず');assert.equal(calls[0].lang,'ja');
 app.dispatch('grade:1');assert.equal(writes.length,0);
@@ -46,4 +46,4 @@ const bad=fake(),broken=V.mount(bad,{lang:'ja',today:()=>date.value,storage:{get
 assert(broken.snapshot().warning.includes('旧记录未覆盖'));broken.dispatch('start:new');broken.dispatch('reveal');broken.dispatch('grade:7');assert(broken.snapshot().warning.includes('旧记录未覆盖'));
 const blocked=V.mount(fake(),{lang:'de',today:()=>date.value,storage:{getItem(){return null},setItem(){throw Error('quota')}}});blocked.dispatch('start:new');blocked.dispatch('reveal');blocked.dispatch('grade:7');assert(blocked.snapshot().warning.includes('无法写入'));
 const stale=fake(),other=fake(),x=V.mount(stale,{lang:'en',today:()=>date.value}),y=V.mount(other,{lang:'en',today:()=>date.value});x.dispatch('start:new');y.dispatch('start:new');x.dispatch('reveal');y.dispatch('reveal');const n=writes.length;x.dispatch('grade:7');y.dispatch('grade:7');assert.equal(writes.length,n+1,'same word across two sessions must not be scheduled twice');
-console.log('PASS: 117 independent word cards, all examples/translations/mnemonics, FSRS four grades, due first, daily new cap, refresh and reopen, bounded recall, local-only/storage errors, cross-tab duplicate and unknown future ID, TTS callbacks');
+console.log('PASS: 409 independent word cards, all examples/translations/mnemonics, FSRS four grades, due first, daily new cap, refresh and reopen, bounded recall, local-only/storage errors, cross-tab duplicate and unknown future ID, TTS callbacks');
