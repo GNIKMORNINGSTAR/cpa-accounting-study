@@ -1,0 +1,12 @@
+{
+  "name": "study-space",
+  "productName": "学无止境",
+  "version": "1.0.0",
+  "private": true,
+  "main": "main.cjs",
+  "description": "CPA、ACCA、语言与文化的本机离线学习空间",
+  "scripts": {
+    "test": "node ../../test/windows-client.test.cjs",
+    "build": "python build.py"
+  }
+}
