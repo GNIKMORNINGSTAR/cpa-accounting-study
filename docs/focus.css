@@ -51,3 +51,13 @@
 .acca-unit .btn{flex:1;min-height:44px;padding:9px 6px}
 #view .concept-links{gap:12px;margin:3px 0 0}
 .concept-links .linkbtn{min-height:42px;padding:5px 0;font-size:14px}
+.workshop-start{display:flex;flex-wrap:wrap;gap:6px;align-items:center;width:100%;min-height:48px;justify-content:space-between;padding:8px 4px;background:none;border:0;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.workshop-start span{font-size:14px;color:var(--muted)}
+.workshop-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:16px 0}
+.workshop-tabs .btn{font-size:14px;min-height:44px;padding:6px}
+.workshop h2,.workshop h3{margin:12px 0 5px}
+.workshop p,.workshop b{max-width:65ch;line-height:1.8}
+.workshop summary{padding:12px 0;cursor:pointer;font-weight:bold}
+.workshop .trial{padding:16px;background:var(--bg);border-radius:14px}
+.workshop input[type=range]{width:100%;min-height:44px;accent-color:var(--main)}
+@media(min-width:800px){.workshop-tabs{grid-template-columns:repeat(6,minmax(0,1fr))}.workshop{max-width:780px;margin-inline:auto}}

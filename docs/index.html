@@ -283,7 +283,7 @@ pre.note{white-space:pre-wrap;overflow-wrap:anywhere;font-family:inherit;line-he
 <script src="content-batches.js"></script>
 <script src="audit-muse-batch1.js"></script>
 <script src="cpa-subjects.js"></script>
-<script src="cpa-subject-ui.js"></script>
+<script src="cpa-subject-ui.js"></script><script src="cpa-workshop.js"></script>
 <script src="related-practice.js"></script>
 <script src="tax-archive.js"></script>
 <script src="pages-sync.js"></script>
@@ -1693,6 +1693,15 @@ function renderExtraSubject(){
  if(tab==='course'&&courseSub==='questionBank')return window.CPAQuestionBank.mount($('#view'),{title:'CPA《'+subject+'》',questions:b.questions,chapters:b.chapters},{exam:'cpa',onBack:()=>goCourse(null),onNotice:toast,progress:store.done,onPractice:practiceBank});
  CPAExtraUI.mount($('#view'),{bank:b,subject,courseSub,store},{open:goCourse,practice:(qs,m)=>{if(store.draft){toast('已有未完成题组，请先继续原题组，避免覆盖断点');return}startQueue(qs,m)},cards:ch=>{cardChapter=ch||'';cardList=[];cardIdx=0;cardFlipped=false;goReview('cards')},review:()=>goReview('queue'),resume:resumeDraft});
 }
+function renderWorkshop(){
+ window.CPAWorkshop.mount($('#view'),subject,unit=>{
+  const items=unit.ids.map(qById);
+  if(items.some(q=>!q||CPAExtra.subjectForQuestion(q.id)!==unit.name)){toast('本科关联题加载不完整，请检查离线包');return}
+  if(subject!==unit.name)setSubject(unit.name);
+  if(store.draft){toast('本科已有断点，请从首页继续原题组');go('home');return}
+  startQueue(items,'年末复盘 · '+unit.role);
+ },()=>goCourse(null));
+}
 /* ============ router ============ */
 function render(){
  if(!D)return;
@@ -1702,6 +1711,15 @@ function render(){
  if(cur)return renderQ();
  if(tab==='mine')return renderMine();
  if(exam==='lang')return tab==='review'?renderLanguageReview():renderLang();
+ if(exam==='cpa'&&tab==='course'&&window.CPAWorkshop){
+  if(courseSub==='workshop')return renderWorkshop();
+  if(!courseSub){
+   if(extraData())renderExtraSubject();else renderCourse();
+   const start=$('#view .hub-course-main')||$('#view .card');
+   start?.insertAdjacentHTML?.('afterend',`<button class="workshop-start" onclick="goCourse('workshop')"><b>年末复盘</b><span>同一企业的六科实务串讲 ›</span></button>`);
+   return;
+  }
+ }
  if(extraData())return renderExtraSubject();
  ({home:renderHome,course:renderCourse,review:renderReview,mine:renderMine}[tab]||renderHome)();
 }
