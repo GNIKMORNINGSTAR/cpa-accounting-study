@@ -1,0 +1,43 @@
+/* Leave room for navigation and grading controls when focusing a long solution. */
+.quiz-card .pa-analysis {
+ max-height: min(54dvh, 670px);
+ overflow-y: auto;
+ scrollbar-gutter: stable;
+ scroll-margin-block: 12dvh calc(88px + var(--study-controls-space,0px));
+ padding: 12px 4px 16px;
+}
+.quiz-card .pa-analysis:focus {outline:none}
+.quiz-card .pa-analysis:focus-visible {outline:2px solid var(--muted);outline-offset:3px}
+.quiz-card .pa-analysis .verdict{margin:0 0 6px}
+.quiz-card .verdict small{font-size:13px;display:block;color:var(--muted);font-weight:450}
+.quiz-card .solution-title{font-size:14px;margin:10px 0 4px}
+#view .qb-shell .qb-filter-grid {grid-template-columns:minmax(160px,2fr) repeat(4,minmax(0,1fr));gap:7px}
+#view .qb-shell .qb-controls{padding:12px;margin-top:8px}
+#view .qb-shell .qb-meta{display:flex;gap:6px;margin:10px 0 0;align-items:center}
+.qb-meta [data-qb-count]{margin-right:auto}
+#view .qb-meta .btn,#view .qb-shell .qb-export .btn{min-height:42px;padding:8px 10px;font-size:14px;min-width:0}
+#view .qb-shell .qb-export {margin:10px 0 0;padding:10px 0 0;display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+#view .qb-shell .qb-export .row{flex:1 0 210px;gap:8px}
+#view .qb-shell .qb-check{margin:0;font-size:13px}
+#view .qb-shell .qb-export .btn{flex:1}
+#view .qb-shell .qb-export [data-qb-status]:empty{display:none}
+#view [data-qb-results]{margin-top:12px}
+#view .qb-shell .qb-question{box-shadow:none;border:0}
+#view .hub-hero .btn.full{border-radius:13px}
+#view .hub-hero .hub-metrics{margin-top:18px}
+#view .hub-next.qitem .no{font-variant-numeric:tabular-nums}
+@media(min-width:960px){
+ #view:has(>.hub-heading):has(>.hub-hero):not(:has(>.hub-focus))>.hub-section{grid-column:2;align-self:start;margin-top:0}
+}
+@media(max-width:840px){
+ #view .qb-shell .qb-filter-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+ .qb-filter-grid label:first-child{grid-column:1/-1}
+ #view .qb-shell h1{font-size:24px;margin-block:4px}
+ #view .qb-shell .qb-back{margin:0;background:none;box-shadow:none;border:0;padding-left:0}
+ #view .quiz-card .pa-analysis{max-height:min(48dvh,480px)}
+}
+@media(max-width:530px){
+ #view .hub-hero .btn.full{width:100%}
+ #view .quiz-card{margin-top:5px!important}
+ .quiz-card .opt{padding-block:9px}
+}
