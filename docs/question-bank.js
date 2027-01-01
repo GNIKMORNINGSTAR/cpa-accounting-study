@@ -21,6 +21,11 @@ function bank(data,exam){
 function filtered(questions,filters={}){
  const words=String(filters.query||'').trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
  return questions.filter(q=>{
+  if(filters.progress){
+   const done=filters.done||{};
+   const state=!(q.id in done)?'new':done[q.id]?'right':'wrong';
+   if(state!==filters.progress)return false;
+  }
   if(filters.chapter&&q.chapter!==filters.chapter)return false;
   if(filters.type&&q.type!==filters.type)return false;
   if(filters.difficulty&&String(q.difficulty)!==String(filters.difficulty))return false;
@@ -115,31 +120,39 @@ function mount(host,data,options={}){
  const selected=bank(data,options.exam);
  const total=selected.questions.length;
  const chapterInitial=options.exam==='acca'?(String(options.subject||'').trim()?'ACCA '+String(options.subject).split(' ')[0]:''):'';
- host.innerHTML='<div class="qb-shell"><button class="btn outline qb-back" data-qb-back>‹ 返回课程</button><div class="title-row"><h1>题库总览</h1><span class="badge">'+esc(selected.title)+'</span></div><p class="muted">全库 '+total+' 道原创题 · 支持搜索、筛选与 Word 导出；浏览不会改变做题记录。</p>'+
- '<div class="card qb-controls"><div class="qb-filter-grid"><label>搜索题干、考点或题号<input data-qb-query type="search" placeholder="例如：存货跌价 / acc01-q1" autocomplete="off"></label>'+
- '<label>章节<select data-qb-chapter><option value="">全部章节</option>'+selected.chapters.map(ch=>'<option value="'+esc(ch)+'"'+(ch===chapterInitial?' selected':'')+'>'+esc(ch)+'</option>').join('')+'</select></label>'+
- '<label>题型<select data-qb-type><option value="">全部题型</option>'+Object.entries(types).filter(([type])=>selected.questions.some(q=>q.type===type)).map(([type,name])=>'<option value="'+type+'">'+name+'</option>').join('')+'</select></label>'+
- '<label>难度<select data-qb-diff><option value="">全部难度</option>'+Object.entries(difficultyNames).map(([v,n])=>'<option value="'+v+'">'+n+'</option>').join('')+'</select></label></div>'+
- '<div class="row qb-meta"><span data-qb-count role="status" aria-live="polite" class="badge"></span><button class="btn ghost" data-qb-reset>重置筛选</button></div>'+
- '<div class="section qb-export"><h3>导出 Word（.docx）</h3><label class="qb-check"><input data-qb-answers type="checkbox" checked> 含标准答案和解析（取消勾选为练习版）</label><div class="row"><button class="btn" data-qb-filtered>导出筛选结果</button><button class="btn outline" data-qb-all>导出全部 '+total+' 题</button></div><p class="muted small">仅导出题库内容与原始题号，不含个人学习数据。Word 文件在本机生成。</p><div class="muted small" data-qb-status role="status" aria-live="polite"></div></div></div>'+
+ host.innerHTML='<div class="qb-shell"><button class="btn outline qb-back" data-qb-back>‹ 返回课程</button><div class="title-row"><h1>题库总览</h1><span class="badge">'+esc(selected.title)+'</span></div>'+
+ (options.exam==='acca'?'<p class="muted small">全库 '+total+' 道原创题与变式，其中参数化变式 '+selected.questions.filter(x=>x.questionKind==='参数化变式').length+' 道。练习限当前科目。</p>':'')+
+ '<div class="card qb-controls"><div class="qb-filter-grid"><label><input data-qb-query aria-label="搜索题干、考点或题号" type="search" placeholder="搜索题干、考点或题号" autocomplete="off"></label>'+
+ '<label><select aria-label="章节" data-qb-chapter><option value="">全部章节</option>'+selected.chapters.map(ch=>'<option value="'+esc(ch)+'"'+(ch===chapterInitial?' selected':'')+'>'+esc(ch)+'</option>').join('')+'</select></label>'+
+ '<label><select aria-label="题型" data-qb-type><option value="">全部题型</option>'+Object.entries(types).filter(([type])=>selected.questions.some(q=>q.type===type)).map(([type,name])=>'<option value="'+type+'">'+name+'</option>').join('')+'</select></label>'+
+ '<label><select aria-label="难度" data-qb-diff><option value="">全部难度</option>'+Object.entries(difficultyNames).map(([v,n])=>'<option value="'+v+'">'+n+'</option>').join('')+'</select></label>'+
+ '<label><select data-qb-progress aria-label="练习状态"><option value="">全部状态</option><option value="new">未做</option><option value="wrong">上次答错</option><option value="right">上次答对</option></select></label></div>'+
+ '<div class="row qb-meta"><span data-qb-count role="status" aria-live="polite" class="badge"></span><button class="btn ghost" data-qb-reset>重置</button><button class="btn" data-qb-run>练习本页</button></div>'+
+ '<div class="section qb-export"><label class="qb-check"><input data-qb-answers type="checkbox" checked> Word 含答案和解析</label><div class="row"><button class="btn" data-qb-filtered>导出筛选题</button><button class="btn outline" data-qb-all>导出全部</button></div><div class="muted small" data-qb-status role="status" aria-live="polite"></div></div></div>'+
  '<div class="section" data-qb-results></div><div class="row qb-pager"><button class="btn outline" data-qb-prev>上一页</button><span class="muted small" data-qb-page></span><button class="btn outline" data-qb-next>下一页</button></div></div>';
  const q=s=>host.querySelector(s),query=q('[data-qb-query]'),ch=q('[data-qb-chapter]'),ty=q('[data-qb-type]'),diff=q('[data-qb-diff]'),answers=q('[data-qb-answers]'),results=q('[data-qb-results]'),prev=q('[data-qb-prev]'),next=q('[data-qb-next]'),filteredBtn=q('[data-qb-filtered]'),allBtn=q('[data-qb-all]'),status=q('[data-qb-status]');
+ const progress=q('[data-qb-progress]'),run=q('[data-qb-run]');
  let page=0,current=[];
+ const pageItems=()=>current.slice(page*PAGE_SIZE,(page+1)*PAGE_SIZE);
+ run.addEventListener('click',()=>{if(!run.disabled)options.onPractice(pageItems())});
  function draw(){
-  current=filtered(selected.questions,{query:query.value,chapter:ch.value,type:ty.value,difficulty:diff.value});
+  current=filtered(selected.questions,{query:query.value,chapter:ch.value,type:ty.value,difficulty:diff.value,progress:progress.value,done:options.progress});
   const pages=Math.max(1,Math.ceil(current.length/PAGE_SIZE));page=Math.max(0,Math.min(page,pages-1));
   q('[data-qb-count]').textContent='符合 '+current.length+' / '+total+' 题';
   q('[data-qb-page]').textContent=current.length?(page+1)+' / '+pages+' 页':'无结果';
   prev.disabled=!current.length||page===0;next.disabled=!current.length||page>=pages-1;
   filteredBtn.disabled=!current.length;allBtn.disabled=!total;
-  results.innerHTML=current.length?current.slice(page*PAGE_SIZE,(page+1)*PAGE_SIZE).map((item,i)=>
+  const activeSubject=options.exam!=='acca'||pageItems().every(item=>item.chapter===chapterInitial);
+  run.disabled=!options.onPractice||!current.length||!activeSubject;
+  run.textContent=activeSubject?'练习本页':'请选当前科目';
+  results.innerHTML=current.length?pageItems().map((item,i)=>
     '<article class="card qb-question"><div class="qb-qhead"><span class="badge">'+esc(types[item.type]||item.type)+'</span><span class="badge grey">'+esc(diffLabel(item))+'</span>'+(item.questionKind?'<span class="badge grey">'+esc(item.questionKind)+'</span>':'')+'<span class="muted small">#'+esc(item.id)+'</span></div><p class="muted small qb-chapter">'+esc(item.chapter)+' · '+esc(item.topic||'')+'</p><div class="qb-stem"><b>'+(page*PAGE_SIZE+i+1)+'.</b> '+esc(item.stem)+'</div>'+
     (optionText(item).length?'<ul class="qb-options">'+optionText(item).map(o=>'<li>'+esc(o)+'</li>').join('')+'</ul>':'')+
     '<details class="qb-detail"><summary>查看标准答案与解析</summary><p class="qb-answer"><b>标准答案：</b>'+esc(answer(item))+'</p><div class="qb-explanation">'+esc(item.explanation||'暂无解析')+'</div></details></article>').join(''):'<div class="card empty"><b>没有匹配题目</b><p>试试调整搜索词或重置筛选。</p></div>';
  }
  const refilter=()=>{page=0;draw();};
- query.addEventListener('input',refilter);[ch,ty,diff].forEach(el=>el.addEventListener('change',refilter));
- q('[data-qb-reset]').addEventListener('click',()=>{query.value=ch.value=ty.value=diff.value='';refilter();});
+ query.addEventListener('input',refilter);[ch,ty,diff,progress].forEach(el=>el.addEventListener('change',refilter));
+ q('[data-qb-reset]').addEventListener('click',()=>{query.value=ch.value=ty.value=diff.value=progress.value='';refilter();});
  q('[data-qb-back]').addEventListener('click',()=>{if(options.onBack)options.onBack();});
  prev.addEventListener('click',()=>{page--;draw();results.scrollIntoView({block:'start'});});
  next.addEventListener('click',()=>{page++;draw();results.scrollIntoView({block:'start'});});
