@@ -24,8 +24,8 @@
     ch.port1.onmessage=e=>{clearTimeout(t);ch.port1.close();resolve(e.data)};
     sw.postMessage({type:'CPA_OFFLINE_STATUS'},[ch.port2]);
    });
-   ready=result?.ready===true;
    const appVersion=Number(document.querySelector('meta[name=study-build]')?.content?.match(/v(\d+)/)?.[1]||0),workerVersion=Number(String(result?.version||'').match(/-v(\d+)-/)?.[1]||0);
+   ready=result?.ready===true&&workerVersion>=appVersion;
    newerActive=ready&&appVersion>0&&workerVersion>appVersion;
    if(ready){preparing=false;error=''}
   }catch{ready=false}finally{checking=false;paint()}

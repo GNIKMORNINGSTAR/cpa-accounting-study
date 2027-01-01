@@ -12,7 +12,7 @@ function harness(){
  const fetch=async request=>{
   calls++;const key=new URL(request.url).pathname.slice(new URL(scope).pathname.length);
   if(!network.online||key===network.failPath)throw Error('offline');
-  if(key==='data.json'&&network.invalid)return new Response('<html>bad CDN response</html>',{status:200});
+  if((key==='index.html'&&network.stalePage)||(key==='data.json'&&network.invalid)||(key==='content-batches.js'&&network.stale))return new Response('<html>bad CDN response</html>',{status:200});
   const v=contents.get(key);return v?new Response(v,{status:200}):new Response('missing',{status:404});
  };
  const caches={
@@ -24,7 +24,7 @@ function harness(){
    keys:async()=>Array.from(databases.keys()),delete:async k=>databases.delete(k)
  };
  const self={registration:{scope},skipWaiting:async()=>{skipped++},clients:{claim:async()=>{claimed++}},addEventListener:(n,f)=>{events[n]=f}};
- const ctx=vm.createContext({self,caches,fetch,URL,Request,Response,AbortController,setTimeout,clearTimeout,console});
+ const ctx=vm.createContext({crypto:require("node:crypto").webcrypto,self,caches,fetch,URL,Request,Response,AbortController,setTimeout,clearTimeout,console});
  vm.runInContext(contents.get('sw.js').toString(),ctx);
  const asyncEvent=(event,more={})=>{let promise;events[event]({...more,waitUntil:p=>{promise=p}});return promise};
  const get=(u,opt)=>{let reply;events.fetch({request:new Request(u,opt),respondWith:p=>{reply=p}});return reply};
@@ -45,7 +45,7 @@ function harness(){
  assert.equal(h.claimed(),1);assert((await h.caches.keys()).includes('chundai-untouched'));assert(!(await h.caches.keys()).includes('cpa-accounting-study-shell-older'));
  h.network.online=false;
  assert((await(await h.get(scope+'?v=old')).text()).includes('学习空间 · 学无止境'));
- for(const name of ['fsrs-day.js','pages-sync.js','question-bank.js','annotate.js','annotate.css','followup-cards.js','followup-model.js','followup-rank.js','logo.svg','manifest.webmanifest','pwa.js','language-learning.js','language-learning.css','course-lessons.js','course-ui.js','course-ui.css','study-stats.css','study-stats.js','acca-full.js','acca-bank-pack.js','mobile-compact.css','journal-entry.js','journal-entry.css','course-depth.js','course-depth.css','icon-192.png','icon-512.png'])assert.equal((await h.get(scope+name)).status,200,name);
+ for(const name of ['content-batches.js','audit-muse-batch1.js','cpa-subjects.js','fsrs-day.js','pages-sync.js','question-bank.js','annotate.js','annotate.css','followup-cards.js','followup-model.js','followup-rank.js','logo.svg','manifest.webmanifest','pwa.js','language-learning.js','language-learning.css','course-lessons.js','course-ui.js','course-ui.css','study-stats.css','study-stats.js','acca-full.js','acca-bank-pack.js','mobile-compact.css','journal-entry.js','journal-entry.css','course-depth.js','course-depth.css','icon-192.png','icon-512.png'])assert.equal((await h.get(scope+name)).status,200,name);
  assert((await(await h.get(scope+'language-learning.js')).text()).includes('日本語'),'language module served fully offline');
  const pack=await(await h.get(scope+'acca-bank-pack.js')).text();const decoded=JSON.parse(require('node:zlib').gunzipSync(Buffer.from(pack.match(/"([A-Za-z0-9+/=]+)";/)[1],'base64')));assert.equal(decoded.questions.length,5040,'all 5040 original exercises available offline');
  assert((await(await h.get(scope+'course-lessons.js')).text()).includes('kp30-4'),'all chapter cases available offline');
@@ -58,7 +58,16 @@ function harness(){
  h.network.online=true;h.network.invalid=true;
  assert.equal((await(await h.get(scope+'data.json')).json()).questions.length,566,'invalid HTTP 200 dataset must not overwrite cache');
  // Partial precache cannot activate or advertise offline readiness.
- const bad=harness();bad.network.failPath='annotate.js';await assert.rejects(()=>bad.asyncEvent('install'));assert.equal(bad.skipped(),0,'partial install never activates');
+ for(const flag of ['stale','stalePage']){
+  const stale=harness();stale.network[flag]=true;
+  await assert.rejects(()=>stale.asyncEvent('install'),/incomplete offline shell/);
+  let info;
+  await stale.asyncEvent('message',{data:{type:'CPA_OFFLINE_STATUS'},ports:[{postMessage:x=>info=x}]});
+  assert.equal(info.ready,false);
+  await stale.asyncEvent('message',{data:{type:'CPA_APPLY_UPDATE'},source:{url:scope}});
+  assert.equal(stale.skipped(),0);
+ }
+ const bad=harness();bad.network.failPath='content-batches.js';await assert.rejects(()=>bad.asyncEvent('install'));assert.equal(bad.skipped(),0,'partial install never activates');
  let badStatus;await bad.asyncEvent('message',{data:{type:'CPA_OFFLINE_STATUS'},ports:[{postMessage:x=>badStatus=x}]});assert.equal(badStatus.ready,false);
  await bad.asyncEvent('message',{data:{type:'CPA_APPLY_UPDATE'},source:{url:scope}});assert.equal(bad.skipped(),0);
  console.log('PASS: PWA manifest/icon dimensions, complete precache, offline cold navigation with query, 602 questions, six modules, private API/other site isolation, invalid data fallback, no partial install, scoped cache cleanup.');

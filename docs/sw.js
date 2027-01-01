@@ -1,9 +1,10 @@
 /* CPA Pages offline app shell only. No learning records, token or private API caching. */
 'use strict';
 const CACHE_PREFIX='cpa-accounting-study-shell-';
-const CACHE=CACHE_PREFIX+'20270101-pwa-v22-muse-audit-batch1';
+const CACHE=CACHE_PREFIX+'20270101-pwa-v24-content';
+const CONTENT_SHA='89e3c5a4daa743f6418db5d10051bdcf73ed603a52710542144e6e34785f6a2d';
 const ROOT=new URL(self.registration.scope);
-const FILES=['index.html','data.json','fsrs-day.js','card-details.js','card-visuals.js','study-dock.js','tax-data.js','audit-muse-batch1.js','cpa-subjects.js','cpa-subject-ui.js','related-practice.js','tax-archive.js','pages-sync.js','question-bank.js','annotate.js',
+const FILES=['index.html','data.json','fsrs-day.js','card-details.js','card-visuals.js','study-dock.js','tax-data.js','content-batches.js','audit-muse-batch1.js','cpa-subjects.js','cpa-subject-ui.js','related-practice.js','tax-archive.js','pages-sync.js','question-bank.js','annotate.js',
   'annotate.css','followup-cards.js','followup-model.js','followup-rank.js','logo.svg','apple-touch-icon.png','manifest.webmanifest','icon-192.png','icon-512.png','pwa.js','language-learning.js','language-learning.css','course-lessons.js','course-ui.js','course-ui.css','study-stats.js','study-stats.css','acca-full.js','acca-bank-pack.js','mobile-compact.css','journal-entry.js','journal-entry.css','course-depth.js','course-depth.css'];
 const url=f=>new URL(f,ROOT).href;
 const key=f=>url(f);
@@ -11,10 +12,22 @@ const DATA='data.json';
 const VERSION=CACHE.slice(CACHE_PREFIX.length);
 const requestFor=f=>new Request(url(f),{cache:'reload',credentials:'omit',redirect:'error'});
 const fallback=()=>new Response('离线资源尚未准备完整，请联网后重新打开。',{status:503,headers:{'Content-Type':'text/plain; charset=utf-8'}});
+async function validReleaseFile(file,response){
+ if(!response?.ok)return false;
+ if(file==='index.html'){
+  const build=VERSION.match(/-v(\d+)-/)[1];
+  return (await response.text()).includes('<meta name="study-build" content="v'+build+'">');
+ }
+ if(file==='content-batches.js'){
+  const hash=await crypto.subtle.digest('SHA-256',await response.arrayBuffer());
+  return Array.from(new Uint8Array(hash),x=>x.toString(16).padStart(2,'0')).join('')===CONTENT_SHA;
+ }
+ return true;
+}
 async function verifyReady(){
  const cache=await caches.open(CACHE);
- const results=await Promise.all(FILES.map(f=>cache.match(key(f))));
- return results.every(r=>r&&r.ok);
+ const results=await Promise.all(FILES.map(async f=>validReleaseFile(f,await cache.match(key(f)))));
+ return results.every(Boolean);
 }
 async function install(){
  const cache=await caches.open(CACHE);
@@ -56,7 +69,7 @@ async function shell(f){
  if(cached?.ok)return cached;
  try{
   const response=await fetch(requestFor(f));
-  if(response.ok&&response.type!=='opaque'){await cache.put(key(f),response.clone());return response;}
+  if(response.ok&&response.type!=='opaque'&&await validReleaseFile(f,response.clone())){await cache.put(key(f),response.clone());return response;}
  }catch{}
  return fallback();
 }
