@@ -514,11 +514,11 @@ function setDomain(domain){
 }
 function setExam(e){
  if(!EXAMS[e])return;const wasMine=tab==='mine';if(exam!=='lang'&&e==='lang')lastFinance={exam,subject};
- cardList=[];cardIdx=0;cardFlipped=false;cardChapter='';cardKind='';cardKw='';cardCatalog=false;cardDueOnly=true;reviewSeg='queue';exam=e;subject=e==='acca'?CPAAcca.label('FR'):EXAMS[e].subjects[0][0];if(e==='lang')languageLevel=window.CPALanguage?.LEVELS?.[languageCode()]?.[0]?.id||'basic';menuOpen=null;
+ cardList=[];cardIdx=0;cardFlipped=false;cardChapter='';cardKind='';wrongKw='';wrongType='';cardKw='';cardCatalog=false;cardDueOnly=true;reviewSeg='queue';exam=e;subject=e==='acca'?CPAAcca.label('FR'):EXAMS[e].subjects[0][0];if(e==='lang')languageLevel=window.CPALanguage?.LEVELS?.[languageCode()]?.[0]?.id||'basic';menuOpen=null;
  document.body.classList.toggle('acca',e==='acca');
  tab=wasMine?'mine':'home';cur=null;courseSub=null;reviewRunning=false;newScope();render();
 }
-function setSubject(s){if(!EXAMS[exam].subjects.some(x=>x[0]===s))return;const wasMine=tab==='mine';cardList=[];cardIdx=0;cardFlipped=false;cardChapter='';cardKind='';cardKw='';cardCatalog=false;cardDueOnly=true;reviewSeg='queue';subject=s;if(exam==='lang')languageLevel=window.CPALanguage?.LEVELS?.[languageCode()]?.[0]?.id||'basic';menuOpen=null;tab=wasMine?'mine':exam==='lang'?'course':'home';cur=null;courseSub=null;reviewRunning=false;newScope();render()}
+function setSubject(s){if(!EXAMS[exam].subjects.some(x=>x[0]===s))return;const wasMine=tab==='mine';cardList=[];cardIdx=0;cardFlipped=false;cardChapter='';cardKind='';wrongKw='';wrongType='';cardKw='';cardCatalog=false;cardDueOnly=true;reviewSeg='queue';subject=s;if(exam==='lang')languageLevel=window.CPALanguage?.LEVELS?.[languageCode()]?.[0]?.id||'basic';menuOpen=null;tab=wasMine?'mine':exam==='lang'?'course':'home';cur=null;courseSub=null;reviewRunning=false;newScope();render()}
 function go(t){tab=t;cur=null;courseSub=null;reviewRunning=false;render();window.scrollTo({top:0})}
 function goReview(seg){tab='review';reviewSeg=seg;cur=null;reviewRunning=false;render();window.scrollTo({top:0})}
 function goCourse(sub){if(sub==='cloze')clozeRun=null;if(sub==='lang'){setExam('lang');tab='home';render();return}tab='course';courseSub=sub;cur=null;reviewRunning=false;render();window.scrollTo({top:0})}
@@ -848,19 +848,34 @@ function rateReview(days){
  }else if(!commitCardReview(it.c._id,days))return;
  reviewIdx++;reviewRevealed=false;renderReviewRun();
 }
-function renderWrong(){
- const qs=wrongList()
-  .filter(q=>(!wrongType||q.type===wrongType)&&(!wrongKw||(q.stem+q.chapter+(q.topic||'')).includes(wrongKw)))
+function filteredMistakes(){
+ return wrongList()
+  .filter(q=>(!wrongType||q.type===wrongType)&&(!wrongKw||[q.id,q.stem,q.chapter,q.topic].join(' ').toLowerCase().includes(wrongKw.trim().toLowerCase())))
   .sort((a,b)=>store.wrong[a.id].due<store.wrong[b.id].due?-1:1);
+}
+function retryMistakes(id){
+ if(store.draft){toast('请先从首页完成上次题组，当前断点已保留');return}
+ const items=filteredMistakes().filter(q=>!id||q.id===id);
+ if(items.length)startQueue(items.slice(0,20),'错题重做');
+}
+function renderWrong(){
  $('#reviewBody').innerHTML=`
   <p class="muted" style="margin-top:0">共 ${wrongList().length} 道 · 今日到期 ${dueWrong().length} 道 · 连对 5 次自动移出</p>
   <div class="filters">
    <input type="search" placeholder="搜索错题…" value="${esc(wrongKw)}" style="flex:1;min-width:180px"
-     oninput="wrongKw=this.value;renderWrong()">
-   <select onchange="wrongType=this.value;renderWrong()"><option value="">全部题型</option>
+     oninput="wrongKw=this.value;updateMistakes()">
+   <select onchange="wrongType=this.value;updateMistakes()"><option value="">全部题型</option>
     ${Object.keys(typeName).map(t=>`<option value="${t}" ${wrongType===t?'selected':''}>${typeName[t]}</option>`).join('')}</select>
-   ${wrongList().length?`<button class="btn" onclick="startQueue(dueWrong().length?dueWrong():wrongList(),'错题重做')">开始重做</button>`:''}
+   <button class="btn" id="retry-mistakes" onclick="retryMistakes()">按筛选重做</button>
   </div>
+  <div id="mistake-results"></div>`;
+ updateMistakes();
+}
+function updateMistakes(){
+ const qs=filteredMistakes(),run=$('#retry-mistakes');
+ run.disabled=!qs.length;
+ run.textContent='重做 '+Math.min(20,qs.length)+' 道';
+ $('#mistake-results').innerHTML=`<p class="small muted" role="status">匹配 ${qs.length} 道 · 每组最多 20 道</p>
   ${qs.length?qs.map(q=>`
    <div class="wrong-card" id="wc-${q.id}">
     <div class="row" style="gap:8px">
@@ -871,16 +886,17 @@ function renderWrong(){
     <p style="margin:10px 0">${esc(q.stem)}</p>
     <div class="row">
      <button class="btn ghost" style="padding:9px 18px" onclick="document.getElementById('wc-${q.id}').classList.toggle('open')">看答案解析</button>
-     <button class="btn ghost" style="padding:9px 18px" onclick="startQueue([qById('${q.id}')],'错题重做')">重练</button>
+     <button class="btn ghost" style="padding:9px 18px" onclick="retryMistakes('${q.id}')">重练</button>
      ${relatedPlan(q).items.length?'<button class="btn" style="padding:9px 18px" onclick="startWrongRelated(&quot;'+esc(q.id)+'&quot;)">关联辨析</button>':''}
      <button class="btn outline" style="padding:9px 18px" onclick="masterWrong('${q.id}')">标记掌握</button>
     </div>
+    ${studyLinks(q)}
     <div class="detail">
      <div class="answer-box">${esc(q.standardAnswer||'见解析')}</div>
      <div class="explain">${explainHTML(q.explanation)}</div>
     </div>
    </div>`).join('')
-  :'<div class="card empty"><b>暂无错题</b>答错的题会自动收录到这里。</div>'}`;
+  :'<div class="card empty"><b>暂无匹配错题</b>可尝试清空关键词或切换题型。</div>'}`;
 }
 function masterWrong(id){delete store.wrong[id];if(save())toast('已标记掌握，移出错题本');render()}
 const cardType=c=>({knowledge:'知识卡',cloze:'挖空卡',compare:'对比卡',case:'案例卡'}[c.cardType])|| (c.key.startsWith('cloze-')?'挖空卡':c.key.startsWith('study-compare-')?'对比卡':c.key.startsWith('study-case-')?'案例卡':'知识卡');
@@ -1209,7 +1225,7 @@ function renderLanguageStats(){
 function statsContent(){
  const groups=mineGroups();
  const chosen=myScope==='all'?groups:myScope==='acca-all'?groups.filter(g=>g.key.startsWith('acca-')):groups.filter(g=>g.key===myScope);
- const questions=chosen.flatMap(g=>g.questions.map(q=>({...q,statScope:g.key}))),cards=chosen.flatMap(g=>g.cards),chapters=[...new Set(chosen.flatMap(g=>g.key==='cpa-accounting'?D.chapters:g.subject?CPAExtra.bank(g.subject,taxData()).chapters:g.questions.map(q=>q.chapter)))].filter(ch=>questions.some(q=>q.chapter===ch));
+ const questions=chosen.flatMap(g=>g.questions.map(q=>({...q,statScope:g.key}))),cards=chosen.flatMap(g=>g.cards.map(c=>({...c,statScope:g.key}))),chapters=[...new Set(chosen.flatMap(g=>g.key==='cpa-accounting'?D.chapters:g.subject?CPAExtra.bank(g.subject,taxData()).chapters:g.questions.map(q=>q.chapter)))].filter(ch=>questions.some(q=>q.chapter===ch));
  return {questions,chapters,cardList:cards,scope:chosen.length===1?chosen[0].key:'all',label:myScope==='all'?'全部学科':myScope==='acca-all'?'ACCA 全科':chosen[0]?.label||'全部学科'};
 }
 function mineOverview(){
@@ -1228,7 +1244,7 @@ function renderStats(){
  if(statScope!==myScope){statScope=myScope;statChapter=''}
  if(!content.chapters.includes(statChapter))statChapter='';
  let events={};try{events=JSON.parse(syncEngine.backup()).events||{}}catch{}
- const model=CPAStudyStats.model({today:today(),history:store.history,done:store.done,wrong:store.wrong,cards:store.cards,...content,events,scope,range:statRange,chapter:statChapter});
+ const model=CPAStudyStats.model({today:today(),history:store.history,done:store.done,wrong:store.wrong,cards:store.cards,...content,events,scope,range:statRange,chapter:statChapter,filterActivity:myScope!=='all'||!!statChapter});
  const target=$('#mineBody'),done=model.answered,right=model.right;
  const hist=store.history[today()]||0;
  target.innerHTML=`<div class="stats-grid">
@@ -1493,12 +1509,46 @@ function startWrongRelated(id){
  startQueue([q,...p.items.map(r=>r.q)],'错题辨析强化');
 }
 function isCorrect(){return sel.size===cur.answerIndexes.length&&[...sel].every(i=>cur.answerIndexes.includes(i))}
+// Only exact links are navigable. Re-entering a lesson must not modify a stored quiz.
+function studyTargets(q){
+ if(exam==='acca'){
+  const unit=accaUnit();
+  return unit?.example===q.id?{unit,card:unit.cards[0]}:{};
+ }
+ const extra=extraData();
+ const lesson=extra?.lessons.find(l=>l.id===q.lessonId||l.concepts.some(c=>c.id===q.kpId));
+ const point=scopeKnowledge().find(k=>k.id===q.kpId);
+ const card=point&&allCards().find(c=>c.kpId===point.id);
+ return {lesson,point,card};
+}
+function studyLinks(q){
+ const {lesson,point,unit,card}=studyTargets(q);
+ const button=(kind,text)=>`<button class="linkbtn" data-study-link="${kind}" onclick="openStudyLink('${esc(q.id)}','${kind}')">${text} ›</button>`;
+ const links=(lesson||unit||point?button('course','考点讲义'):'')+(card?button('card','同考点记忆卡'):'');
+ return links?'<div class="row concept-links">'+links+'</div>':'';
+}
+function openStudyLink(id,kind){
+ const q=scopeQs().find(x=>x.id===id);
+ if(!q)return;
+ const {lesson,point,unit,card}=studyTargets(q);
+ if(kind==='card'&&card){
+  cardCatalog=false;cardKind='';cardKw='';cardChapter=card.topic;cardDueOnly=false;
+  cardList=[card];cardIdx=0;cardFlipped=false;clozeCardDraft=null;
+  goReview('cards');return;
+ }
+ if(kind!=='course')return;
+ if(unit)return goCourse('acca');
+ if(lesson)return goCourse('lesson:'+lesson.id);
+ if(extraData()&&point)return goCourse('concept:'+point.id);
+ const index=D.notes?.chapters?.findIndex(n=>n.chapter===point?.chapter);
+ if(index>=0&&point){openLesson(index);jumpLessonSection(point.id)}
+}
 function answerFeedback(q,isAcca){
  const letters=idx=>idx.map(i=>'ABCDEFGH'[i]).join('、');
  const extra=letters([...sel].filter(i=>!q.answerIndexes.includes(i)));
  const missed=letters(q.answerIndexes.filter(i=>!sel.has(i)));
  const reason=[extra&&'错选 '+extra,missed&&'漏选 '+missed].filter(Boolean).join(' · ');
- return '✗ '+reason+'<small>'+(isAcca?'已记入本科错题':'已加入错题本，明天复习')+'</small>';
+ return '✗ 回答错误 · '+reason+'<small>'+(isAcca?'已记入本科错题':'已加入错题本，明天复习')+'</small>';
 }
 function renderQ(){
  clearStudyDock();
@@ -1533,6 +1583,7 @@ function renderQ(){
    ${["n04-e1","q2-04-c1"].includes(q.id)?'<div class="lesson-source-note"><b>2027新科目提醒</b><p>原题和历史答案按旧科目口径保留。财会〔2026〕25号规定，期末费用化研发支出转入研发费用、资本化研发支出转入开发支出。</p><a href="https://kjs.mof.gov.cn/zhengcefabu/202612/t20261229_4007601.htm" target="_blank" rel="noopener noreferrer">财政部依据</a></div>':''}
    <h3 class="solution-title">标准答案</h3>
    <div class="answer-box">${esc(q.standardAnswer||'（见解析）')}</div>
+   ${studyLinks(q)}
    ${relatedPracticeHTML(q)}
    ${pa?pa.heading(paNotes,'renderQ'):''}
    <h3>完整解析</h3><div class="explain">${explainHTML(q.explanation)}</div>${q.policySource?'<p><a href="'+esc(q.policySource)+'" target="_blank" rel="noopener noreferrer">官方法规原文</a></p>':''}${(q.sourceLinks||[]).map(r=>'<p class="muted small"><a href="'+esc(r.url)+'" target="_blank" rel="noopener noreferrer">'+esc(r.title)+'</a></p>').join('')}${followupHTML(q)}</section>`:''}</div>
@@ -1621,6 +1672,22 @@ function renderTax(){
 }
 function renderExtraSubject(){
  const b=extraData();
+ if(tab==='course'&&courseSub?.startsWith('concept:')){
+  const k=b.knowledgePoints.find(k=>'concept:'+k.id===courseSub);
+  if(k){
+   const card=b.cards.find(c=>c.kpId===k.id);
+   const q=b.questions.find(q=>q.kpId===k.id);
+   const url=q?.policySource;
+   $('#view').innerHTML=`<button class="linkbtn" onclick="goCourse(null)">‹ 课程</button>
+    <article class="card" data-concept="${esc(k.id)}">
+     <span class="muted small">${esc(k.chapter)} · 补充考点</span><h2>${esc(k.title||k.name)}</h2>
+     ${explainHTML(k.summary)}
+     ${card?.detail?.[1]?'<h3>条件辨析</h3><p>'+esc(card.detail[1])+'</p>':''}
+     ${url?.startsWith('https://')?'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">官方依据</a>':''}
+     ${store.draft?'<button class="btn full" onclick="resumeDraft()">继续原题组</button>':''}</article>`;
+   return;
+  }
+ }
  if(tab==='review')return renderReview();
  if(tab==='course'&&courseSub==='cloze')return renderCloze();
  if(tab==='course'&&courseSub==='archive'&&isTax())return renderTax();
