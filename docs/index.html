@@ -1370,7 +1370,9 @@ function startQueue(qs,m){
  if(isAcca){const code=CPAAcca.code(qs[0].chapter);if(qs.some(q=>q.chapter!==qs[0].chapter)){toast('请按单科组卷，保证成绩不串科');return}if(exam!=='acca'||CPAAcca.code(subject)!==code){exam='acca';subject=CPAAcca.label(code);document.body.classList.add('acca');newScope()}}
  else if(!isAcca){const target=CPAExtra.subjectForQuestion(qs[0].id);if(qs.some(q=>q.chapter?.startsWith('ACCA')||CPAExtra.subjectForQuestion(q.id)!==target)){toast('请按单科组卷，保证成绩不串科');return}if(exam!=='cpa'||subject!==target){exam='cpa';subject=target;document.body.classList.remove('acca');newScope();}}
  queue=qs;qi=0;mode=m;sessionRight=0;sessionDone=0;reviewRunning=false;
- cur=queue[0];sel=new Set();revealed=false;recorded=false;saveDraft();render();
+ cur=queue[0];sel=new Set();revealed=false;recorded=false;
+ if(!saveDraft()){cur=null;render();return}
+ render();
  window.scrollTo({top:0});
 }
 function currentDraft(){return {ids:queue.map(q=>q.id),qi,mode,revealed,recorded,sel:[...sel],sessionRight,sessionDone}}
@@ -1594,7 +1596,7 @@ function renderQ(){
          <button class="btn ghost" onclick="selfRate(false)">答错了</button>`)}
    <span class="spacer"></span>
    <span class="muted small quiz-progress">本组 ${sessionDone} 题 · 对 ${sessionRight}</span>
-   <button class="btn ghost quiz-exit" title="退出（进度已存）" onclick="if(saveDraft()){cur=null;render()}">退出 · 已存</button>
+   <button class="btn ghost quiz-exit" title="保存当前进度并退出" onclick="if(saveDraft()){cur=null;render()}">保存退出</button>
   </div></div>`;
  mountStudyDock();
 }
@@ -1602,7 +1604,7 @@ function pick(i){
  if(revealed)return;
  if(cur.type==='multiple'){sel.has(i)?sel.delete(i):sel.add(i)}
  else sel=new Set([i]);
- renderQ();
+ saveDraft();renderQ();
 }
 function record(ok){
  if(!cur||recorded)return false;
@@ -1629,7 +1631,7 @@ function submitQ(){
  if(cur.options&&cur.options.length){
   if(sel.size===0){toast('先选一个选项');return}
   revealed=true;if(!record(isCorrect()))revealed=false;
- }else{revealed=true;saveDraft()}
+ }else{revealed=true;if(!saveDraft())revealed=false}
  renderQ();renderTop();
  if(revealed){
   const panel=$('.pa-analysis');
@@ -1640,13 +1642,15 @@ function submitQ(){
 function selfRate(ok){if(record(ok))nextQ()}
 function nextQ(){
  if(!cur||!revealed||!recorded)return;
- qi++;
- if(qi>=queue.length){
-  store.draft=null;if(!save()){qi--;return}cur=null;
+ if(qi+1>=queue.length){
+  store.draft=null;if(!save()){renderQ();return}cur=null;
   toast('本组完成：'+sessionDone+' 题，对 '+sessionRight+' 题');
   render();return;
  }
- cur=queue[qi];sel=new Set();revealed=false;recorded=false;saveDraft();render();
+ // Persist the transition before leaving the graded question. A failed write can be retried.
+ store.draft={...currentDraft(),qi:qi+1,sel:[],revealed:false,recorded:false};
+ if(!save()){renderQ();return}
+ qi++;cur=queue[qi];sel=new Set();revealed=false;recorded=false;render();
  window.scrollTo({top:0});
 }
 
