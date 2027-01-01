@@ -63,7 +63,7 @@ assert(a.run("document.querySelector('#fu-results').innerHTML").includes('为什
 assert(!a.run("document.querySelector('#fu-results').innerHTML").includes('企业对子公司投资在个别报表'));
 console.log('PASS: independent chapter-scoped followup search answers government long-term equity question.');
 // Original cloze keys reused; voluntary typed response is transient; review events share the existing cap.
-values.clear();values.set('ls-v2',legacy);a=makeEnv();a.run('openCloze()');assert(a.html().includes('198 个原有挖空卡'));assert(a.html().includes('记忆重点'));
+values.clear();values.set('ls-v2',legacy);a=makeEnv();a.run('openCloze()');assert(a.html().includes('共 198 张挖空卡'));assert(a.html().includes('记忆重点'));
 a.run('beginCloze(D.chapters[0])');assert(a.html().includes('想想这里是什么'));assert(!a.html().includes('标准答案与解析'));
 a.run("document.querySelector('#cloze-response').value='权责发生制';revealCloze()");
 assert(a.html().includes('你的作答：权责发生制'));assert(a.html().includes('标准答案与解析'));

@@ -7,7 +7,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#7F1D2D">
-<meta name="study-build" content="v22">
+<meta name="study-build" content="v24">
 <meta name="description" content="学习空间：CPA《会计》今日队列、学习队列、复习队列、课程、错题本、记忆卡、知识点、笔记、ACCA">
 <style>
 :root{
@@ -268,7 +268,7 @@ pre.note{white-space:pre-wrap;overflow-wrap:anywhere;font-family:inherit;line-he
 @media(max-width:480px){#studyDock{width:calc(100% - 16px);padding:6px 8px;border-radius:12px}#studyDock .rate button,#studyDock .cloze-rate button{border-radius:10px}}
 </style><link rel="stylesheet" href="annotate.css"><link rel="stylesheet" href="language-learning.css"><link rel="stylesheet" href="course-ui.css"><link rel="stylesheet" href="course-depth.css"><link rel="stylesheet" href="study-stats.css"><link rel="stylesheet" href="mobile-compact.css"><link rel="stylesheet" href="journal-entry.css"></head><body>
 <header class="topbar"><div class="topbar-in" id="topbar"></div></header>
-<div class="offline-banner" aria-live="polite"><div class="offline-line"><span class="offline-label" id="offline-label">正在检查离线包…</span><span class="muted small" style="font-size:10px">v22</span><button class="offline-action" id="offline-action" type="button">准备离线</button></div><div class="offline-help" id="offline-help" hidden><span id="offline-detail"></span></div></div>
+<div class="offline-banner" aria-live="polite"><div class="offline-line"><span class="offline-label" id="offline-label">正在检查离线包…</span><span class="muted small" style="font-size:10px">v24</span><button class="offline-action" id="offline-action" type="button">准备离线</button></div><div class="offline-help" id="offline-help" hidden><span id="offline-detail"></span></div></div>
 <div class="wrap" id="view"><div class="empty">加载题库中…</div></div>
 <div id="studyDock" role="region" aria-label="固定学习操作" hidden></div>
 <nav class="bottomnav" id="bottomNav"></nav>
@@ -313,7 +313,7 @@ let kpKw='',kpLevel='',wrongKw='',wrongType='';
 let prac={ch:'',type:'',diff:'',count:15};
 let chartDays=7, statRange=30,statChapter="",statScope="";
 // Applying a newly cached version requires a quiet page, never interrupt active work.
-window.CPAAppCanReload=()=>!cur&&!reviewRunning&&!(tab==='review'&&reviewSeg==='cards')&&!(exam==='lang'&&tab==='course')&&!(['lang','journalEntry'].includes(courseSub)&&tab==='course');
+window.CPAAppCanReload=()=>!cur&&!reviewRunning&&!(tab==='review'&&reviewSeg==='cards')&&!(exam==='lang'&&tab==='course')&&!(['lang','journalEntry','cloze'].includes(courseSub)&&tab==='course');
 const $=s=>document.querySelector(s);
 const studyDock=window.CPAStudyDock?.create(document,window);
 const clearStudyDock=()=>studyDock?.clear();
@@ -493,7 +493,7 @@ function setExam(e){
 function setSubject(s){if(!EXAMS[exam].subjects.some(x=>x[0]===s))return;const wasMine=tab==='mine';cardList=[];cardIdx=0;cardFlipped=false;cardChapter='';cardKind='';subject=s;if(exam==='lang')languageLevel=window.CPALanguage?.LEVELS?.[languageCode()]?.[0]?.id||'basic';menuOpen=null;tab=wasMine?'mine':exam==='lang'?'course':'home';cur=null;courseSub=null;reviewRunning=false;newScope();render()}
 function go(t){tab=t;cur=null;courseSub=null;reviewRunning=false;render();window.scrollTo({top:0})}
 function goReview(seg){tab='review';reviewSeg=seg;cur=null;reviewRunning=false;render();window.scrollTo({top:0})}
-function goCourse(sub){if(sub==='lang'){setExam('lang');tab='home';render();return}tab='course';courseSub=sub;cur=null;reviewRunning=false;render();window.scrollTo({top:0})}
+function goCourse(sub){if(sub==='cloze')clozeRun=null;if(sub==='lang'){setExam('lang');tab='home';render();return}tab='course';courseSub=sub;cur=null;reviewRunning=false;render();window.scrollTo({top:0})}
 
 /* ============ home ============ */
 function progRow(label,val,total,cls){
@@ -673,7 +673,7 @@ function renderCourse(){
 
   <div class="section"><button class="lib-card" style="width:100%;text-align:left" onclick="goCourse('followups')"><b>进一步追问 · 为什么</b><p class="muted" style="margin:6px 0 0">按章节或疑问搜索已核对的追问，例如政府长投为什么用权益法。</p></button></div>
 
-  <div class="section"><button class="lib-card" style="width:100%;text-align:left" onclick="openCloze()"><b>挖空训练 · 记忆型章节</b><p class="muted" style="margin:6px 0 0">198 道挖空 · 按章复习条件、分类、定义、准则规则 · 与记忆卡进度同步</p></button></div>
+  <div class="section"><button class="lib-card" style="width:100%;text-align:left" onclick="openCloze()"><b>挖空训练 · 记忆型章节</b><p class="muted" style="margin:6px 0 0">${D.clozeCards.length} 道挖空 · 按章复习条件、分类、定义、准则规则 · 与记忆卡进度同步</p></button></div>
 
   <div class="section"><button class="lib-card" style="width:100%;text-align:left" onclick="goCourse('advanced')"><b>高阶挑战 · 多条件与跨章实务</b><p class="muted" style="margin:6px 0 0">${advancedQs().length} 道高阶原创题 · 复杂情境与分步解析 · 原题库完整保留</p></button></div>
   <div class="section"><h2>专项练习</h2>
@@ -943,7 +943,7 @@ function cardDetailHTML(c){
  const related=scopeQs().filter(q=>q.kpId===c.kpId).sort((a,b)=>Number(['calc','entry','comprehensive'].includes(b.type))-Number(['calc','entry','comprehensive'].includes(a.type))).slice(0,2);
  const section=(title,body)=>body?'<h4>'+title+'</h4><p>'+esc(body)+'</p>':'';
  const core=detail?section('为什么这样处理',detail[0])+section('具体案例',detail[1])+section('易错与边界',detail[2])+(detail[3]?'<p><a href="'+esc(detail[3])+'" target="_blank" rel="noopener noreferrer">官方法规依据</a></p>':''):'';
- const context=kp?'<details><summary>关联知识点与理解</summary>'+section(kp.title,kp.summary)+section('延伸理解',kp.extension)+'</details>':'';
+ const context=kp?'<details><summary>关联知识点与理解</summary>'+section(esc(kp.title||kp.name),kp.summary)+section('延伸理解',kp.extension)+'</details>':'';
  const examples=related.length?'<details><summary>相关例题 · 先自测再看解析（'+related.length+'）</summary>'+related.map(q=>'<div style="margin:12px 0"><b>'+esc(q.stem)+'</b>'+((q.options||[]).length?'<ol type="A">'+q.options.map(o=>'<li>'+esc(o)+'</li>').join('')+'</ol>':'')+'<details><summary>查看题解</summary>'+section('答案',q.standardAnswer)+explainHTML(q.explanation)+'</details><button class="btn ghost cv-practice" onclick="practiceRelated(&quot;'+esc(q.id)+'&quot;)">进入正式练习 · 自动记录</button></div>').join('')+'</details>':'';
  const visual=cardVisualHTML(c);return core||context||examples||visual?'<div class="card-detail">'+visual+core+context+examples+'</div>':'';
 }
@@ -955,6 +955,7 @@ function renderCards(){
  clearStudyDock();
  if(!cardList.length||cardIdx>=cardList.length){cardList=filteredCards();cardIdx=0;}
  const c=cardList[cardIdx],due=dueCards().length;
+ const point=c&&scopeKnowledge().find(k=>k.id===c.kpId);
  const kinds=['知识卡','挖空卡','对比卡','案例卡'];
  $('#reviewBody').innerHTML=`
   <p class="muted" style="margin-top:0">共 ${allCards().length} 张 · 今日到期 ${due} · FSRS 智能复习 · 目标记忆率90% · 下次实际评分时更新间隔</p>
@@ -967,7 +968,7 @@ function renderCards(){
   <div class="row" style="margin:12px 0"><button class="btn outline" onclick="cardCatalog=!cardCatalog;renderCards()">${cardCatalog?'返回单张复习':'卡片目录 / 考点总览'}</button><span class="muted small">筛选 ${cardList.length} 张 · 已复习 ${cardList.filter(c=>store.cards[c.key]).length} 张</span></div>
   ${cardCatalog?'<div class="card">'+cardList.map((item,i)=>'<button class="opt" onclick="jumpCard('+i+')"><span>'+esc(item.front)+'</span><span class="muted small">'+esc(item.topic||'')+' · '+(store.cards[item.key]?'下次 '+esc(store.cards[item.key].due):'未复习')+'</span></button>').join('')+'</div>':c?`<div class="bar" style="margin:12px 0"><i style="width:${cardIdx/cardList.length*100}%"></i></div>
    <p class="muted small">${cardIdx+1} / ${cardList.length} · ${esc(c.topic||'')}</p>
-   <article class="study-card"><div class="qhead"><span class="badge">${cardType(c)}</span><span class="muted small">${esc(scopeKnowledge().find(k=>k.id===c.kpId)?.title||c.topic)}</span></div>
+   <article class="study-card"><div class="qhead"><span class="badge">${cardType(c)}</span><span class="muted small">${esc(point?.title||point?.name||c.topic)}</span></div>
    <div class="card-front">${esc(c.front)}</div>
    ${!cardFlipped&&c.cardType==='cloze'?'<label class="muted small" for="muse-cloze-input">填空（多个答案可按顺序填写）</label><input type="text" id="muse-cloze-input" autocomplete="off" placeholder="回忆后填入答案"><p class="muted small">仅供自测，不自动判错或保存输入。</p>':''}
    ${cardFlipped&&clozeCardDraft?.key===c.key&&clozeCardDraft.text?'<p class="small muted">你的作答：'+esc(clozeCardDraft.text)+'</p>':''}
@@ -1060,11 +1061,11 @@ function filterKp(){
  :'<div class="empty">无匹配知识点。</div>';
 }
 const lessonVisualMap={'kp01-1':'acc-card-01','kp01-2':'acc-card-02','kp01-3':'acc-card-03','kp02-1':'acc-card-04','kp02-3':'acc-card-05','kp03-2':'acc-card-08','kp03-3':'acc-card-09','kp03-4':'acc-card-10','kp04-2':'acc-card-11','kp04-3':'acc-card-12','kp05-1':'acc-card-13','kp05-3':'acc-card-14','kp05-4':'acc-card-15','kp06-2':'study-compare-06-01','kp06-3':'study-case-06-01','kp07-1':'acc-card-16','kp07-2':'acc-card-17','kp07-3':'acc-card-18','kp16-2':'study-compare-13-01','kp27-3':'study-concept-27-01'};
-function practiceSection(id){
+function practiceSection(id,lessonId){
  if(store.draft){toast('已有未完成题组，请先继续原题组');return}
  const k=D.knowledgePoints.find(x=>x.id===id);
  if(!k)return;
- const qs=D.questions.filter(q=>q.kpId===id);
+ const qs=D.questions.filter(q=>q.kpId===id&&(!lessonId||q.lessonId===lessonId));
  if(!qs.length){toast('本节暂无练习题');return;}
  startQueue(qs,k.title+' · 本节练习');
 }
@@ -1088,7 +1089,7 @@ function renderNotes(){
   const hits=[];
   D.notes.chapters.forEach((x,i)=>{
    for(const k of D.knowledgePoints.filter(k=>k.chapter===x.chapter)){
-    const e=cases[k.id]||{},depth=window.CPACourseDepth?.get?.(k.id),cards=(window.CPAFollowupCards?.cards||[]).filter(c=>c.kpIds.includes(k.id)),t=[k.title,k.summary,k.extension,e.rule,e.trap,e.scenario,e.solution,depth?JSON.stringify(depth):'',...cards.flatMap(c=>[c.question,c.answer,c.why,c.example])].filter(Boolean).join(' · ');
+    const e=cases[k.id]||{},depth=window.CPACourseDepth?.get?.(k.id),cards=(window.CPAFollowupCards?.cards||[]).filter(c=>c.kpIds.includes(k.id)),t=[k.title,k.summary,k.extension,e.rule,e.trap,e.scenario,e.solution,...(e.lectures||[]).flatMap(l=>[l.title,l.body]),depth?JSON.stringify(depth):'',...cards.flatMap(c=>[c.question,c.answer,c.why,c.example])].filter(Boolean).join(' · ');
     const idx=t.indexOf(noteKw);if(idx>=0)hits.push({i,k:'guide',id:k.id,snip:t.slice(Math.max(0,idx-25),idx+70)});
    }
    for(const [k] of layers.slice(1)){
@@ -1109,7 +1110,7 @@ function renderNotes(){
   const focusNav=`<div class="lesson-focus-nav"><button class="btn ghost" ${lessonFocus===0?'disabled':''} onclick="moveLessonSection(-1)">‹ 上一节</button><span>第 ${lessonFocus+1} / ${kp.length} 节</span><button class="btn ghost" ${lessonFocus===kp.length-1?'disabled':''} onclick="moveLessonSection(1)">下一节 ›</button></div>`;
   main=`<div class="lesson-overview"><div class="lesson-mode-head"><h2>${title}</h2><button class="btn ghost" onclick="toggleLessonMode()">${lessonMode==='single'?'展开全章':'逐节阅读'}</button></div><p class="muted">${chapterDeep?'本章 '+chapterDeep+' 节已加深度推导 · ':''}理解原理 → 对比条件 → 案例 → 练习 · 重点/难点标色</p>${legend}
   <div class="lesson-toc">${kp.map((k,i)=>`<button class="${i===lessonFocus?'selected':''}" aria-pressed="${i===lessonFocus}" onclick="jumpLessonSection('${k.id}')"><span class="lesson-label ${k.level==='normal'?'':k.level}">${String(i+1).padStart(2,'0')}</span><span>${esc(k.title)}${window.CPACourseDepth?.get?.(k.id)?'<small class="lesson-depth-tag">深度精讲</small>':''}</span></button>`).join('')}</div></div>
-  ${kp.map((k,i)=>`<div class="lesson-unit" ${lessonMode==='single'&&i!==lessonFocus?'hidden':''}>${ui.sectionHTML(k,i,cases[k.id],D.questions.filter(q=>q.kpId===k.id).length,cardVisualHTML({key:lessonVisualMap[k.id]}),{bundle,depthHTML:window.CPACourseDepth?.sectionHTML?.(k.id)||'',journal:D.questions.some(q=>q.kpId===k.id&&q.journalEntry)})}</div>`).join('')}
+  ${kp.map((k,i)=>`<div class="lesson-unit" ${lessonMode==='single'&&i!==lessonFocus?'hidden':''}>${ui.sectionHTML(k,i,cases[k.id],D.questions.filter(q=>q.kpId===k.id).length,cardVisualHTML({key:lessonVisualMap[k.id]}),{bundle,practiceIds:new Set(D.questions.filter(q=>q.kpId===k.id).map(q=>q.lessonId)),depthHTML:window.CPACourseDepth?.sectionHTML?.(k.id)||'',journal:D.questions.some(q=>q.kpId===k.id&&q.journalEntry)})}</div>`).join('')}
   ${lessonMode==='single'?focusNav:''}
   <details class="card lesson-full-source"><summary><b>本章完整基础讲义</b><span class="muted small">开源参考 · 深入阅读</span></summary><div class="lesson-rich">${ui.richNote(c.layers?.basic||'（暂无）')}</div><p class="muted small">来源：${esc(D.notes.source||'')} · ${esc(D.notes.license||'')}。保留原文，准则口径以财政部及适用考试大纲为准。</p></details>`;
  }else{
@@ -1325,7 +1326,7 @@ function refreshStudyApp(){
 function renderSettings(){
  $('#mineBody').innerHTML=`
   <div class="card">
-   <h3>应用更新 <span class="muted small">v22</span></h3>
+   <h3>应用更新 <span class="muted small">v24</span></h3>
    <p class="muted small">iPhone 主屏幕和电脑均可从这里检查、刷新到最新版。已保存的学习记录及已记住的同步配置不受影响；英日课程尚未保存的本次会话进度会在刷新后重置。</p>
    <button class="btn" type="button" onclick="refreshStudyApp()">刷新／检查更新</button>
   </div>
@@ -1434,21 +1435,28 @@ function searchFollowups(){
 let clozeRun=null;
 const memoryChapters=new Set([1,8,9,10,12,15,16,18,22,23,24,25,29,30]);
 function openCloze(){clozeRun=null;goCourse('cloze')}
+function clozeCards(){
+ return (extraData()?.cards.filter(c=>c.cardType==='cloze')||D.clozeCards).filter(c=>c.front.includes('【___】'));
+}
 function beginCloze(ch){
- const cards=D.clozeCards.filter(c=>c.topic===ch&&c.front.includes('【___】'));
+ const cards=clozeCards().filter(c=>c.topic===ch);
+ if(!cards.length)return;
  cards.sort((a,b)=>Number(!!store.cards[a.key]&&store.cards[a.key].due>today())-Number(!!store.cards[b.key]&&store.cards[b.key].due>today()));
- clozeRun={ch,cards,index:0,revealed:false,response:'',rated:0};renderCloze();window.scrollTo({top:0});
+ clozeRun={ch,cards,index:0,revealed:false,responses:[],rated:0};renderCloze();window.scrollTo({top:0});
 }
 function renderCloze(){
  clearStudyDock();
  if(!clozeRun){
- const data=D.chapters.map((ch,i)=>({ch,i,cards:D.clozeCards.filter(c=>c.topic===ch)})).sort((a,b)=>Number(memoryChapters.has(b.i+1))-Number(memoryChapters.has(a.i+1))||a.i-b.i);
+ const available=clozeCards();
+ const accounting=!extraData(),priority=i=>accounting&&memoryChapters.has(i+1);
+ const data=scopeChapters().map((ch,i)=>({ch,i,cards:available.filter(c=>c.topic===ch)})).filter(x=>x.cards.length);
+ if(accounting)data.sort((a,b)=>Number(memoryChapters.has(b.i+1))-Number(memoryChapters.has(a.i+1))||a.i-b.i);
  $('#view').innerHTML=`<div class="row"><h1>挖空训练</h1><span class="spacer"></span><button class="btn ghost" onclick="goCourse(null)">返回课程</button></div>
- <p class="muted">198 个原有挖空卡 · 30 章 · 记忆型章节优先。输入答案或心中作答，对照后自评；与记忆卡共用同一进度。</p>
+ <p class="muted">共 ${available.length} 张挖空卡 · ${data.length} 章。${extraData()?'':'记忆型章节优先。'}输入答案或心中作答，对照后自评；与记忆卡共用同一进度。</p>
  <div class="card"><b>今日剩余复习 ${reviewLeft()} / 30 项</b><p class="muted small">额度用完仍可看答案练习，但不新增复习记录。</p></div>
  <div class="section ch-grid">${data.map(x=>{
   const due=x.cards.filter(c=>!store.cards[c.key]||store.cards[c.key].due<=today()).length;
-  return '<button class="ch-card" onclick="beginCloze(D.chapters['+x.i+'])"><div class="top"><span class="ch-no">'+(x.i+1)+'</span><b>'+esc(x.ch.replace(/^第\d+章\s*/,''))+'</b></div><p class="small muted">'+x.cards.length+' 道挖空 · '+due+' 待复习</p>'+(memoryChapters.has(x.i+1)?'<span class="cloze-priority">记忆重点</span>':'')+'</button>'
+  return '<button class="ch-card" onclick="beginCloze(scopeChapters()['+x.i+'])"><div class="top"><span class="ch-no">'+(x.i+1)+'</span><b>'+esc(x.ch.replace(/^第\d+章\s*/,''))+'</b></div><p class="small muted">'+x.cards.length+' 道挖空 · '+due+' 待复习</p>'+(priority(x.i)?'<span class="cloze-priority">记忆重点</span>':'')+'</button>'
  }).join('')}</div>`;return;
  }
  const r=clozeRun,c=r.cards[r.index];
@@ -1459,18 +1467,18 @@ function renderCloze(){
  $('#view').innerHTML=`<div class="row"><h2>${esc(r.ch)}</h2><span class="spacer"></span><button class="btn ghost" onclick="openCloze()">返回章节</button></div>
  <div class="card"><div class="qhead"><span class="badge">挖空训练</span><span class="muted">${r.index+1} / ${r.cards.length}</span><span class="muted small">今日剩余 ${reviewLeft()} 项</span></div>
  <div class="bar"><i style="width:${r.index/r.cards.length*100}%"></i></div>
- <div class="cloze-prompt">${esc(parts[0])}<input id="cloze-response" class="cloze-in" autocomplete="off" aria-label="填空答案" placeholder="想想这里是什么" value="${esc(r.response)}" ${r.revealed?'disabled':''} onkeydown="if(event.key==='Enter')revealCloze()">${esc(parts.slice(1).join('【___】'))}</div>
- ${r.revealed?`<div class="cloze-result"><b>标准答案与解析</b><p>${esc(c.back)}</p>${cardDetailHTML(c)}${r.response?'<p>你的作答：'+esc(r.response)+'</p>':''}<p class="muted small">对照关键含义自行判断，避免同义表达被机器错判。</p></div>
+ <div class="cloze-prompt">${esc(parts[0])}${parts.slice(1).map((text,i)=>`<input id="cloze-response${i||''}" class="cloze-in" autocomplete="off" aria-label="填空答案 ${i+1}" placeholder="想想这里是什么" value="${esc(r.responses[i]||'')}" ${r.revealed?'disabled':''} onkeydown="if(event.key==='Enter')revealCloze()">${esc(text)}`).join('')}</div>
+ ${r.revealed?`<div class="cloze-result"><b>标准答案与解析</b><p>${esc(c.back)}</p>${cardDetailHTML(c)}${r.responses.some(Boolean)?'<p>你的作答：'+esc(r.responses.join('；'))+'</p>':''}<p class="muted small">对照关键含义自行判断，避免同义表达被机器错判。</p></div>
  ${reviewLeft()>0?`<div class="cloze-rate study-actions" data-study-actions>${cardRatingButtons(c.key,'rateCloze',true)}</div>`:'<p class="muted">今日额度已用完，本题不自动新增复习记录。</p><div class="row study-actions" data-study-actions><button class="btn" onclick="advanceCloze()">下一题</button></div>'}`:'<div class="row study-actions" data-study-actions><button class="btn" onclick="revealCloze()">揭晓答案</button><button class="btn ghost" onclick="advanceCloze()">跳过</button></div><p class="muted small">可以不输入，先在心里回忆再揭晓。</p>'}</div>`;
  mountStudyDock();
 }
 function revealCloze(){
  const r=clozeRun;if(!r||r.revealed||!r.cards[r.index])return;
- r.response=($('#cloze-response').value||'').slice(0,500);r.revealed=true;renderCloze();
+ r.responses=r.cards[r.index].front.split('【___】').slice(1).map((_,i)=>($('#cloze-response'+(i||'')).value||'').slice(0,500));r.revealed=true;renderCloze();
 }
 function advanceCloze(){
  const r=clozeRun;if(!r||!r.cards[r.index])return;
- r.index++;r.revealed=false;r.response='';renderCloze();
+ r.index++;r.revealed=false;r.responses=[];renderCloze();
 }
 function rateCloze(days){
  const r=clozeRun,c=r?.cards[r.index];
@@ -1618,6 +1626,7 @@ function renderTax(){
 function renderExtraSubject(){
  const b=extraData();
  if(tab==='review')return renderReview();
+ if(tab==='course'&&courseSub==='cloze')return renderCloze();
  if(tab==='course'&&courseSub==='archive'&&isTax())return renderTax();
  if(tab==='course'&&courseSub==='questionBank')return window.CPAQuestionBank.mount($('#view'),{title:'CPA《'+subject+'》',questions:b.questions,chapters:b.chapters},{exam:'cpa',onBack:()=>goCourse(null),onNotice:toast});
  CPAExtraUI.mount($('#view'),{bank:b,subject,courseSub,store},{open:goCourse,practice:(qs,m)=>{if(store.draft){toast('已有未完成题组，请先继续原题组，避免覆盖断点');return}startQueue(qs,m)},cards:ch=>{cardChapter=ch||'';cardList=[];cardIdx=0;cardFlipped=false;goReview('cards')},review:()=>goReview('queue'),resume:resumeDraft});

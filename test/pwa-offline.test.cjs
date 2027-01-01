@@ -12,7 +12,7 @@ function harness(){
  const fetch=async request=>{
   calls++;const key=new URL(request.url).pathname.slice(new URL(scope).pathname.length);
   if(!network.online||key===network.failPath)throw Error('offline');
-  if((key==='data.json'&&network.invalid)||(key==='content-batches.js'&&network.stale))return new Response('<html>bad CDN response</html>',{status:200});
+  if((key==='index.html'&&network.stalePage)||(key==='data.json'&&network.invalid)||(key==='content-batches.js'&&network.stale))return new Response('<html>bad CDN response</html>',{status:200});
   const v=contents.get(key);return v?new Response(v,{status:200}):new Response('missing',{status:404});
  };
  const caches={
@@ -58,8 +58,15 @@ function harness(){
  h.network.online=true;h.network.invalid=true;
  assert.equal((await(await h.get(scope+'data.json')).json()).questions.length,566,'invalid HTTP 200 dataset must not overwrite cache');
  // Partial precache cannot activate or advertise offline readiness.
- const stale=harness();stale.network.stale=true;
- await assert.rejects(()=>stale.asyncEvent('install'),/incomplete CPA batches/);assert.equal(stale.skipped(),0);
+ for(const flag of ['stale','stalePage']){
+  const stale=harness();stale.network[flag]=true;
+  await assert.rejects(()=>stale.asyncEvent('install'),/incomplete offline shell/);
+  let info;
+  await stale.asyncEvent('message',{data:{type:'CPA_OFFLINE_STATUS'},ports:[{postMessage:x=>info=x}]});
+  assert.equal(info.ready,false);
+  await stale.asyncEvent('message',{data:{type:'CPA_APPLY_UPDATE'},source:{url:scope}});
+  assert.equal(stale.skipped(),0);
+ }
  const bad=harness();bad.network.failPath='content-batches.js';await assert.rejects(()=>bad.asyncEvent('install'));assert.equal(bad.skipped(),0,'partial install never activates');
  let badStatus;await bad.asyncEvent('message',{data:{type:'CPA_OFFLINE_STATUS'},ports:[{postMessage:x=>badStatus=x}]});assert.equal(badStatus.ready,false);
  await bad.asyncEvent('message',{data:{type:'CPA_APPLY_UPDATE'},source:{url:scope}});assert.equal(bad.skipped(),0);

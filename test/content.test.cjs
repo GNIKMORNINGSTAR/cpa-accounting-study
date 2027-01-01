@@ -64,7 +64,7 @@ try{
  const cli=(...args)=>run(process.execPath,'scripts/content.cjs','lessons','law','2',...args);
  cli();assert.equal(git('status','--porcelain'),'');
  cli('--apply');
- assert.deepEqual(git('diff','--name-only').trim().split('\n'),['docs/content-batches.js','docs/sw.js']);
+ assert.deepEqual(git('diff','--name-only').trim().split('\n'),['docs/content-batches.js','docs/index.html','docs/sw.js','docs/update.html']);
  const diff=git('diff');
  cli('--apply');assert.equal(git('diff'),diff);
  commit();
