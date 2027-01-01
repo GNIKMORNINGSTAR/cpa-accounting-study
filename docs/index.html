@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#191919" media="(prefers-color-scheme: dark)">
-<meta name="study-build" content="v40">
+<meta name="study-build" content="v41">
 <meta name="description" content="学习空间：CPA《会计》今日队列、学习队列、复习队列、课程、错题本、记忆卡、知识点、笔记、ACCA">
 <style>
 :root{
@@ -269,7 +269,7 @@ pre.note{white-space:pre-wrap;overflow-wrap:anywhere;font-family:inherit;line-he
 @media(max-width:480px){#studyDock{width:calc(100% - 16px);padding:6px 8px;border-radius:12px}#studyDock .rate button,#studyDock .cloze-rate button{border-radius:10px}}
 </style><link rel="stylesheet" href="annotate.css"><link rel="stylesheet" href="language-learning.css"><link rel="stylesheet" href="japan-atlas.css"><link rel="stylesheet" href="world-atlas.css"><link rel="stylesheet" href="language-vocab.css"><link rel="stylesheet" href="course-ui.css"><link rel="stylesheet" href="course-depth.css"><link rel="stylesheet" href="study-stats.css"><link rel="stylesheet" href="mobile-compact.css"><link rel="stylesheet" href="journal-entry.css"><link rel="stylesheet" href="study-design.css"><link rel="stylesheet" href="editorial-study.css"><link rel="stylesheet" href="focus.css"></head><body>
 <header class="topbar"><div class="topbar-in" id="topbar"></div></header>
-<div class="offline-banner" aria-live="polite"><div class="offline-line"><span class="offline-label" id="offline-label">正在检查离线包…</span><span class="muted small" style="font-size:10px">v40</span><button class="offline-action" id="offline-action" type="button">准备离线</button></div><div class="offline-help" id="offline-help" hidden><span id="offline-detail"></span></div></div>
+<div class="offline-banner" aria-live="polite"><div class="offline-line"><span class="offline-label" id="offline-label">正在检查离线包…</span><span class="muted small" style="font-size:10px">v41</span><button class="offline-action" id="offline-action" type="button">准备离线</button></div><div class="offline-help" id="offline-help" hidden><span id="offline-detail"></span></div></div>
 <div class="wrap" id="view"><div class="empty">加载题库中…</div></div>
 <div id="studyDock" role="region" aria-label="固定学习操作" hidden></div>
 <nav class="bottomnav" id="bottomNav"></nav>
@@ -952,6 +952,20 @@ function renderCards(){
    ${cardFlipped?`<div class="rate study-actions" data-study-actions>${cardRatingButtons(c.key,'rateCard')}</div>`:`<div class="row study-actions" data-study-actions><button class="btn" onclick="revealStudyCard('${esc(c.key)}')">显示答案</button><button class="btn ghost" onclick="cardIdx++;cardFlipped=false;renderCards()">跳过</button></div>`}
    </article>`:'<div class="card empty"><b>当前筛选无待复习卡片</b><p>可取消「到期和新卡」继续浏览，或更换章节与卡型。</p></div>'}`;
  mountStudyDock();
+ // The fixed controls can be visible while filters push the prompt offscreen.
+ // Measure after navigation has reset the scroll position, including on a rating.
+ const card=$('#reviewBody .study-card');
+ if(card&&window.requestAnimationFrame)window.requestAnimationFrame(()=>{
+  if(!card.isConnected)return;
+  const target=card.querySelector('.card-back')||card.querySelector('.card-front');
+  const top=$('.topbar').getBoundingClientRect().bottom+12;
+  const bottom=$('#studyDock').getBoundingClientRect().top-12;
+  const rect=target.getBoundingClientRect();
+  const start=card.getBoundingClientRect().top;
+  if(start>=top&&rect.bottom<=bottom)return;
+  const offset=rect.bottom-start<=bottom-top?start:rect.top;
+  window.scrollBy({top:offset-top,behavior:'instant'});
+ });
 }
 function rateCard(id,days){
  if(!cardFlipped||cardList[cardIdx]?.key!==id)return;
@@ -1319,7 +1333,7 @@ function refreshStudyApp(){
 function renderSettings(){
  $('#mineBody').innerHTML=`
   <div class="card">
-   <h3>应用更新 <span class="muted small">v40</span></h3>
+   <h3>应用更新 <span class="muted small">v41</span></h3>
    <p class="muted small">iPhone 主屏幕和电脑均可从这里检查、刷新到最新版。已保存的学习记录及已记住的同步配置不受影响；语言课程本次会话进度会在刷新后重置；快速背词的本机复习记录保留。</p>
    <button class="btn" type="button" onclick="refreshStudyApp()">刷新／检查更新</button>
   </div>
