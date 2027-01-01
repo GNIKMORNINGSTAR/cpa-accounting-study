@@ -1,0 +1,40 @@
+const assert=require('node:assert/strict');
+const W=require('../docs/cpa-workshop.js'),isolated=require('./support/isolated-browser.cjs');
+assert.equal(W.topics.length,6);
+assert.equal(new Set(W.topics.flatMap(t=>t.ids)).size,12);
+assert.equal(400*(600-550+20)-8000,20000);
+assert(Math.abs((113-11.3)/1.13*.13-8-3.7)<1e-8);
+assert.equal(W.sensitivity(91,3).npv.toFixed(2),'0.00');
+assert(W.sensitivity(90,3).npv<0&&W.sensitivity(92,3).npv>0);
+isolated('docs',async({url,page})=>{
+ const p=await page(320,720);
+ const click=selector=>p.locator(selector).first().click();
+ await p.goto(url);
+ await p.waitForFunction(()=>document.querySelector('#offline-label').textContent.includes('离线包已就绪'));
+ await p.context().setOffline(true);
+ await p.reload();
+ await click('#bottomNav button:nth-child(2)');
+ await click('.workshop-start');
+ const initial=await p.evaluate(()=>syncEngine.backup());
+ await click('[data-case-tab="2"]');
+ await click('.workshop summary');
+ assert.match(await p.locator('[data-cash-result]').textContent(),/-1.59/);
+ await click('[data-resale]');
+ assert.match(await p.locator('[data-cash-result]').textContent(),/0.89/);
+ assert.equal(await p.evaluate(()=>syncEngine.backup()),initial);
+ for(const [i,unit] of W.topics.entries()){
+  await click('[data-case-tab="'+i+'"]');
+  assert.equal(await p.locator('.workshop h2').textContent(),unit.title);
+  assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  await click('[data-case-practice]');
+  assert.deepEqual(await p.evaluate(()=>[subject,...queue.map(q=>q.id)]),[unit.name,...unit.ids]);
+  await click('.quiz-exit');
+  await click('#bottomNav button:nth-child(2)');
+  await click('.workshop-start');
+ }
+ await click('[data-case-tab="0"]');
+ await click('[data-case-practice]');
+ assert.deepEqual(await p.evaluate(()=>store.draft.ids),W.topics[0].ids);
+ assert.equal(await p.evaluate(()=>store.attemptCount),0);
+ console.log('PASS offline six-way case, sensitivity, 12 exact references, draft and subject guards, no score for reading');
+}).catch(e=>{console.error(e);process.exitCode=1});
