@@ -3,14 +3,17 @@
  max-height: min(54dvh, 670px);
  overflow-y: auto;
  scrollbar-gutter: stable;
- scroll-margin-block: 12dvh calc(88px + var(--study-controls-space,0px));
+ scroll-margin-block: 12dvh calc(12px + var(--study-controls-space,0px));
  padding: 12px 4px 16px;
 }
 .quiz-card .pa-analysis:focus {outline:none}
 .quiz-card .pa-analysis:focus-visible {outline:2px solid var(--muted);outline-offset:3px}
 .quiz-card .pa-analysis .verdict{margin:0 0 6px}
 .quiz-card .verdict small{font-size:13px;display:block;color:var(--muted);font-weight:450}
-.quiz-card .solution-title{font-size:14px;margin:10px 0 4px}
+.quiz-card .solution-title{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.quiz-card .solution-title h3{font-size:14px;margin:0}
+.quiz-card .solution-title button{font-size:14px;min-height:40px;padding:0 6px}
+.workshop a{color:var(--ink);text-underline-offset:3px}
 #view .qb-shell .qb-filter-grid {grid-template-columns:minmax(160px,2fr) repeat(4,minmax(0,1fr));gap:7px}
 #view .qb-shell .qb-controls{padding:12px;margin-top:8px}
 #view .qb-shell .qb-meta{display:flex;gap:6px;margin:10px 0 0;align-items:center}
@@ -34,7 +37,7 @@
  .qb-filter-grid label:first-child{grid-column:1/-1}
  #view .qb-shell h1{font-size:24px;margin-block:4px}
  #view .qb-shell .qb-back{margin:0;background:none;box-shadow:none;border:0;padding-left:0}
- #view .quiz-card .pa-analysis{max-height:min(48dvh,480px)}
+ #view .quiz-card .pa-analysis{max-height:min(54dvh,580px)}
 }
 @media(max-width:530px){
  #view .hub-hero .btn.full{width:100%}

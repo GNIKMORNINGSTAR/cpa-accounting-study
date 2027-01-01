@@ -1544,6 +1544,11 @@ function openStudyLink(id,kind){
  const index=D.notes?.chapters?.findIndex(n=>n.chapter===point?.chapter);
  if(index>=0&&point){openLesson(index);jumpLessonSection(point.id)}
 }
+function showSolution(button){
+ const panel=button.closest('.pa-analysis'),text=panel.querySelector('.solution-text');
+ panel.scrollTop+=text.getBoundingClientRect().top-panel.getBoundingClientRect().top-8;
+ text.focus({preventScroll:true});
+}
 function answerFeedback(q,isAcca){
  const letters=idx=>idx.map(i=>'ABCDEFGH'[i]).join('、');
  const extra=letters([...sel].filter(i=>!q.answerIndexes.includes(i)));
@@ -1582,12 +1587,12 @@ function renderQ(){
   ${revealed?`
    <section class="pa-analysis" tabindex="0" aria-label="答案与解析">${opts.length?`<div class="verdict ${isCorrect()?'ok':'bad'}">${isCorrect()?'✓ 回答正确':answerFeedback(q,isAcca)}</div>`:''}
    ${["n04-e1","q2-04-c1"].includes(q.id)?'<div class="lesson-source-note"><b>2027新科目提醒</b><p>原题和历史答案按旧科目口径保留。财会〔2026〕25号规定，期末费用化研发支出转入研发费用、资本化研发支出转入开发支出。</p><a href="https://kjs.mof.gov.cn/zhengcefabu/202612/t20261229_4007601.htm" target="_blank" rel="noopener noreferrer">财政部依据</a></div>':''}
-   <h3 class="solution-title">标准答案</h3>
+   <div class="solution-title"><h3>标准答案</h3><button class="linkbtn" onclick="showSolution(this)">跳至解析 ↓</button></div>
    <div class="answer-box">${esc(q.standardAnswer||'（见解析）')}</div>
    ${studyLinks(q)}
    ${relatedPracticeHTML(q)}
    ${pa?pa.heading(paNotes,'renderQ'):''}
-   <h3>完整解析</h3><div class="explain">${explainHTML(q.explanation)}</div>${q.policySource?'<p><a href="'+esc(q.policySource)+'" target="_blank" rel="noopener noreferrer">官方法规原文</a></p>':''}${(q.sourceLinks||[]).map(r=>'<p class="muted small"><a href="'+esc(r.url)+'" target="_blank" rel="noopener noreferrer">'+esc(r.title)+'</a></p>').join('')}${followupHTML(q)}</section>`:''}</div>
+   <h3 class="solution-text" tabindex="-1">完整解析</h3><div class="explain">${explainHTML(q.explanation)}</div>${q.policySource?'<p><a href="'+esc(q.policySource)+'" target="_blank" rel="noopener noreferrer">官方法规原文</a></p>':''}${(q.sourceLinks||[]).map(r=>'<p class="muted small"><a href="'+esc(r.url)+'" target="_blank" rel="noopener noreferrer">'+esc(r.title)+'</a></p>').join('')}${followupHTML(q)}</section>`:''}</div>
   <div class="qfoot quiz-actions study-actions" data-study-actions role="region" aria-label="答题操作">
    ${!revealed?`<button class="btn quiz-next" onclick="submitQ()">提交</button>`
      :(opts.length||recorded?`<button class="btn quiz-next" onclick="nextQ()">${qi+1>=queue.length?'完成本组':'下一题'}</button>`

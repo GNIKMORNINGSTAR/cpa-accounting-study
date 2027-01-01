@@ -25,6 +25,15 @@ isolated(root,async({url,page})=>{
   await p.locator('#bottomNav button').first().waitFor();await p.waitForFunction(()=>document.querySelector('#offline-label').textContent.includes('离线包已就绪'));
   await nav(1);await snap('home');
   await nav(2);await snap('course');
+  if(await p.locator('.workshop-start').count()){
+   await p.locator('.workshop-start').click();
+   await p.locator('[data-case-tab="2"]').click();
+   await p.locator('.workshop summary').first().click();
+   await p.locator('[data-resale]').check();
+   await p.locator('.trial').evaluate(el=>el.scrollIntoView({block:'center'}));
+   await snap('workshop');
+   await nav(2);
+  }
   await p.locator('[onclick*="questionBank"]').first().click();await snap('bank');
   await nav(2);
   await p.locator('[onclick="startLearnQueue()"]').first().click();
@@ -33,6 +42,11 @@ isolated(root,async({url,page})=>{
   await p.locator('.quiz-next').click();
   await snap('answer',true);
   await nav(3);await snap('review');
+  if(await p.locator('[onclick*="reviewSeg="]').count()>=3){
+   await p.locator('[onclick*="reviewSeg="]').nth(2).click();
+   await p.locator('[onclick*="revealStudyCard"]').click();
+   await snap('cards',true);
+  }
   await nav(4);await snap('stats');
   await nav(2);
   await p.locator('.capsule[onclick*="exam"]').click();
