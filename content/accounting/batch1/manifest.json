@@ -1,0 +1,38 @@
+{
+  "subject": "accounting",
+  "batch": 1,
+  "chapters": [
+    "第4章 无形资产",
+    "第6章 长期股权投资与合营安排",
+    "第7章 资产减值",
+    "第13章 金融工具",
+    "第14章 租赁",
+    "第17章 收入、费用和利润",
+    "第19章 所得税",
+    "第23章 财务报告",
+    "第26章 企业合并",
+    "第27章 合并财务报表"
+  ],
+  "sources": [
+    "中注协考试大纲栏目：截至2027-01-01只列2026大纲。",
+    "证监会2025年度财务报告会计监管报告（2026-08-14）：难点选题参考，所有情景和数值均原创。",
+    "长期股权投资（CAS2，2014修订） https://kjs.mof.gov.cn/zhengcefabu/201403/t20140319_1057127.htm",
+    "企业合并（CAS20） https://kjs.mof.gov.cn/zt/kjzzss/kuaijizhunzeshishi/200806/t20080618_46228.htm",
+    "合并财务报表（CAS33，2014修订） https://kjs.mof.gov.cn/zhengcefabu/201402/t20140220_1045206.htm",
+    "收入（CAS14，2017修订） https://kjs.mof.gov.cn/zt/kjzzss/kuaijizhunzeshishi/201709/t20170907_2694006.htm",
+    "金融工具确认和计量（CAS22，2017修订） https://kjs.mof.gov.cn/zt/kjzzss/kuaijizhunzeshishi/201709/t20170908_2694655.htm",
+    "租赁（CAS21，2018修订） https://kjs.mof.gov.cn/zt/kjzzss/kuaijizhunzeshishi/201910/t20191028_3411190.htm",
+    "资产减值（CAS8） https://kjs.mof.gov.cn/zt/kjzzss/kuaijizhunzeshishi/200806/t20080618_46240.htm",
+    "无形资产（CAS6） https://kjs.mof.gov.cn/zt/kjzzss/kuaijizhunzeshishi/200806/t20080618_46242.htm",
+    "所得税（CAS18） https://kjs.mof.gov.cn/zt/kjzzss/kuaijizhunzeshishi/200806/t20080618_46230.htm",
+    "财务报表列报（财会〔2026〕11号） https://kjs.mof.gov.cn/zhengcefabu/202608/t20260805_3994927.htm",
+    "新列报配套文件政策解读（2026-12-31） https://kjs.mof.gov.cn/zhengcejiedu/202612/t20261230_4007689.htm",
+    "企业会计准则解释第4号 https://kjs.mof.gov.cn/zhengcefabu/201008/t20100809_332092.htm",
+    "财政部CAS37（2017修订） https://kjs.mof.gov.cn/zt/kjzzss/kuaijizhunzeshishi/201709/t20170907_2694118.htm",
+    "财政部2026年年报通知 https://kjs.mof.gov.cn/gongzuotongzhi/202612/t20261228_4007427.htm"
+  ],
+  "sections": 0,
+  "knowledgePoints": 0,
+  "questions": 36,
+  "cards": 0
+}
