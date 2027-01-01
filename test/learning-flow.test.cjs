@@ -21,6 +21,8 @@ isolated('docs',async({url,page})=>{
  assert(v.y>=0 && v.y+v.height<=dock.y,JSON.stringify({v,dock}));
  assert.match(await p.locator('.verdict').textContent(),/错选.*漏选/);
  assert(await p.locator('.pa-analysis').evaluate(x=>x.scrollHeight>x.clientHeight&&getComputedStyle(x).overflowY==='auto'));
+ await click('.solution-title button');
+ assert(await p.locator('.solution-text').evaluate(e=>e.getBoundingClientRect().bottom<=document.querySelector('#studyDock').getBoundingClientRect().top&&e.closest('.pa-analysis').scrollTop>0));
  await p.evaluate(()=>goCourse('questionBank'));
  await p.selectOption('[data-qb-progress]','wrong');
  assert.match(await p.locator('[data-qb-count]').innerText(),/^符合 1 /);
