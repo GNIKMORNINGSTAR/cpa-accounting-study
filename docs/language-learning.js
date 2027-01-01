@@ -969,22 +969,76 @@ SOFTWARE.
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const shuffle=(arr,random=Math.random)=>{let a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
  const allCounts=course=>({lessons:course.lessons.length,phrases:course.lessons.reduce((n,l)=>n+l.phrases.length,0),questions:course.lessons.reduce((n,l)=>n+l.questions.length,0)});
+ // Single local speech owner. Animation reflects browser events, not a fake elapsed-time progress bar.
+ function createAudioPlayer(onMessage=()=>{}){
+  let active=null,serial=0;
+  const synth=()=>globalThis.speechSynthesis;
+  const langName=lang=>COURSES[lang]?.name||'所选语言';
+  const clearWatch=a=>{if(a?.watch!==undefined&&typeof globalThis.clearTimeout==='function')globalThis.clearTimeout(a.watch)};
+  function paint(button,phase){
+   if(!button||typeof button.setAttribute!=='function')return;
+   const label=button.dataset.lgAudioLabel||button.dataset.vocabLabel||'听读';
+   const text=button.dataset.lgAudioText||button.dataset.vocabSpeak||'';
+   button.dataset.audioPhase=phase||'idle';
+   button.setAttribute('aria-pressed',String(!!phase));
+   button.setAttribute('aria-label',phase?'停止朗读：'+text:label+'：'+text);
+   button.classList.toggle('lg-playing',phase==='playing');
+   button.innerHTML='<span class="lg-sound-icon" aria-hidden="true"><i></i><i></i><i></i></span><span class="lg-audio-label">'+esc(phase==='playing'?'朗读中':phase==='pending'?'准备中':phase==='paused'?'已暂停':label)+'</span>';
+  }
+  function finish(message,cancel=false){
+   const old=active;active=null;serial++;
+   clearWatch(old);paint(old?.button,null);
+   if(old&&cancel){try{synth()?.cancel()}catch{}}
+   if(message)onMessage(message);
+  }
+  function stop(){if(active)finish('已停止朗读。',true)}
+  function speak(text,lang,button){
+   if(active&&active.button&&active.button===button&&active.text===text&&active.lang===lang){finish('已停止朗读。',true);return}
+   finish('',true);
+   const api=synth(),U=globalThis.SpeechSynthesisUtterance,name=langName(lang);
+   if(!api||!U){onMessage('此浏览器不支持本地朗读；请继续查看词句提示。');return}
+   let voice;
+   try{voice=api.getVoices().find(v=>v.localService===true&&String(v.lang||'').toLowerCase().split(/[-_]/)[0]===lang)}catch{}
+   if(!voice){onMessage('设备暂无可用的'+name+'本地语音。可在系统语言/语音设置安装后重试；不会改用在线语音。');return}
+   try{
+    const u=new U(text);u.voice=voice;u.lang=voice.lang;u.rate=lang==='ja'?.78:.85;
+    const id=++serial;active={id,button,text,lang,phase:'pending'};
+    const match=()=>active?.id===id;
+    const change=(phase,message)=>{if(!match())return;active.phase=phase;clearWatch(active);paint(active.button,phase);onMessage(message)};
+    u.onstart=()=>change('playing','正在朗读'+name+'；再点一下可停止。');
+    u.onpause=()=>change('paused','朗读已暂停；可停止后重试。');
+    u.onresume=()=>change('playing','正在朗读'+name+'；再点一下可停止。');
+    u.onend=()=>{if(match())finish('朗读完成，可以再次听读。')};
+    u.onerror=()=>{if(match())finish('朗读失败；请检查系统'+name+'语音设置，或查看文字提示。')};
+    paint(button,'pending');onMessage('正在准备本地'+name+'语音…');
+    if(typeof globalThis.setTimeout==='function')active.watch=globalThis.setTimeout(()=>{if(match()&&active.phase==='pending')finish('语音未启动，请检查系统语音设置后重试。',true)},8000);
+    api.speak(u);
+   }catch{finish('当前设备无法朗读；请继续查看词句提示。',true)}
+  }
+  function rebind(button){if(active){active.button=button;paint(button,active.phase)}}
+  return {speak,stop,rebind,snapshot:()=>active?{text:active.text,lang:active.lang,phase:active.phase}:null};
+ }
  // Data/state stay in JS memory only. No access to the accounting app store, credentials, sync or localStorage.
  function mount(el,opts={}){
-  const state={screen:'catalog',lang:null,level:null,lesson:null,index:0,selected:null,revealed:false,right:0,wrong:[],run:[],roundOptions:[],completed:new Set(),chartGroup:'basic',chartScript:'both',showRomaji:true,kanaSelected:null,vocabGroup:'people',phraseGroup:'greeting',vocabQuery:'',phraseQuery:'',hideMeaning:false,drill:null,audioTexts:[],audioMessage:''};
+  const state={screen:'catalog',lang:null,level:null,lesson:null,index:0,selected:null,revealed:false,right:0,wrong:[],run:[],roundOptions:[],completed:new Set(),chartGroup:'basic',chartScript:'both',showRomaji:true,kanaSelected:null,vocabGroup:'people',phraseGroup:'greeting',vocabQuery:'',phraseQuery:'',hideMeaning:false,drill:null,audioTexts:[],audioIndex:-1,audioMessage:''};
+  let flashView=null;
+  const audio=createAudioPlayer(message=>{state.audioMessage=message;const target=el.querySelector?.('[data-lg-audio-status]');if(target)target.textContent=message});
   const action=(name,label,cls='btn',extra='')=>'<button type="button" class="'+cls+'" data-la="'+name+'" '+extra+'>'+label+'</button>';
   function overview(){
    const cards=Object.entries(COURSES).map(([id,c])=>{
     const count=allCounts(c);
     return '<article class="card lg-lang '+c.accent+'"><div class="lg-language-icon" aria-hidden="true">'+({en:'EN',ja:'あ',de:'DE'}[id])+'</div><div><span class="badge">'+esc(c.level)+'</span><h2>'+esc(c.name)+' <small>'+esc(c.native)+'</small></h2><p>'+esc(c.description)+'</p><p class="lg-count">'+count.lessons+' 节课程 · '+count.phrases+' 个词句 · '+count.questions+' 道练习</p>'+action('lang:'+id,'进入课程 ›','btn')+'</div></article>'
    }).join('');
-   return '<div class="lg-title">'+(opts.topLevel?'':action('back','‹ 课程','linkbtn'))+'<h1>语言学习</h1><p class="muted">看懂 · 会表达 · 做练习。没有计时器，不影响 CPA / ACCA 统计。</p></div><div class="lg-grid">'+cards+'</div><p class="lg-privacy muted small">本次页面会话内反馈，刷新后重置；不会保存或同步语言作答。课程可离线学习。</p><section class="card lg-acca"><h3>专业英语拓展</h3><p class="muted">已有基础后，可以前往独立 ACCA 英文题库学习财务术语。其成绩沿用 ACCA 原有统计。</p>'+action('acca','前往 ACCA 题库','btn outline')+'</section>';
+   return '<div class="lg-title">'+(opts.topLevel?'':action('back','‹ 课程','linkbtn'))+'<h1>语言学习</h1><p class="muted">看懂 · 会表达 · 做练习。没有计时器，不影响 CPA / ACCA 统计。</p></div><div class="lg-grid">'+cards+'</div><p class="lg-privacy muted small">本次页面会话内反馈，刷新后重置；不会保存或同步语言作答。课程可离线学习。快速背词的复习进度单独保存在本机。</p><section class="card lg-acca"><h3>专业英语拓展</h3><p class="muted">已有基础后，可以前往独立 ACCA 英文题库学习财务术语。其成绩沿用 ACCA 原有统计。</p>'+action('acca','前往 ACCA 题库','btn outline')+'</section>';
   }
   function path(){
    const c=COURSES[state.lang],id=state.lang;
    const level=levelFor(id,state.level),items=c.lessons.filter(l=>level.ids.includes(l.id));
    const count=allCounts({lessons:items});
-   return '<div class="lg-title">'+action('catalog','‹ 语言学习','linkbtn')+'<h1>'+esc(c.name)+'课程 <span class="muted">'+esc(c.native)+'</span></h1><p class="muted">'+count.lessons+' 节 · '+esc(level.label)+' · 可自由选择，不强制打卡。</p></div><div class="lg-levels">'+LEVELS[id].map(x=>action('level:'+x.id,esc(x.label),'btn '+(x.id===level.id?'outline':'ghost'),'aria-pressed="'+(x.id===level.id)+'"')).join('')+'</div><p class="muted small">'+esc(level.note||'当前为原创主题样课，按实际内容逐步扩展。')+' · '+guideLink(id)+'</p>'+(id==='ja'&&level.id==='N5'?jaHub()+'<h2 class="lg-path-heading">循序课程 · 建议按顺序学习</h2>':'')+'<div class="lg-path">'+items.map((l,j)=>{const i=c.lessons.indexOf(l);return (id==='ja'&&level.id==='N5'&&[0,6,11,16,20].includes(i)?'<h3 class="lg-stage">'+esc(({0:'阶段一 · 假名认读',6:'阶段二 · 基础表达',11:'阶段三 · 数字与句型',16:'阶段四 · 动词和进阶句型',20:'阶段五 · 情景综合'})[i])+'</h3>':'')+'<button type="button" class="lg-path-item" data-la="lesson:'+i+'"><span class="lg-step">'+(state.completed.has(l.id)?'✓':String(j+1).padStart(2,'0'))+'</span><span class="lg-path-body"><b>'+esc(l.title)+'</b><span>'+esc(l.objective)+'</span><small>'+l.phrases.length+' 个词句 · '+l.questions.length+' 道练习'+(state.completed.has(l.id)?' · 本次已练习':'')+'</small></span><span aria-hidden="true" class="lg-chevron">›</span></button>'}).join('')+'</div>';
+   return '<div class="lg-title">'+action('catalog','‹ 语言学习','linkbtn')+'<h1>'+esc(c.name)+'课程 <span class="muted">'+esc(c.native)+'</span></h1><p class="muted">'+count.lessons+' 节 · '+esc(level.label)+' · 可自由选择，不强制打卡。</p></div><div class="lg-levels">'+LEVELS[id].map(x=>action('level:'+x.id,esc(x.label),'btn '+(x.id===level.id?'outline':'ghost'),'aria-pressed="'+(x.id===level.id)+'"')).join('')+'</div><p class="muted small">'+esc(level.note||'当前为原创主题样课，按实际内容逐步扩展。')+' · '+guideLink(id)+'</p>'+flashEntry(id)+(id==='ja'&&level.id==='N5'?jaHub()+'<h2 class="lg-path-heading">循序课程 · 建议按顺序学习</h2>':'')+'<div class="lg-path">'+items.map((l,j)=>{const i=c.lessons.indexOf(l);return (id==='ja'&&level.id==='N5'&&[0,6,11,16,20].includes(i)?'<h3 class="lg-stage">'+esc(({0:'阶段一 · 假名认读',6:'阶段二 · 基础表达',11:'阶段三 · 数字与句型',16:'阶段四 · 动词和进阶句型',20:'阶段五 · 情景综合'})[i])+'</h3>':'')+'<button type="button" class="lg-path-item" data-la="lesson:'+i+'"><span class="lg-step">'+(state.completed.has(l.id)?'✓':String(j+1).padStart(2,'0'))+'</span><span class="lg-path-body"><b>'+esc(l.title)+'</b><span>'+esc(l.objective)+'</span><small>'+l.phrases.length+' 个词句 · '+l.questions.length+' 道练习'+(state.completed.has(l.id)?' · 本次已练习':'')+'</small></span><span aria-hidden="true" class="lg-chevron">›</span></button>'}).join('')+'</div>';
+  }
+  function flashEntry(id){
+   return globalThis.CPALanguageVocab?'<section class="card lg-flash-entry"><div><span class="badge">间隔复习</span><h3>快速背词</h3><p class="muted small">单词 · 例句 · 联想记忆 · FSRS</p></div>'+action('flashcards','开始背词 ›','btn')+'</section>':'';
   }
   function jaHub(){
    return '<section class="lg-ja-hero card"><span class="badge red">从零开始</span><h2>第一步，从50音开始</h2><p>先认平假名，再认片假名。会读后用单词巩固；语法用短句理解，不必一开始背复杂规则。</p>'+action('chart','打开50音图 ›','btn full')+'<div class="lg-ja-tools">'+[
@@ -996,23 +1050,10 @@ SOFTWARE.
   const jaBack=(title,subtitle='')=>'<div class="lg-title">'+action('path','‹ 日语课程','linkbtn')+'<h1>'+esc(title)+'</h1><p class="muted">'+esc(subtitle)+'</p></div>';
   function audioButton(text,label='听读'){
    const i=state.audioTexts.push(String(text))-1;
-   return action('speak:'+i,'<span aria-hidden="true">◖))</span> '+esc(label),'btn ghost lg-audio','aria-label="'+esc(label+'：'+text)+'"');
+   return action('speak:'+i,'<span class="lg-sound-icon" aria-hidden="true"><i></i><i></i><i></i></span><span class="lg-audio-label">'+esc(label)+'</span>','btn ghost lg-audio','data-lg-audio-index="'+i+'" data-lg-audio-label="'+esc(label)+'" data-lg-audio-text="'+esc(text)+'" data-audio-phase="idle" aria-pressed="false" aria-label="'+esc(label+'：'+text)+'"');
   }
   function audioStatus(){
-   return '<p class="lg-audio-status muted small" data-lg-audio-status role="status">'+esc(state.audioMessage||'听读使用当前设备浏览器的日语本地语音；无可用语音时仍可看假名/罗马音学习。')+'</p>';
-  }
-  function speakJapanese(text){
-   const synth=typeof globalThis!=='undefined'?globalThis.speechSynthesis:null,U=typeof globalThis!=='undefined'?globalThis.SpeechSynthesisUtterance:null;
-   if(!synth||!U)return '此浏览器不支持本地朗读；请继续使用假名及罗马音提示。';
-   let voice;
-   try{voice=synth.getVoices().find(v=>v.localService===true&&/^ja(?:-|_|$)/i.test(v.lang||''))}catch{}
-   if(!voice)return '设备暂无可用的日语本地语音。可在系统语言/语音设置安装日语语音后重试；不会改用在线语音。';
-   try{
-    synth.cancel();
-    const u=new U(text);u.voice=voice;u.lang=voice.lang;u.rate=.78;
-    u.onerror=()=>{state.audioMessage='朗读失败；可先看读音提示，或检查系统日语语音设置。';const target=el.querySelector?.('[data-lg-audio-status]');if(target)target.textContent=state.audioMessage};
-    synth.speak(u);return '正在请求本地日语朗读。重复点击可重听。';
-   }catch{return '当前设备无法朗读；请继续使用假名及罗马音。'}
+   return '<p class="lg-audio-status muted small" data-lg-audio-status role="status">'+esc(state.audioMessage||'听读使用当前设备浏览器的'+(COURSES[state.lang]?.name||'本地')+'本地语音；无可用语音时仍可看文字与读音提示。')+'</p>';
   }
   function chart(){
    const tabs=[['basic','清音 46'],['voiced','浊/半浊 25'],['yoon','拗音 33'],['sounds','发音规则']];
@@ -1092,7 +1133,7 @@ SOFTWARE.
   function study(){
    const l=state.lesson,c=COURSES[state.lang],num=c.lessons.indexOf(l)+1;
    const language=state.lang;
-   return '<div class="lg-title">'+action('path','‹ '+esc(c.name)+'课程','linkbtn')+'<p class="muted small">第 '+num+' / '+c.lessons.length+' 节</p><h1>'+esc(l.title)+'</h1><p class="muted">'+esc(l.objective)+'</p></div><section class="lg-tip"><b>学习要点</b><p>'+esc(l.tip)+'</p></section><section class="lg-phrase-grid">'+l.phrases.map((p,i)=>'<article class="card lg-phrase"><span class="lg-idx">'+String(i+1).padStart(2,'0')+'</span><div><b lang="'+language+'">'+esc(p.text)+'</b>'+(p.reading?'<div class="lg-reading">'+esc(p.reading)+'</div>':'')+'<p>'+esc(p.meaning)+'</p>'+(p.note?'<small class="muted">'+esc(p.note)+'</small>':'')+(state.lang==='ja'?'<div class="lg-phrase-audio">'+audioButton(p.text)+'</div>':'')+'</div></article>').join('')+'</section>'+(state.lang==='ja'?audioStatus():'')+'<div class="lg-actions">'+action('start','开始本节练习（'+l.questions.length+'题）','btn full')+'</div>';
+   return '<div class="lg-title">'+action('path','‹ '+esc(c.name)+'课程','linkbtn')+'<p class="muted small">第 '+num+' / '+c.lessons.length+' 节</p><h1>'+esc(l.title)+'</h1><p class="muted">'+esc(l.objective)+'</p></div><section class="lg-tip"><b>学习要点</b><p>'+esc(l.tip)+'</p></section><section class="lg-phrase-grid">'+l.phrases.map((p,i)=>'<article class="card lg-phrase"><span class="lg-idx">'+String(i+1).padStart(2,'0')+'</span><div><b lang="'+language+'">'+esc(p.text)+'</b>'+(p.reading?'<div class="lg-reading">'+esc(p.reading)+'</div>':'')+'<p>'+esc(p.meaning)+'</p>'+(p.note?'<small class="muted">'+esc(p.note)+'</small>':'')+('<div class="lg-phrase-audio">'+audioButton(p.text)+'</div>')+'</div></article>').join('')+'</section>' +audioStatus()+'<div class="lg-actions">'+action('start','开始本节练习（'+l.questions.length+'题）','btn full')+'</div>';
   }
   function begin(items){
    state.run=items.slice();
@@ -1115,25 +1156,36 @@ SOFTWARE.
    return '<div class="lg-title">'+action('path','‹ '+esc(c.name)+'课程','linkbtn')+'<h1>本轮练习完成</h1><p class="muted">'+esc(state.lesson.title)+'</p></div><section class="card lg-result"><span class="lg-result-icon" aria-hidden="true">'+(wrong===0?'✓':'↻')+'</span><h2>'+Math.round(state.right/state.run.length*100)+'% 正确</h2><p>答对 '+state.right+' / '+state.run.length+' 题'+(wrong?' · 待巩固 '+wrong+' 题':' · 本轮全部答对')+'</p>'+(wrong?action('retry','重练本轮错题（'+wrong+'）','btn full'):'')+'<div class="lg-actions">'+(!state.drill&&i>=0&&i+1<items.length?action('lesson:'+c.lessons.indexOf(items[i+1]),'下一节：'+esc(items[i+1].title),'btn outline full'):'')+action(state.drill||'path',state.drill?'返回学习资料':'返回课程目录','btn ghost full')+'</div></section><p class="muted small">本轮成绩仅在当前页面会话显示，不写入 CPA 或 ACCA，也不同步到其他设备。</p>';
   }
   function render(){
+   if(state.screen==='flashcards'&&globalThis.CPALanguageVocab){
+    if(flashView){const playing=audio.snapshot();flashView.refresh?.();if(playing){const b=[...el.querySelectorAll('[data-lg-audio-text]')].find(x=>x.dataset.lgAudioText===playing.text);if(b)audio.rebind(b);else audio.stop()}return}
+    flashView=globalThis.CPALanguageVocab.mount(el,{lang:state.lang,onBack:()=>dispatch('path'),onNavigate:()=>audio.stop(),speak:(text,lang,button)=>audio.speak(text,lang,button)});
+    return;
+   }
+   if(flashView){audio.stop();flashView.destroy?.();flashView=null}
+   const playing=audio.snapshot();
+   const activeIndex=playing?state.audioIndex:-1;
    state.audioTexts=[];
    const html={catalog:overview,path,study,quiz,result,chart,vocab:()=>library('vocab'),phrases:()=>library('phrases'),grammar}[state.screen]();
    el.innerHTML='<div class="lg-page">'+html+'</div>';
-   el.querySelectorAll('[data-la]').forEach(button=>button.addEventListener('click',()=>dispatch(button.dataset.la)));
+   el.querySelectorAll('[data-la]').forEach(button=>button.addEventListener('click',()=>dispatch(button.dataset.la,button)));
+   if(playing&&activeIndex>=0&&state.audioTexts[activeIndex]===playing.text){const b=el.querySelector?.('[data-lg-audio-index="'+activeIndex+'"]');if(b)audio.rebind(b);else audio.stop()}else if(playing)audio.stop();
    const form=el.querySelector?.('[data-lg-search]');
    form?.addEventListener?.('submit',event=>{
-    event.preventDefault();
+    event.preventDefault();audio.stop();state.audioMessage='';
     const input=form.querySelector('input'),value=String(input.value||'').trim().slice(0,80);
     if(state.screen==='vocab')state.vocabQuery=value;else if(state.screen==='phrases')state.phraseQuery=value;
     render();
    });
   }
-  function dispatch(cmd){
+  function dispatch(cmd,button){
    const [act,key]=String(cmd).split(':');
+   if(act!=='speak'){audio.stop();state.audioMessage=''}
    if(act==='back'&&typeof opts.onBack==='function')return opts.onBack();
    if(act==='acca'&&typeof opts.onAcca==='function')return opts.onAcca();
    if(act==='catalog'){state.screen='catalog';state.lang=null;state.level=null}
    else if(act==='lang'&&COURSES[key]){state.lang=key;state.level=LEVELS[key][0].id;state.screen='path';state.drill=null;state.wrong=[]}
    else if(act==='level'&&state.lang&&LEVELS[state.lang].some(x=>x.id===key)){state.level=key;state.screen='path';state.drill=null;state.wrong=[]}
+   else if(act==='flashcards'&&state.lang&&globalThis.CPALanguageVocab){state.drill=null;state.screen='flashcards'}
    else if(act==='path'&&state.lang){state.drill=null;state.audioMessage='';state.screen='path'}
    else if(['chart','vocab','phrases','grammar'].includes(act)&&state.lang==='ja'){state.screen=act;state.drill=null;state.audioMessage=''}
    else if(act==='charttab'&&state.screen==='chart'&&['basic','voiced','yoon','sounds'].includes(key)){state.chartGroup=key;state.kanaSelected=null;state.audioMessage=''}
@@ -1149,7 +1201,7 @@ SOFTWARE.
    else if(act==='clearquery'&&['vocab','phrases'].includes(state.screen)){if(state.screen==='vocab')state.vocabQuery='';else state.phraseQuery=''}
    else if(act==='hide'&&['vocab','phrases'].includes(state.screen))state.hideMeaning=!state.hideMeaning;
    else if(act==='speak'&&/^\d+$/.test(key)&&state.audioTexts[+key]){
-    state.audioMessage=speakJapanese(state.audioTexts[+key]);const target=el.querySelector?.('[data-lg-audio-status]');if(target)target.textContent=state.audioMessage;return;
+    state.audioIndex=+key;audio.speak(state.audioTexts[+key],state.lang,button||el.querySelector?.('[data-lg-audio-index="'+key+'"]'));return;
    }
    else if(act==='drill'&&state.lang==='ja'){
     const origin=key==='kana'?'chart':key;
@@ -1176,7 +1228,7 @@ SOFTWARE.
   }
   render();
   // Exposed for deterministic tests only; the page has no persistent dependency on this state.
-  return {dispatch, refresh:render, snapshot:()=>({screen:state.screen,lang:state.lang,level:state.level,index:state.index,selected:state.selected,revealed:state.revealed,right:state.right,wrong:state.wrong.length,completed:[...state.completed]})};
+  return {dispatch, refresh:render, stopAudio:audio.stop, snapshot:()=>({screen:state.screen,lang:state.lang,level:state.level,index:state.index,selected:state.selected,revealed:state.revealed,right:state.right,wrong:state.wrong.length,completed:[...state.completed]})};
  }
- return {COURSES,LEVELS,languageName,languageCode,levelFor,allCounts,shuffle,mount,JA_KANA,JA_VOCAB,JA_GRAMMAR,JA_PHRASE_GROUPS,romanizeKana};
+ return {COURSES,LEVELS,createAudioPlayer,languageName,languageCode,levelFor,allCounts,shuffle,mount,JA_KANA,JA_VOCAB,JA_GRAMMAR,JA_PHRASE_GROUPS,romanizeKana};
 });

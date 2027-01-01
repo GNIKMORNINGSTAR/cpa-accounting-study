@@ -6,7 +6,7 @@
 (function(){
 'use strict';
 const state=document.getElementById('state'),apply=document.getElementById('apply'),retry=document.getElementById('retry');
-const required=25;
+const required=26;
 let reg=null,readyWorker=null,checking=false;
 function status(msg){state.textContent=msg;}
 function verified(item){return !!item&&item.ready===true&&Number(String(item.version).match(/-v(\d+)-/)?.[1]||0)>=required}

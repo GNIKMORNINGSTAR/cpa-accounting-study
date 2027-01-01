@@ -1,0 +1,44 @@
+/* Focused vocabulary recall screen; inherits app palette, dark mode and safe-area nav. */
+.lv-page{width:100%;max-width:720px;min-width:0;margin:0 auto;display:grid;gap:13px;padding-bottom:12px}
+.lv-page *{min-width:0}
+.lv-page h1,.lv-page h2,.lv-page p{margin:0;overflow-wrap:anywhere}
+.lv-heading h1{margin:7px 0 3px;line-height:1.35}
+.lv-round{display:flex;align-items:center;justify-content:space-between}
+.lv-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.lv-stats>div{border:1px solid var(--line);border-radius:15px;background:var(--surface);text-align:center;padding:11px 5px;display:grid;gap:3px}
+.lv-stats b{font-size:23px;color:var(--main);font-variant-numeric:tabular-nums;line-height:1.2}
+.lv-stats span{font-size:11px;color:var(--muted)}
+.lv-start,.lv-done{display:grid;gap:12px}
+.lv-filter{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.lv-filter button{min-height:44px;white-space:normal}
+.lv-about{font-size:13px;line-height:1.65}
+.lv-about summary{font-weight:700;cursor:pointer}
+.lv-about p{margin-top:8px}
+.lv-flash{padding:19px;display:grid;gap:9px}
+.lv-label{font-size:12px;font-weight:700;color:var(--main)}
+.lv-word{text-align:center;font-size:clamp(34px,7vw,48px);font-weight:800;line-height:1.3;overflow-wrap:anywhere}
+.lv-reading{text-align:center;font-size:16px;color:var(--muted);overflow-wrap:anywhere}
+.lv-speak{display:flex;justify-content:center;min-height:30px}
+.lv-hidden{text-align:center;display:grid;gap:11px;padding:11px 0 2px}
+.lv-reveal{border-top:1px solid var(--line);padding-top:13px;display:grid;gap:10px}
+.lv-reveal h2{font-size:23px;line-height:1.35}
+.lv-example,.lv-mnemonic{background:var(--surface2);padding:10px 12px;border:1px solid var(--line);border-radius:12px;display:grid;gap:4px;line-height:1.5}
+.lv-example-row{display:flex;align-items:center;gap:7px}
+.lv-example-row b{flex:1;overflow-wrap:anywhere;font-size:16px}
+.lv-example p,.lv-mnemonic p{font-size:14px;line-height:1.55}
+.lv-mnemonic small{font-size:11px;line-height:1.4}
+.lv-rate{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.lv-grade{display:grid;gap:2px;justify-items:center;align-content:center;min-height:58px;padding:7px 2px;border:1px solid var(--line);border-radius:13px;background:var(--surface);color:var(--ink)}
+.lv-grade b{font-size:15px;white-space:nowrap}.lv-grade small{font-size:11px;white-space:nowrap;color:var(--muted)}
+.lv-grade-1{background:var(--red-soft);color:var(--red);border-color:var(--red)}
+.lv-grade-7,.lv-grade-15{background:var(--soft);color:var(--main);border-color:var(--main)}
+.lv-grade:focus-visible,.lv-page button:focus-visible{outline:2px solid var(--main);outline-offset:2px}
+.lv-retry{display:grid;gap:6px}
+.lv-note,.lv-warning{text-align:center;font-size:12px}
+.lv-warning{padding:10px;border:1px solid var(--red);background:var(--red-soft);color:var(--ink);border-radius:11px}
+.lv-done{text-align:center}
+.lv-check{display:grid;place-items:center;margin:3px auto;background:var(--soft);color:var(--main);font-size:30px;font-weight:800;border-radius:50%;width:56px;height:56px}
+@media(max-width:440px){.lv-page{gap:9px}.lv-flash{padding:13px;gap:7px}.lv-reveal{gap:7px;padding-top:9px}.lv-word{font-size:34px}.lv-example,.lv-mnemonic{padding:8px 9px}.lv-rate{gap:4px}.lv-grade b{font-size:14px}.lv-grade small{font-size:10px}.lv-grade{min-height:52px}.lv-filter button{font-size:13px;padding:9px 5px}}
+/* Keep the four recall ratings reachable above the shared bottom navigation
+   even when a word has a longer example or mnemonic. */
+.lv-rate,.lv-retry{position:sticky;bottom:calc(54px + env(safe-area-inset-bottom,0px));z-index:6;background:var(--bg);border-radius:12px}

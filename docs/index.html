@@ -7,7 +7,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#7F1D2D">
-<meta name="study-build" content="v25">
+<meta name="study-build" content="v26">
 <meta name="description" content="学习空间：CPA《会计》今日队列、学习队列、复习队列、课程、错题本、记忆卡、知识点、笔记、ACCA">
 <style>
 :root{
@@ -266,9 +266,9 @@ pre.note{white-space:pre-wrap;overflow-wrap:anywhere;font-family:inherit;line-he
 #studyDock .qfoot .btn{min-height:44px}
 #view{padding-bottom:calc(110px + var(--study-controls-space,0px))}
 @media(max-width:480px){#studyDock{width:calc(100% - 16px);padding:6px 8px;border-radius:12px}#studyDock .rate button,#studyDock .cloze-rate button{border-radius:10px}}
-</style><link rel="stylesheet" href="annotate.css"><link rel="stylesheet" href="language-learning.css"><link rel="stylesheet" href="course-ui.css"><link rel="stylesheet" href="course-depth.css"><link rel="stylesheet" href="study-stats.css"><link rel="stylesheet" href="mobile-compact.css"><link rel="stylesheet" href="journal-entry.css"></head><body>
+</style><link rel="stylesheet" href="annotate.css"><link rel="stylesheet" href="language-learning.css"><link rel="stylesheet" href="language-vocab.css"><link rel="stylesheet" href="course-ui.css"><link rel="stylesheet" href="course-depth.css"><link rel="stylesheet" href="study-stats.css"><link rel="stylesheet" href="mobile-compact.css"><link rel="stylesheet" href="journal-entry.css"></head><body>
 <header class="topbar"><div class="topbar-in" id="topbar"></div></header>
-<div class="offline-banner" aria-live="polite"><div class="offline-line"><span class="offline-label" id="offline-label">正在检查离线包…</span><span class="muted small" style="font-size:10px">v25</span><button class="offline-action" id="offline-action" type="button">准备离线</button></div><div class="offline-help" id="offline-help" hidden><span id="offline-detail"></span></div></div>
+<div class="offline-banner" aria-live="polite"><div class="offline-line"><span class="offline-label" id="offline-label">正在检查离线包…</span><span class="muted small" style="font-size:10px">v26</span><button class="offline-action" id="offline-action" type="button">准备离线</button></div><div class="offline-help" id="offline-help" hidden><span id="offline-detail"></span></div></div>
 <div class="wrap" id="view"><div class="empty">加载题库中…</div></div>
 <div id="studyDock" role="region" aria-label="固定学习操作" hidden></div>
 <nav class="bottomnav" id="bottomNav"></nav>
@@ -292,6 +292,7 @@ pre.note{white-space:pre-wrap;overflow-wrap:anywhere;font-family:inherit;line-he
 <script src="followup-model.js"></script>
 <script src="followup-rank.js"></script>
 <script src="language-learning.js"></script>
+<script src="language-vocab.js"></script>
 <script src="course-lessons.js"></script>
 <script src="course-depth.js"></script>
 <script src="course-ui.js"></script>
@@ -1096,6 +1097,7 @@ function openJournal(chapter){
  if(chapter&&journalView){journalView.dispatch('catalog');journalView.dispatch('filter:chapter',String(chapter))}
 }
 let languageView=null;
+document.addEventListener('visibilitychange',()=>{if(document.hidden)languageView?.stopAudio?.()});
 function languageCode(){return window.CPALanguage?.languageCode(subject)||'ja'}
 function setLanguageLevel(id){if(exam!=='lang'||!window.CPALanguage?.LEVELS?.[languageCode()]?.some(l=>l.id===id))return;menuOpen=null;languageLevel=id;tab='course';render();window.scrollTo({top:0})}
 function renderLang(){
@@ -1143,7 +1145,7 @@ function renderMine(){
 }
 function renderLanguageStats(){
  const lang=languageSummary();
- $('#mineBody').innerHTML='<div class="card"><h2>语言学习 · 本次会话</h2><p class="muted">语言练习的完成进度仅本次页面会话可用；不会写入或混合CPA/ACCA账本。刷新会重置，不代表长期学习成绩。</p>'+lang.map(c=>'<div class="list-row"><div class="body"><b>'+esc(c.name)+'</b><p class="muted small">'+c.completed+'/'+c.lessons+' 节本次已练习</p></div><button class="btn ghost" onclick="tab=&quot;home&quot;;setExam(&quot;lang&quot;);setSubject(&quot;'+esc(c.name)+'&quot;)">进入课程</button></div>').join('')+'</div>';
+ $('#mineBody').innerHTML='<div class="card"><h2>语言学习 · 本次会话</h2><p class="muted">语言课程自测完成进度仅本次页面会话可用；不会写入或混合CPA/ACCA账本。快速背词的间隔复习记录另存在本设备，不计入此处。</p>'+lang.map(c=>'<div class="list-row"><div class="body"><b>'+esc(c.name)+'</b><p class="muted small">'+c.completed+'/'+c.lessons+' 节本次已练习</p></div><button class="btn ghost" onclick="tab=&quot;home&quot;;setExam(&quot;lang&quot;);setSubject(&quot;'+esc(c.name)+'&quot;)">进入课程</button></div>').join('')+'</div>';
 }
 function statsContent(){
  const groups=mineGroups();
@@ -1241,8 +1243,8 @@ function refreshStudyApp(){
 function renderSettings(){
  $('#mineBody').innerHTML=`
   <div class="card">
-   <h3>应用更新 <span class="muted small">v25</span></h3>
-   <p class="muted small">iPhone 主屏幕和电脑均可从这里检查、刷新到最新版。已保存的学习记录及已记住的同步配置不受影响；英日课程尚未保存的本次会话进度会在刷新后重置。</p>
+   <h3>应用更新 <span class="muted small">v26</span></h3>
+   <p class="muted small">iPhone 主屏幕和电脑均可从这里检查、刷新到最新版。已保存的学习记录及已记住的同步配置不受影响；语言课程本次会话进度会在刷新后重置；快速背词的本机复习记录保留。</p>
    <button class="btn" type="button" onclick="refreshStudyApp()">刷新／检查更新</button>
   </div>
   <div class="card" style="margin-top:16px">
@@ -1551,6 +1553,7 @@ function renderExtraSubject(){
 /* ============ router ============ */
 function render(){
  if(!D)return;
+ if(cur||exam!=='lang'||tab==='mine'||tab==='review')languageView?.stopAudio?.();
  clearStudyDock();
  renderTop();
  if(cur)return renderQ();

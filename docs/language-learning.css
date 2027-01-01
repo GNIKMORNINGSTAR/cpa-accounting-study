@@ -151,3 +151,18 @@
 .lg-levels .btn[aria-pressed="true"]{font-weight:700}
 .lg-lang.de .lg-language-icon{background:#302a42;color:#e8d7aa}
 @media(max-width:480px){.lg-levels{gap:4px}.lg-levels .btn{padding:7px 8px;font-size:.8rem}}
+
+/* Speaker state follows actual SpeechSynthesis events. Rounded equalizer bars,
+   stable button size, and explicit labels also work without animation. */
+.lg-audio{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;min-width:92px;transition:background-color .18s,border-color .18s,color .18s}
+.lg-sound-icon{display:inline-flex;align-items:center;justify-content:center;gap:2.5px;width:17px;height:17px;flex-shrink:0}
+.lg-sound-icon i{display:block;width:3px;height:6px;background:currentColor;border-radius:3px;transform-origin:center}
+.lg-sound-icon i:nth-child(2){height:13px}.lg-sound-icon i:nth-child(3){height:9px}
+.lg-audio[data-audio-phase="pending"],.lg-audio[data-audio-phase="paused"]{background:var(--surface2);border-color:var(--line);color:var(--ink)}
+.lg-audio.lg-playing{background:var(--soft);border-color:var(--main);color:var(--main);font-weight:700}
+.lg-playing .lg-sound-icon i{animation:lg-wave .68s ease-in-out alternate infinite}
+.lg-playing .lg-sound-icon i:nth-child(2){animation-delay:-.25s}.lg-playing .lg-sound-icon i:nth-child(3){animation-delay:-.45s}
+@keyframes lg-wave{from{transform:scaleY(.45)}to{transform:scaleY(1.35)}}
+@media(prefers-reduced-motion:reduce){.lg-audio{transition:none}.lg-playing .lg-sound-icon i{animation:none}}
+
+.lg-flash-entry{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0}.lg-flash-entry h3{margin:4px 0;font-size:19px}.lg-flash-entry p{margin:3px 0}.lg-flash-entry .btn{flex-shrink:0;min-height:44px}@media(max-width:330px){.lg-flash-entry{gap:7px}.lg-flash-entry .btn{padding:10px 8px}}
