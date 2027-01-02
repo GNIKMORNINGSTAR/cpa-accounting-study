@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#191919" media="(prefers-color-scheme: dark)">
-<meta name="study-build" content="v42">
+<meta name="study-build" content="v43">
 <meta name="description" content="学习空间：CPA《会计》今日队列、学习队列、复习队列、课程、错题本、记忆卡、知识点、笔记、ACCA">
 <style>
 :root{
@@ -267,9 +267,9 @@ pre.note{white-space:pre-wrap;overflow-wrap:anywhere;font-family:inherit;line-he
 #studyDock .qfoot .btn{min-height:44px}
 #view{padding-bottom:calc(110px + var(--study-controls-space,0px))}
 @media(max-width:480px){#studyDock{width:calc(100% - 16px);padding:6px 8px;border-radius:12px}#studyDock .rate button,#studyDock .cloze-rate button{border-radius:10px}}
-</style><link rel="stylesheet" href="annotate.css"><link rel="stylesheet" href="language-learning.css"><link rel="stylesheet" href="japan-atlas.css"><link rel="stylesheet" href="world-atlas.css"><link rel="stylesheet" href="language-vocab.css"><link rel="stylesheet" href="course-ui.css"><link rel="stylesheet" href="course-depth.css"><link rel="stylesheet" href="study-stats.css"><link rel="stylesheet" href="mobile-compact.css"><link rel="stylesheet" href="journal-entry.css"><link rel="stylesheet" href="study-design.css"><link rel="stylesheet" href="editorial-study.css"><link rel="stylesheet" href="focus.css"></head><body>
+</style><link rel="stylesheet" href="annotate.css"><link rel="stylesheet" href="language-learning.css"><link rel="stylesheet" href="japan-atlas.css"><link rel="stylesheet" href="world-atlas.css"><link rel="stylesheet" href="language-vocab.css"><link rel="stylesheet" href="course-ui.css"><link rel="stylesheet" href="course-depth.css"><link rel="stylesheet" href="study-stats.css"><link rel="stylesheet" href="mobile-compact.css"><link rel="stylesheet" href="journal-entry.css"><link rel="stylesheet" href="study-design.css"><link rel="stylesheet" href="editorial-study.css"><link rel="stylesheet" href="focus.css"><link rel="stylesheet" href="offline-tutor.css"></head><body>
 <header class="topbar"><div class="topbar-in" id="topbar"></div></header>
-<div class="offline-banner" aria-live="polite"><div class="offline-line"><span class="offline-label" id="offline-label">正在检查离线包…</span><span class="muted small" style="font-size:10px">v42</span><button class="offline-action" id="offline-action" type="button">准备离线</button></div><div class="offline-help" id="offline-help" hidden><span id="offline-detail"></span></div></div>
+<div class="offline-banner" aria-live="polite"><div class="offline-line"><span class="offline-label" id="offline-label">正在检查离线包…</span><span class="muted small" style="font-size:10px">v43</span><button class="offline-action" id="offline-action" type="button">准备离线</button></div><div class="offline-help" id="offline-help" hidden><span id="offline-detail"></span></div></div>
 <div class="wrap" id="view"><div class="empty">加载题库中…</div></div>
 <div id="studyDock" role="region" aria-label="固定学习操作" hidden></div>
 <nav class="bottomnav" id="bottomNav"></nav>
@@ -285,6 +285,8 @@ pre.note{white-space:pre-wrap;overflow-wrap:anywhere;font-family:inherit;line-he
 <script src="cpa-subjects.js"></script>
 <script src="cpa-subject-ui.js"></script><script src="cpa-workshop.js"></script>
 <script src="related-practice.js"></script>
+<script src="offline-tutor.js"></script>
+<script src="offline-tutor-ui.js"></script>
 <script src="tax-archive.js"></script>
 <script src="pages-sync.js"></script>
 <script src="question-bank.js"></script>
@@ -648,7 +650,7 @@ function renderCourse(){
   ${tile('高阶挑战',advancedQs().length+' 道 · 综合推导',"goCourse('advanced')",'进阶')}
   ${tile('题库总览','搜索与 Word 导出',"goCourse('questionBank')",'题库')}
   ${tile('知识点清单',D.knowledgePoints.length+' 个 · 快速定位',"goCourse('kp')",'考点')}
-  ${tile('进一步追问','理解原理与边界',"goCourse('followups')",'问答')}
+  <div class="hub-tile"><b>追问与答疑</b>${tutorEntry()}<button class="linkbtn" onclick="goCourse('followups')">浏览原有追问 ›</button></div>
  </div></section>
  <details class="card hub-fold"><summary><b>自定义刷题</b><small>章节、题型、难度、数量</small></summary>
   <div class="filters">
@@ -891,6 +893,7 @@ function updateMistakes(){
      <button class="btn outline" style="padding:9px 18px" onclick="masterWrong('${q.id}')">标记掌握</button>
     </div>
     ${studyLinks(q)}
+    ${exam==='cpa'&&window.CPAOfflineTutorUI?'<button class="linkbtn tutor-entry" data-tutor-key="question:'+esc(q.id)+'" onclick="openTutor(this,\'wrong\')">分步复盘 ›</button>':''}
     <div class="detail">
      <div class="answer-box">${esc(q.standardAnswer||'见解析')}</div>
      <div class="explain">${explainHTML(q.explanation)}</div>
@@ -1119,7 +1122,7 @@ function renderNotes(){
   <div class="lesson-tabs" aria-label="课程阅读层次">${layers.map(([k,n])=>`<button class="btn ${noteLayer===k?'':'ghost'}" aria-pressed="${noteLayer===k}" onclick="noteLayer='${k}';renderNotes()">${n}</button>`).join('')}</div>
   <input class="lesson-find" type="search" placeholder="搜考点、案例、讲义…" value="${esc(noteKw)}" oninput="noteKw=this.value;renderNotes();const el=document.querySelector('input[type=search]');el.focus();el.setSelectionRange(el.value.length,el.value.length)">
   <div class="row" style="margin-top:12px"><button class="btn outline" onclick="practiceLesson(${noteCh})">练本章题 · ${chapterQs(c.chapter).length} 道</button>${D.questions.some(q=>q.journalEntry&&q.chapter===c.chapter)?'<button class="btn ghost" onclick="openJournal('+(noteCh+1)+')">本章分录实战</button>':''}</div>
- </div>${searchHTML}${main}
+ </div>${tutorEntry(kp[lessonFocus]?'point:'+kp[lessonFocus].id:'')}${searchHTML}${main}
  <div class="card" style="margin:16px 0"><div class="row" style="justify-content:space-between">
   <button class="btn ghost" ${noteCh===0?'disabled':''} onclick="openLesson(${noteCh-1})">‹ 上一章</button>
   <span class="muted small">${noteCh+1} / ${D.notes.chapters.length}</span>
@@ -1334,7 +1337,7 @@ function refreshStudyApp(){
 function renderSettings(){
  $('#mineBody').innerHTML=`
   <div class="card">
-   <h3>应用更新 <span class="muted small">v42</span></h3>
+   <h3>应用更新 <span class="muted small">v43</span></h3>
    <p class="muted small">iPhone 主屏幕和电脑均可从这里检查、刷新到最新版。已保存的学习记录及已记住的同步配置不受影响；语言课程本次会话进度会在刷新后重置；快速背词的本机复习记录保留。</p>
    <button class="btn" type="button" onclick="refreshStudyApp()">刷新／检查更新</button>
   </div>
@@ -1400,6 +1403,124 @@ function resumeDraft(){
  queue=mapped;qi=Math.min(draft.qi,queue.length-1);mode=draft.mode;
  sessionRight=draft.sessionRight||0;sessionDone=draft.sessionDone||0;cur=queue[qi];sel=new Set(draft.sel||[]);revealed=!!draft.revealed;recorded=!!draft.recorded;render();
 }
+/* ============ offline tutor ============ */
+const tutorIndexes=new Map();
+function tutorIndex(){
+ const scope=studyScope();
+ if(!tutorIndexes.has(scope)){
+  const extra=extraData();
+  const cases=scope==='cpa-accounting'?(window.CPACourseLessons||{}):{};
+  tutorIndexes.set(scope,window.CPAOfflineTutor.createIndex({
+   scope,points:scopeKnowledge(),questions:scopeQs(),cards:allCards(),
+   lessons:extra?.lessons||Object.values(cases).flatMap(c=>c.lectures||[]),
+   notes:extra?[]:D.notes?.chapters,
+   cases,depth:window.CPACourseDepth?.get,
+   followups:extra?[]:window.CPAFollowupCards?.cards
+  }));
+ }
+ return tutorIndexes.get(scope);
+}
+function tutorEntry(key=''){
+ if(exam!=='cpa'||!window.CPAOfflineTutorUI)return '';
+ return '<button class="linkbtn tutor-entry" onclick="openTutor(this)" data-tutor-key="'+esc(key)+'">离线学习导师 ›</button>';
+}
+function tutorProgress(){
+ return {questions:scopeQs(),cards:allCards(),done:store.done,memory:store.cards,wrong:store.wrong,today:today()};
+}
+function tutorFollowups(query){
+ const rank=window.CPACuratedFollowups,bundle=window.CPAFollowupCards;
+ if(studyScope()!=='cpa-accounting'||!rank||!bundle)return [];
+ const hits=[...new Set(bundle.cards.map(c=>c.chapterNo))]
+  .flatMap(chapterNo=>rank.answers(bundle,scopeQs(),{chapterNo,query},2));
+ return hits.sort((a,b)=>b.relevance.score-a.relevance.score).map(c=>c.id);
+}
+function tutorContext(scope,mode,initial){
+ function sourceLabel(item){
+  return {lesson:'打开原讲义',point:'打开考点讲义',note:'打开开源讲义',card:'打开原卡片',followup:'打开关联考点',question:mode==='search'?'练习原题':'打开考点讲义'}[item.kind];
+ }
+ function source(item){
+  if(studyScope()!==scope)return;
+  const {kind,id}=item.target;
+  if(kind==='question')return mode==='search'?practiceRelated(id):openStudyLink(id,'course');
+  if(kind==='lesson'&&extraData()?.lessons.some(l=>l.id===id))return goCourse('lesson:'+id);
+  if(kind==='lesson'&&scope==='cpa-accounting'){
+   const question=scopeQs().find(q=>q.lessonId===id);
+   const point=scopeKnowledge().find(p=>p.id===question?.kpId||p.id===item.kpIds[0]);
+   const chapter=D.notes.chapters.findIndex(c=>c.chapter===point?.chapter);
+   if(chapter>=0){openLesson(chapter);jumpLessonSection(point.id)}
+   return;
+  }
+  if(kind==='card'){
+   const card=allCards().find(c=>c.key===id);
+   if(!card)return;
+   cardCatalog=false;cardList=[card];cardIdx=0;cardFlipped=false;clozeCardDraft=null;
+   return goReview('cards');
+  }
+  const point=scopeKnowledge().find(p=>p.id===id);
+  if(!point)return;
+  const bank=extraData();
+  if(bank){
+   const lesson=bank.lessons.find(l=>l.concepts.some(c=>c.id===id));
+   return goCourse(lesson?'lesson:'+lesson.id:'concept:'+id);
+  }
+  const chapter=D.notes.chapters.findIndex(c=>c.chapter===point.chapter);
+  if(chapter<0)return;
+  openLesson(chapter);
+  if(kind==='note'){noteLayer='basic';renderNotes()}
+  else jumpLessonSection(point.id);
+ }
+ function guide(item){
+  const qs=scopeQs(),q=item.kind==='question'?qs.find(x=>x.id===item.id):null;
+  const priority=x=>Object.hasOwn(store.wrong,x.id)?0:Object.hasOwn(store.done,x.id)?2:1;
+  const related=q&&mode!=='search'
+   ? (mode==='answer'&&!canInsertRelated(q)?[]:relatedPlan(q,mode==='answer'?queue.slice(0,qi).map(x=>x.id):[]).items)
+   : qs.filter(x=>item.kpIds.includes(x.kpId)).sort((a,b)=>priority(a)-priority(b))
+    .slice(0,3).map(x=>({q:x,reason:'同考点'}));
+  return {
+   prompt:q?window.CPAOfflineTutor.hint(q.id):'',
+   related:related.map(({q,reason})=>({id:q.id,stem:q.stem,reason}))
+  };
+ }
+ function practice(item,related,close){
+  if(studyScope()!==scope)return;
+  if(mode==='answer'){if(cur?.id===item.id)insertRelatedPractice();return}
+  if(store.draft){toast('已有未完成题组，请先继续原题组');return}
+  close?.();
+  if(mode==='wrong')return startWrongRelated(item.id);
+  const qs=related.map(doc=>scopeQs().find(q=>q.id===doc.id));
+  if(qs.length&&qs.every(Boolean))startQueue(qs,'导师 · 同考点练习');
+ }
+ return {
+  initial,scope,subject,onlyGuide:mode==='wrong',
+  noteCredit:D.notes.source+' · '+D.notes.license,
+  progress:tutorProgress,guide,sourceLabel,source,practice,
+  practiceLabel:mode==='answer'?'进入原有辨析练习':mode==='wrong'?'开始错题关联辨析':'练习同考点题',
+  search:query=>window.CPAOfflineTutor.search(tutorIndex(),scope,query,{
+   reuseFollowups:query.trim()?tutorFollowups(query):[]
+  })
+ };
+}
+function openTutor(button,mode='search'){
+ if(exam!=='cpa'||cur||!window.CPAOfflineTutorUI)return;
+ const item=tutorIndex().get(button.dataset.tutorKey);
+ if(mode==='wrong'){
+  if(!item||!wrongList().some(q=>q.id===item.id))return;
+ }
+ window.CPAOfflineTutorUI.open(tutorContext(studyScope(),mode,item),button);
+}
+function showTutorAnalysis(button){
+ if(exam!=='cpa'||!cur||!revealed||!window.CPAOfflineTutorUI)return;
+ const host=button.nextElementSibling;
+ if(host.hasChildNodes()){
+  host.replaceChildren();button.setAttribute('aria-expanded','false');
+  return;
+ }
+ const item=tutorIndex().get('question:'+cur.id);
+ if(!item)return;
+ button.setAttribute('aria-expanded','true');
+ window.CPAOfflineTutorUI.guide(host,item,tutorContext(studyScope(),'answer',item));
+}
+
 function explainHTML(text){
  if(!text)return'<p class="muted">暂无解析。</p>';
  return text.split('\n').map(line=>{
@@ -1602,6 +1723,7 @@ function renderQ(){
     else if(sel.has(i))cls='sel';
     return `<button class="opt ${cls}" onclick="pick(${i})"><span class="letter">${'ABCDEFGH'[i]}</span><span>${paText(o,'option',i)}</span></button>`}).join('')}
   ${!opts.length&&!revealed?'<p class="muted">先独立写出作答要点或计算过程，再提交看标准答案自评。</p>':''}
+  ${!revealed&&exam==='cpa'&&window.CPAOfflineTutor?.hint(q.id)?'<details class="tutor-inline"><summary>先看提示</summary><p>'+esc(window.CPAOfflineTutor.hint(q.id))+'</p></details>':''}
   </section>
   ${revealed?`
    <section class="pa-analysis" tabindex="0" aria-label="答案与解析">${opts.length?`<div class="verdict ${isCorrect()?'ok':'bad'}">${isCorrect()?'✓ 回答正确':answerFeedback(q,isAcca)}</div>`:''}
@@ -1609,6 +1731,7 @@ function renderQ(){
    <div class="solution-title"><h3>标准答案</h3><button class="linkbtn" onclick="showSolution(this)">跳至解析 ↓</button></div>
    <div class="answer-box">${esc(q.standardAnswer||'（见解析）')}</div>
    ${studyLinks(q)}
+   ${exam==='cpa'&&window.CPAOfflineTutorUI?'<button class="linkbtn tutor-guide-toggle" aria-expanded="false" aria-controls="tutor-quiz-guide" onclick="showTutorAnalysis(this)">跟着导师分步看</button><div class="tutor-guide-host" id="tutor-quiz-guide"></div>':''}
    ${relatedPracticeHTML(q)}
    ${pa?pa.heading(paNotes,'renderQ'):''}
    <h3 class="solution-text" tabindex="-1">完整解析</h3><div class="explain">${explainHTML(q.explanation)}</div>${q.policySource?'<p><a href="'+esc(q.policySource)+'" target="_blank" rel="noopener noreferrer">官方法规原文</a></p>':''}${(q.sourceLinks||[]).map(r=>'<p class="muted small"><a href="'+esc(r.url)+'" target="_blank" rel="noopener noreferrer">'+esc(r.title)+'</a></p>').join('')}${followupHTML(q)}</section>`:''}</div>
@@ -1720,6 +1843,11 @@ function renderExtraSubject(){
  if(tab==='course'&&courseSub==='archive'&&isTax())return renderTax();
  if(tab==='course'&&courseSub==='questionBank')return window.CPAQuestionBank.mount($('#view'),{title:'CPA《'+subject+'》',questions:b.questions,chapters:b.chapters},{exam:'cpa',onBack:()=>goCourse(null),onNotice:toast,progress:store.done,onPractice:practiceBank});
  CPAExtraUI.mount($('#view'),{bank:b,subject,courseSub,store},{open:goCourse,practice:(qs,m)=>{if(store.draft){toast('已有未完成题组，请先继续原题组，避免覆盖断点');return}startQueue(qs,m)},cards:ch=>{cardChapter=ch||'';cardList=[];cardIdx=0;cardFlipped=false;goReview('cards')},review:()=>goReview('queue'),resume:resumeDraft});
+ if(tab==='course'&&(!courseSub||courseSub.startsWith('lesson:'))){
+  const anchor=$('#view h1');
+  const id=courseSub?.startsWith('lesson:')?courseSub:'';
+  anchor?.insertAdjacentHTML?.('afterend',tutorEntry(id));
+ }
 }
 function renderWorkshop(){
  window.CPAWorkshop.mount($('#view'),subject,unit=>{

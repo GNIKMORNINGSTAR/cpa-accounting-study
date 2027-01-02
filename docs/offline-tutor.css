@@ -1,0 +1,53 @@
+.offline-tutor {
+ color:var(--ink);
+ background:var(--bg);
+ border:0;
+ border-radius:22px;
+ width:min(700px,calc(100% - 24px));
+ max-width:none;
+ max-height:calc(100dvh - 30px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+ padding:0;
+ overflow:auto;
+ overscroll-behavior:contain;
+}
+.offline-tutor::backdrop {background:rgb(0 0 0 / 48%)}
+.tutor-top {
+ position:sticky;
+ top:0;
+ z-index:1;
+ background:var(--bg);
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:12px;
+ padding:10px clamp(14px,4vw,26px);
+}
+.tutor-top h2 {font-size:20px;margin:0}
+.tutor-body {padding:4px clamp(14px,4vw,26px) 22px}
+.tutor-body h3,.tutor-step h4 {margin:6px 0;font-size:16px}
+.tutor-body p,.tutor-step p {white-space:pre-line;overflow-wrap:anywhere;line-height:1.65;margin:6px 0 12px}
+.tutor-body h3 {overflow-wrap:anywhere}
+.tutor-meta,.tutor-evidence {color:var(--muted);font-size:13px}
+.tutor-form {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-block:5px 12px}
+.tutor-form input {width:100%;min-width:0;min-height:44px;font-size:16px}
+.tutor-top button,.tutor-source,.tutor-sample,.tutor-guide-toggle {min-height:44px}
+.tutor-samples {display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.tutor-sample,.tutor-source {
+ border:0;
+ border-radius:24px;
+ color:var(--ink);
+ background:var(--surface2);
+ text-align:left;
+ padding:8px 13px;
+ font:inherit;
+ cursor:pointer;
+}
+.tutor-sample {font-size:13px}
+.tutor-source {font-size:14px;margin:4px 8px 4px 0}
+.tutor-result,.tutor-step {background:var(--surface);border-radius:14px;padding:12px 14px;margin:8px 0}
+.tutor-results:empty,.tutor-guide-host:empty {display:none}
+.tutor-guide-host {padding:8px 0}
+.tutor-entry {margin:5px 0}
+.tutor-entry:focus-visible,.offline-tutor button:focus-visible,.tutor-guide-host button:focus-visible {outline:2px solid currentColor;outline-offset:2px}
+.tutor-inline summary {cursor:pointer;min-height:44px;align-content:center}
+.tutor-inline p {overflow-wrap:anywhere}
