@@ -958,13 +958,14 @@ function renderCards(){
  if(card&&window.requestAnimationFrame)window.requestAnimationFrame(()=>{
   if(!card.isConnected)return;
   const target=card.querySelector('.card-back')||card.querySelector('.card-front');
-  const top=$('.topbar').getBoundingClientRect().bottom+12;
-  const bottom=$('#studyDock').getBoundingClientRect().top-12;
+  const pane=$('#view'),bounds=pane.getBoundingClientRect();
+  const top=bounds.top+12;
+  const bottom=Math.min(bounds.bottom,$('#studyDock').getBoundingClientRect().top)-12;
   const rect=target.getBoundingClientRect();
   const start=card.getBoundingClientRect().top;
   if(start>=top&&rect.bottom<=bottom)return;
   const offset=rect.bottom-start<=bottom-top?start:rect.top;
-  window.scrollBy({top:offset-top,behavior:'instant'});
+  pane.scrollBy({top:offset-top,behavior:'instant'});
  });
 }
 function rateCard(id,days){
@@ -1532,9 +1533,12 @@ function studyTargets(q){
   return unit?.example===q.id?{unit,card:unit.cards[0]}:{};
  }
  const extra=extraData();
- const lesson=extra?.lessons.find(l=>l.id===q.lessonId||l.concepts.some(c=>c.id===q.kpId));
+ // A supplemental lesson can share a point with a much older course.
+ const lesson=extra?.lessons.find(l=>l.id===q.lessonId)||extra?.lessons.find(l=>l.concepts.some(c=>c.id===q.kpId));
  const point=scopeKnowledge().find(k=>k.id===q.kpId);
- const card=point&&allCards().find(c=>c.kpId===point.id);
+ const pack=window.CPABatches?.find(b=>b.questions.some(item=>item.id===q.id));
+ const cards=point?allCards().filter(c=>c.kpId===point.id):[];
+ const card=cards.find(c=>pack?.cards.some(item=>item.key===c.key))||cards[0];
  return {lesson,point,card};
 }
 function studyLinks(q){

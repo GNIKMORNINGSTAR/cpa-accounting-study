@@ -10,7 +10,7 @@ isolated('docs',async({url,page})=>{
    const box=await p.locator(which).evaluate(async el=>{
     await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
     const {top,bottom}=el.getBoundingClientRect();
-    const first=document.querySelector('.topbar').getBoundingClientRect().bottom;
+    const first=document.querySelector('#view').getBoundingClientRect().top;
     const last=document.querySelector('#studyDock').getBoundingClientRect().top;
     return {top,bottom,first,last};
    });
@@ -20,7 +20,8 @@ isolated('docs',async({url,page})=>{
   const front=p.locator('.card-front'),first=await front.innerText();
   await p.locator('[onclick*="revealStudyCard"]').click();
   await visible('.card-back');
-  await p.evaluate(()=>window.scrollTo(0,document.body.scrollHeight));
+  await p.locator('#view').evaluate(el=>el.scrollTop=el.scrollHeight);
+  if(width===320)assert(await p.locator('#view').evaluate(el=>el.scrollTop>0));
   await p.locator('#studyDock .rate button').nth(2).click();
   assert.notEqual(await front.innerText(),first);
   await visible('.card-front');
