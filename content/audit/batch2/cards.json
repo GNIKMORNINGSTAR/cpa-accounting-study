@@ -1,0 +1,170 @@
+[
+  {
+    "key": "cpa-audit-card-dot2-direction-01",
+    "kpId": "aud-kp03-2",
+    "topic": "第3章 审计证据",
+    "cardType": "compare",
+    "front": "发生与完整性的检查方向分别是什么？",
+    "back": "发生：已记录事项→原始业务证据；完整性：应记录业务证据→账簿。",
+    "detail": [
+      "两种方向是通常有效的设计，不代替总体完整性及证据可靠性评价。",
+      "结合案例理解，不机械记程序名称",
+      "相关练习可由原考点关联",
+      "https://www.cicpa.org.cn/ztzl1/Professional_standards/xxzztx/zyzz/sjzz/index_1.html"
+    ]
+  },
+  {
+    "key": "cpa-audit-card-dot2-direction-02",
+    "kpId": "aud-kp03-2",
+    "topic": "第3章 审计证据",
+    "cardType": "cloze",
+    "front": "测试遗漏收入通常从【___】追查至【___】。",
+    "back": "业务原始记录；销售账簿",
+    "detail": [
+      "不要从账簿中试图找到账簿本身不存在的交易。",
+      "结合案例理解，不机械记程序名称",
+      "相关练习可由原考点关联",
+      "https://www.cicpa.org.cn/ztzl1/Professional_standards/xxzztx/zyzz/sjzz/index_1.html"
+    ]
+  },
+  {
+    "key": "cpa-audit-card-dot2-direction-03",
+    "kpId": "aud-kp03-2",
+    "topic": "第3章 审计证据",
+    "cardType": "case",
+    "front": "年末已开票但交付在次年，合同规定交付转移控制。当前风险？",
+    "back": "收入可能提前确认，重点评估截止与发生，结合合同和实际交付证据。",
+    "detail": [
+      "发票不是控制转移的充分证据。",
+      "结合案例理解，不机械记程序名称",
+      "相关练习可由原考点关联",
+      "https://www.cicpa.org.cn/ztzl1/Professional_standards/xxzztx/zyzz/sjzz/index_1.html"
+    ]
+  },
+  {
+    "key": "cpa-audit-card-dot2-evidence-01",
+    "kpId": "aud-kp03-1",
+    "topic": "第3章 审计证据",
+    "cardType": "cloze",
+    "front": "审计证据的数量衡量【___】，质量衡量【___】。",
+    "back": "充分性；适当性",
+    "detail": [
+      "质量还包含相关性和可靠性。",
+      "结合案例理解，不机械记程序名称",
+      "相关练习可由原考点关联",
+      "https://www.cicpa.org.cn/ztzl1/Professional_standards/xxzztx/zyzz/sjzz/index_1.html"
+    ]
+  },
+  {
+    "key": "cpa-audit-card-dot2-evidence-02",
+    "kpId": "aud-kp03-1",
+    "topic": "第3章 审计证据",
+    "cardType": "compare",
+    "front": "监盘与权属核查为何不是一回事？",
+    "back": "监盘通常支持存在与状况；权属需合同、采购及寄售资料等证据。",
+    "detail": [
+      "同一项程序对不同认定的证明力不同。",
+      "结合案例理解，不机械记程序名称",
+      "相关练习可由原考点关联",
+      "https://www.cicpa.org.cn/ztzl1/Professional_standards/xxzztx/zyzz/sjzz/index_1.html"
+    ]
+  },
+  {
+    "key": "cpa-audit-card-dot2-evidence-03",
+    "kpId": "aud-kp03-1",
+    "topic": "第3章 审计证据",
+    "cardType": "case",
+    "front": "外部回函与账簿发生冲突，应直接以哪一方为准？",
+    "back": "不能简单选一方，核实回函来源、追查差额、追加程序并评价影响。",
+    "detail": [
+      "可靠性判断受具体环境影响。",
+      "结合案例理解，不机械记程序名称",
+      "相关练习可由原考点关联",
+      "https://www.cicpa.org.cn/ztzl1/Professional_standards/xxzztx/zyzz/sjzz/index_1.html"
+    ]
+  },
+  {
+    "key": "cpa-audit-card-dot2-control-01",
+    "kpId": "aud-kp08-3",
+    "topic": "第8章 风险应对",
+    "cardType": "compare",
+    "front": "设计、执行、运行有效性有什么区别？",
+    "back": "能否达到控制目的；是否被实际使用；相关期间是否一贯有效运行。",
+    "detail": [
+      "三个层次分别需要证据。",
+      "结合案例理解，不机械记程序名称",
+      "相关练习可由原考点关联",
+      "https://www.cicpa.org.cn/ztzl1/Professional_standards/xxzztx/zyzz/sjzz/index_1.html"
+    ]
+  },
+  {
+    "key": "cpa-audit-card-dot2-control-02",
+    "kpId": "aud-kp08-3",
+    "topic": "第8章 风险应对",
+    "cardType": "cloze",
+    "front": "仅靠【___】通常不足以证明控制运行有效，应与检查、观察或重新执行等结合。",
+    "back": "询问",
+    "detail": [
+      "询问有价值，但不能机械替代其他程序。",
+      "结合案例理解，不机械记程序名称",
+      "相关练习可由原考点关联",
+      "https://www.cicpa.org.cn/ztzl1/Professional_standards/xxzztx/zyzz/sjzz/index_1.html"
+    ]
+  },
+  {
+    "key": "cpa-audit-card-dot2-control-03",
+    "kpId": "aud-kp08-3",
+    "topic": "第8章 风险应对",
+    "cardType": "case",
+    "front": "抽样发现控制漏签，老板解释说偶然发生。如何处理？",
+    "back": "调查偏差原因、范围和频率，重新评估信赖程度，必要时追加测试及实质性程序。",
+    "detail": [
+      "不能仅凭解释认定有效，也不能机械推断全部无效。",
+      "结合案例理解，不机械记程序名称",
+      "相关练习可由原考点关联",
+      "https://www.cicpa.org.cn/ztzl1/Professional_standards/xxzztx/zyzz/sjzz/index_1.html"
+    ]
+  },
+  {
+    "key": "cpa-audit-card-dot2-risk-01",
+    "kpId": "aud-kp07-3",
+    "topic": "第7章 风险评估",
+    "cardType": "cloze",
+    "front": "不考虑相关控制时，认定易发生重大错报的可能性属于【___】。",
+    "back": "固有风险",
+    "detail": [
+      "还需考虑错报可能造成的严重程度。",
+      "结合案例理解，不机械记程序名称",
+      "相关练习可由原考点关联",
+      "https://www.cicpa.org.cn/ztzl1/Professional_standards/xxzztx/zyzz/sjzz/index_1.html"
+    ]
+  },
+  {
+    "key": "cpa-audit-card-dot2-risk-02",
+    "kpId": "aud-kp07-3",
+    "topic": "第7章 风险评估",
+    "cardType": "compare",
+    "front": "重大错报风险与已经查明的重大错报有什么区别？",
+    "back": "前者是审计前可能性和程度的评估；后者是取得证据后识别出的错报。",
+    "detail": [
+      "风险可以动态修正，不是对管理层的先验定罪。",
+      "结合案例理解，不机械记程序名称",
+      "相关练习可由原考点关联",
+      "https://www.cicpa.org.cn/ztzl1/Professional_standards/xxzztx/zyzz/sjzz/index_1.html"
+    ]
+  },
+  {
+    "key": "cpa-audit-card-dot2-risk-03",
+    "kpId": "aud-kp07-3",
+    "topic": "第7章 风险评估",
+    "cardType": "case",
+    "front": "看到系统有自动校验规则但不测试运行，能据此降低重大错报风险评估吗？",
+    "back": "不能仅凭设计或未经测试的控制运行作降低依据。",
+    "detail": [
+      "若必须信赖控制或单靠实质性程序不足，应实施控制测试。",
+      "结合案例理解，不机械记程序名称",
+      "相关练习可由原考点关联",
+      "https://www.cicpa.org.cn/ztzl1/Professional_standards/xxzztx/zyzz/sjzz/index_1.html"
+    ]
+  }
+]

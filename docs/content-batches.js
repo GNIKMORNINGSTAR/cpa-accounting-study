@@ -1106,5 +1106,651 @@ globalThis.CPABatches = [
       }
     ],
     "cards": []
+  },
+  {
+    "subject": "audit",
+    "batch": 2,
+    "origin": "efee3b7656d6cc5adfd63fbeda0e25fe3aa002b8",
+    "chapters": [
+      "第3章 审计证据",
+      "第8章 风险应对",
+      "第7章 风险评估"
+    ],
+    "sources": [
+      "中注协现行审计准则索引 https://www.cicpa.org.cn/ztzl1/Professional_standards/xxzztx/zyzz/sjzz/index_1.html",
+      "财政部修订通知 https://www.cicpa.org.cn/xxfb/tzgg/202301/t20230103_63902.html",
+      "Dot原创商铺、批发与储值业务案例；不摘录商业题库"
+    ],
+    "lessons": [
+      {
+        "id": "cpa-audit-lesson-dot2-direction",
+        "chapter": "第3章 审计证据",
+        "title": "发生、完整性与截止：由错报方向倒推程序",
+        "body": "【先判断报表可能错在哪里】发生关注已经记录的交易是否真的发生；完整性关注应当记录的交易是否遗漏；截止关注已记录的交易是否归入正确期间。程序方向必须与风险相匹配。账簿→原始凭证通常更适合测试已记录事项的发生；从独立、完整的业务凭证→账簿更适合测试遗漏；核对报告期前后交易的控制转移和入账日期则针对截止。方向本身不是万能保证：凭证总体不完整、证据不可靠或收入确认条件未满足，都可能破坏结论。\n\n【原创综合案例】某烘焙商铺12月31日关账。订单甲12月29日交付60盒，次年1月2日才开票且入账；订单乙12月30日入账5000元，但截至年末未发货，合同规定交付时控制转移；订单丙12月31日交付且当日入账，但次年1月退货。甲需评估当年收入是否漏记及截止；乙应重点调查提前确认和当年发生/截止；丙不能只因期后退货就认定原销售虚假，还要看退货原因、合同及年末已存在的条件。\n\n【判断表】\n账簿上的收入不真实 → 从收入明细追查合同、交付和客户证据。\n实际交付没有收入记录 → 从连续编号发运记录查到账簿，验证凭证总体的完整性。\n年前年后归错期 → 双向选取报告日前后业务，比较控制转移条件和入账日期。\n\n【常见误区】不能把“发生”与资产的“存在”任意混用；不能认为发票日期天然等于收入确认日期；不能用期后收款单独证明本期全部收入正确。\n\n【自检】对于同一张送货单，出库日与客户验收日不一致，哪一天确认收入？先读合同和控制转移事实，再判断，不是选一个固定日期。",
+        "keyPoints": [
+          "先找错报方向，再选择总体和抽样方向。",
+          "发生与完整性方向相反，但证据仍须可靠。",
+          "截止依据适用确认条件，而非单看发票日。"
+        ],
+        "concepts": [
+          {
+            "id": "aud-kp03-2",
+            "name": "发生、完整性与截止：由错报方向倒推程序",
+            "body": "【先判断报表可能错在哪里】发生关注已经记录的交易是否真的发生；完整性关注应当记录的交易是否遗漏；截止关注已记录的交易是否归入正确期间。程序方向必须与风险相匹配。账簿→原始凭证通常更适合测试已记录事项的发生；从独立、完整的业务凭证→账簿更适合测试遗漏；核对报告期前后交易的控制转移和入账日期则针对截止。方向本身不是万能保证：凭证总体不完整、证据不可靠或收入确认条件未满足，都可能破坏结论。"
+          }
+        ],
+        "references": [
+          [
+            "中注协现行审计准则索引",
+            "https://www.cicpa.org.cn/ztzl1/Professional_standards/xxzztx/zyzz/sjzz/index_1.html",
+            "按2022年修订后的现行准则体系学习；2027考试以届时大纲为准"
+          ],
+          [
+            "财政部2022年修订审计准则通知（中注协转载）",
+            "https://www.cicpa.org.cn/xxfb/tzgg/202301/t20230103_63902.html",
+            "修订历史与施行说明"
+          ]
+        ],
+        "followups": [
+          "为什么从账簿抽样容易漏掉未入账交易？",
+          "期后退货为什么不能直接证明年底收入虚假？"
+        ],
+        "muse": true
+      },
+      {
+        "id": "cpa-audit-lesson-dot2-evidence",
+        "chapter": "第3章 审计证据",
+        "title": "证据冲突：数量不等于质量",
+        "body": "【核心】审计证据的充分性涉及数量，适当性涉及质量（相关性和可靠性）。证据的可靠性受来源、性质及具体情况影响。外部来源、直接获取、原件等通常更可靠，但不能据此形成绝对排序。与被测试认定不相关的材料，数量再多也补不上缺口。\n\n【案例】某食品批发商应收款余额80万元，客户直接回复只确认65万元；财务经理提供内部对账单80万元，另附15万元次年银行流水。审计师首先核对客户回复身份和获取过程，再分析15万元差额究竟是收货争议、在途款、跨期还是其他原因。期后收款可提供有用佐证，但仍需对应具体发票、期末余额及款项性质。不能直接把差额当错报，也不能直接接受内部解释。\n\n【处理次序】识别矛盾→核对证据来源和相关认定→追加独立证据→分析对其他款项及风险评估的影响→记录仍未解决的事项及结论。\n\n【迁移】存货实物在仓库可能支持存在，但不当然证明所有权和计价；银行收款证明资金流入，但不必然证明收款对应本期销售。",
+        "keyPoints": [
+          "证据的适当性包含相关性、可靠性。",
+          "矛盾证据需追加或修改程序。",
+          "期后收款必须落实到具体余额及性质。"
+        ],
+        "concepts": [
+          {
+            "id": "aud-kp03-1",
+            "name": "证据冲突：数量不等于质量",
+            "body": "【核心】审计证据的充分性涉及数量，适当性涉及质量（相关性和可靠性）。证据的可靠性受来源、性质及具体情况影响。外部来源、直接获取、原件等通常更可靠，但不能据此形成绝对排序。与被测试认定不相关的材料，数量再多也补不上缺口。"
+          }
+        ],
+        "references": [
+          [
+            "中注协现行审计准则索引",
+            "https://www.cicpa.org.cn/ztzl1/Professional_standards/xxzztx/zyzz/sjzz/index_1.html",
+            "按2022年修订后的现行准则体系学习；2027考试以届时大纲为准"
+          ],
+          [
+            "财政部2022年修订审计准则通知（中注协转载）",
+            "https://www.cicpa.org.cn/xxfb/tzgg/202301/t20230103_63902.html",
+            "修订历史与施行说明"
+          ]
+        ],
+        "followups": [
+          "外部证据一定比内部证据可靠吗？",
+          "为什么扩大样本无法补足认定不匹配的问题？"
+        ],
+        "muse": true
+      },
+      {
+        "id": "cpa-audit-lesson-dot2-control",
+        "chapter": "第8章 风险应对",
+        "title": "控制测试：设计、执行与运行有效性",
+        "body": "【三层判断】了解控制设计，是判断该控制能否防止或发现并纠正重大错报；了解是否执行，是核实控制存在且已被使用；测试运行有效性，是获取控制在相关期间如何、由谁以及是否一贯运行的证据。仅对负责人询问通常不足以证明运行有效性。拟信赖控制，或仅实施实质性程序无法取得认定层次充分适当证据时，需要实施控制测试。\n\n【案例】连锁咖啡店规定每天由店长复核现金、移动支付与销售系统的差异。检查制度文件只能说明设计意图。观察一天店长对账，可支持该时点执行；在相关期间选取有代表性的对账记录、核实复核人和异常处理，必要时重新执行，才更有助于评价运行有效性。系统显示“已复核”并不充分，若员工可以代填，需要检查权限与真实复核痕迹。\n\n【控制失效】发现个别漏签不能机械推断全部控制无效，也不能忽略。调查偏差原因、期间及频率，评价原拟信赖程度，适当扩大或调整进一步程序。实质性程序不是控制测试；二者可在同一交易上实施双重目的测试，但目标与结论需分别明确。",
+        "keyPoints": [
+          "设计有效不等于已执行，更不等于期间内运行有效。",
+          "询问应结合检查、观察或重新执行。",
+          "偏差影响信赖程度和实质性程序安排。"
+        ],
+        "concepts": [
+          {
+            "id": "aud-kp08-3",
+            "name": "控制测试：设计、执行与运行有效性",
+            "body": "【三层判断】了解控制设计，是判断该控制能否防止或发现并纠正重大错报；了解是否执行，是核实控制存在且已被使用；测试运行有效性，是获取控制在相关期间如何、由谁以及是否一贯运行的证据。仅对负责人询问通常不足以证明运行有效性。拟信赖控制，或仅实施实质性程序无法取得认定层次充分适当证据时，需要实施控制测试。"
+          }
+        ],
+        "references": [
+          [
+            "中注协现行审计准则索引",
+            "https://www.cicpa.org.cn/ztzl1/Professional_standards/xxzztx/zyzz/sjzz/index_1.html",
+            "按2022年修订后的现行准则体系学习；2027考试以届时大纲为准"
+          ],
+          [
+            "财政部2022年修订审计准则通知（中注协转载）",
+            "https://www.cicpa.org.cn/xxfb/tzgg/202301/t20230103_63902.html",
+            "修订历史与施行说明"
+          ]
+        ],
+        "followups": [
+          "为什么一天的观察不能代表全年？",
+          "什么情况下必须做控制测试？"
+        ],
+        "muse": true
+      },
+      {
+        "id": "cpa-audit-lesson-dot2-risk",
+        "chapter": "第7章 风险评估",
+        "title": "从重大错报风险到审计程序",
+        "body": "【逻辑顺序】了解企业及环境，识别财务报表层次及认定层次的风险。认定层次要考虑固有风险因素及控制风险；固有风险评估关注错报发生的可能性及严重程度，不把控制有效性混入其中。控制风险与控制防止或发现并纠正错报的能力有关。当拟依赖控制时，需要恰当评估并测试运行；不拟进行控制运行有效性测试时，对重大错报风险的评估不因控制而降低。\n\n【原创案例】一家食品企业首次扩张预付会员储值卡业务，年末将尚未消费的储值金额30万元全部确认收入。业务属于新模式、合同条款复杂、管理层有利润考核压力。可能涉及收入提前确认、合同负债漏记及截止问题。针对具体风险，检查合同条款、储值及消费流水、退款规定，测试期末未履约余额及收入确认逻辑；若拟信赖系统自动结转控制，了解数据接口并测试有关控制。不能只因为企业新业务复杂，就直接认定已经存在30万元错报，仍需按事实获取证据。\n\n【对照】风险评估是寻找和评估可能错报，进一步程序才是获取针对该风险的有说服力证据。评估可能随着新证据改变。报表层次风险可能需要更有经验的团队成员、加强监督和增加不可预见性；认定层次应设计与具体错报风险相关的程序。",
+        "keyPoints": [
+          "固有风险评估不考虑相关控制的抵销作用。",
+          "风险不是已证实错报。",
+          "具体认定与审计程序要形成闭环。"
+        ],
+        "concepts": [
+          {
+            "id": "aud-kp07-3",
+            "name": "从重大错报风险到审计程序",
+            "body": "【逻辑顺序】了解企业及环境，识别财务报表层次及认定层次的风险。认定层次要考虑固有风险因素及控制风险；固有风险评估关注错报发生的可能性及严重程度，不把控制有效性混入其中。控制风险与控制防止或发现并纠正错报的能力有关。当拟依赖控制时，需要恰当评估并测试运行；不拟进行控制运行有效性测试时，对重大错报风险的评估不因控制而降低。"
+          }
+        ],
+        "references": [
+          [
+            "中注协现行审计准则索引",
+            "https://www.cicpa.org.cn/ztzl1/Professional_standards/xxzztx/zyzz/sjzz/index_1.html",
+            "按2022年修订后的现行准则体系学习；2027考试以届时大纲为准"
+          ],
+          [
+            "财政部2022年修订审计准则通知（中注协转载）",
+            "https://www.cicpa.org.cn/xxfb/tzgg/202301/t20230103_63902.html",
+            "修订历史与施行说明"
+          ]
+        ],
+        "followups": [
+          "为什么利润考核压力只是风险因素，不能直接证明舞弊？",
+          "为什么不依赖控制时不能假定控制降低风险？"
+        ],
+        "muse": true
+      }
+    ],
+    "knowledgePoints": [],
+    "questions": [
+      {
+        "id": "cpa-audit-q-dot2-direction-01",
+        "subject": "audit",
+        "chapter": "第3章 审计证据",
+        "topic": "发生、完整性与截止：由错报方向倒推程序",
+        "lessonId": "cpa-audit-lesson-dot2-direction",
+        "kpId": "aud-kp03-2",
+        "stem": "某批订单12月29日已按合同交付，销售明细未见记录。要优先检验是否存在其他同类遗漏，哪项程序更适当？",
+        "difficulty": 2,
+        "type": "single",
+        "options": [
+          "从销售明细抽取交易核对发票",
+          "从连续编号且核实完整性的发运记录抽样，查至销售明细",
+          "对已入账应收账款重新加总",
+          "仅询问销售主管是否遗漏"
+        ],
+        "answerIndexes": [
+          1
+        ],
+        "standardAnswer": "B. 从连续编号且核实完整性的发运记录抽样，查至销售明细",
+        "explanation": "目标是完整性，应由业务记录追到账簿；A仅覆盖已记录项目，C测试计算，D证据不足。",
+        "sourceLinks": [
+          {
+            "title": "中注协现行审计准则索引",
+            "url": "https://www.cicpa.org.cn/ztzl1/Professional_standards/xxzztx/zyzz/sjzz/index_1.html"
+          }
+        ]
+      },
+      {
+        "id": "cpa-audit-q-dot2-direction-02",
+        "subject": "audit",
+        "chapter": "第3章 审计证据",
+        "topic": "发生、完整性与截止：由错报方向倒推程序",
+        "lessonId": "cpa-audit-lesson-dot2-direction",
+        "kpId": "aud-kp03-2",
+        "stem": "某门店年末收入增长异常。甲交易已入账但依合同尚未转移控制；乙交易12月交付，1月才入账。对两项交易风险的判断正确的有？",
+        "difficulty": 2,
+        "type": "multiple",
+        "options": [
+          "甲可能存在提前确认收入及截止错报",
+          "乙可能存在本期收入遗漏及截止错报",
+          "只需核对开票日期即可解决两项风险",
+          "应核对合同确认条件与交付及入账记录"
+        ],
+        "answerIndexes": [
+          0,
+          1,
+          3
+        ],
+        "standardAnswer": "A. 甲可能存在提前确认收入及截止错报；B. 乙可能存在本期收入遗漏及截止错报；D. 应核对合同确认条件与交付及入账记录",
+        "explanation": "甲提前、乙延后，二者影响方向不同。发票可辅助但不决定收入确认时点；结合合同、交付和账簿日期。",
+        "sourceLinks": [
+          {
+            "title": "中注协现行审计准则索引",
+            "url": "https://www.cicpa.org.cn/ztzl1/Professional_standards/xxzztx/zyzz/sjzz/index_1.html"
+          }
+        ]
+      },
+      {
+        "id": "cpa-audit-q-dot2-direction-03",
+        "subject": "audit",
+        "chapter": "第3章 审计证据",
+        "topic": "发生、完整性与截止：由错报方向倒推程序",
+        "lessonId": "cpa-audit-lesson-dot2-direction",
+        "kpId": "aud-kp03-2",
+        "stem": "某企业12月最后一周共28张发运单，审计师拟仅抽取销售账簿中金额最大的10笔，并以此得出收入完整、截止准确结论。请指出局限，并设计改进程序。",
+        "difficulty": 3,
+        "type": "comprehensive",
+        "options": [],
+        "answerIndexes": [],
+        "standardAnswer": "（1）仅抽已入账项目无法覆盖漏记；金额最大项目也不代表全部交易。（2）核实发运单连续性与完整性，从报告日前后发运记录追查入账；从年前年后账簿追查合同与控制转移证据，双向测试截止。（3）调查差异与异常，评价选样和其他证据后再形成结论。",
+        "explanation": "完整性不能依赖账簿出发的一种方向；截止不是机械看发票日期。高金额选择可针对风险，但不能自动推广至整体；注意凭证总体及证据相关性。",
+        "sourceLinks": [
+          {
+            "title": "中注协现行审计准则索引",
+            "url": "https://www.cicpa.org.cn/ztzl1/Professional_standards/xxzztx/zyzz/sjzz/index_1.html"
+          }
+        ]
+      },
+      {
+        "id": "cpa-audit-q-dot2-evidence-01",
+        "subject": "audit",
+        "chapter": "第3章 审计证据",
+        "topic": "证据冲突：数量不等于质量",
+        "lessonId": "cpa-audit-lesson-dot2-evidence",
+        "kpId": "aud-kp03-1",
+        "stem": "审计师要评价寄售仓库中某批商品是否属于被审计单位。现场盘点照片很多，下一项最有针对性的程序是什么？",
+        "difficulty": 2,
+        "type": "single",
+        "options": [
+          "增加拍照数量",
+          "查阅寄售合同并核对供货方独立确认",
+          "重新计算仓库面积",
+          "向保管员询问商品是否好卖"
+        ],
+        "answerIndexes": [
+          1
+        ],
+        "standardAnswer": "B. 查阅寄售合同并核对供货方独立确认",
+        "explanation": "目标是权利和义务。照片主要说明实物存在；合同和独立确认更相关，但仍需综合评价真实性与具体条款。",
+        "sourceLinks": [
+          {
+            "title": "中注协现行审计准则索引",
+            "url": "https://www.cicpa.org.cn/ztzl1/Professional_standards/xxzztx/zyzz/sjzz/index_1.html"
+          }
+        ]
+      },
+      {
+        "id": "cpa-audit-q-dot2-evidence-02",
+        "subject": "audit",
+        "chapter": "第3章 审计证据",
+        "topic": "证据冲突：数量不等于质量",
+        "lessonId": "cpa-audit-lesson-dot2-evidence",
+        "kpId": "aud-kp03-1",
+        "stem": "某客户直接确认欠款65万元，企业账面80万元。审计师还收到内部对账解释和期后付款15万元。可采取的适当措施包括？",
+        "difficulty": 2,
+        "type": "multiple",
+        "options": [
+          "核对回函来源与差额成因",
+          "把15万元期后付款直接当成差额已解决，无需匹配",
+          "检查期后收款对应的具体单据及性质",
+          "若矛盾仍未解决，追加程序并评价风险影响"
+        ],
+        "answerIndexes": [
+          0,
+          2,
+          3
+        ],
+        "standardAnswer": "A. 核对回函来源与差额成因；C. 检查期后收款对应的具体单据及性质；D. 若矛盾仍未解决，追加程序并评价风险影响",
+        "explanation": "付款时间和金额相符并不证明款项对应期末余额。证据冲突需查明；不能机械认定差额错报或已解决。",
+        "sourceLinks": [
+          {
+            "title": "中注协现行审计准则索引",
+            "url": "https://www.cicpa.org.cn/ztzl1/Professional_standards/xxzztx/zyzz/sjzz/index_1.html"
+          }
+        ]
+      },
+      {
+        "id": "cpa-audit-q-dot2-evidence-03",
+        "subject": "audit",
+        "chapter": "第3章 审计证据",
+        "topic": "证据冲突：数量不等于质量",
+        "lessonId": "cpa-audit-lesson-dot2-evidence",
+        "kpId": "aud-kp03-1",
+        "stem": "仓库管理软件生成了一千条产品库存截图，审计师认为证据数量够多，因此无需核实存货权属。请用充分性和适当性解释为什么不妥。",
+        "difficulty": 3,
+        "type": "short",
+        "options": [],
+        "answerIndexes": [],
+        "standardAnswer": "充分性是证据数量，适当性是证据质量。库存截图可能关联实物数量，却未必能够证明所有权，也依赖系统数据可靠性。应针对权利义务获取合同、采购和寄售资料等相关可靠证据，并评价其他认定。",
+        "explanation": "关键是证据相关性而非份数。大量低质量或不相关证据不能替代高质量的目标认定证据。",
+        "sourceLinks": [
+          {
+            "title": "中注协现行审计准则索引",
+            "url": "https://www.cicpa.org.cn/ztzl1/Professional_standards/xxzztx/zyzz/sjzz/index_1.html"
+          }
+        ]
+      },
+      {
+        "id": "cpa-audit-q-dot2-control-01",
+        "subject": "audit",
+        "chapter": "第8章 风险应对",
+        "topic": "控制测试：设计、执行与运行有效性",
+        "lessonId": "cpa-audit-lesson-dot2-control",
+        "kpId": "aud-kp08-3",
+        "stem": "审计师了解门店每日销售对账控制，发现已制定制度并在一次现场观察中看到店长复核。若计划信赖全年该控制，最适当的后续程序是？",
+        "difficulty": 2,
+        "type": "single",
+        "options": [
+          "只保存制度即可",
+          "询问老板控制是否有效即可",
+          "从相关期间抽取对账记录，检查复核及差异处理并必要时重新执行",
+          "取消所有实质性程序"
+        ],
+        "answerIndexes": [
+          2
+        ],
+        "standardAnswer": "C. 从相关期间抽取对账记录，检查复核及差异处理并必要时重新执行",
+        "explanation": "制度与一次观察不足以证明相关期间的一贯运行，C针对运行有效性；信赖控制不意味着取消所有实质性程序。",
+        "sourceLinks": [
+          {
+            "title": "中注协现行审计准则索引",
+            "url": "https://www.cicpa.org.cn/ztzl1/Professional_standards/xxzztx/zyzz/sjzz/index_1.html"
+          }
+        ]
+      },
+      {
+        "id": "cpa-audit-q-dot2-control-02",
+        "subject": "audit",
+        "chapter": "第8章 风险应对",
+        "topic": "控制测试：设计、执行与运行有效性",
+        "lessonId": "cpa-audit-lesson-dot2-control",
+        "kpId": "aud-kp08-3",
+        "stem": "以下哪些情形属于进一步实施控制测试的理由或正确处理？",
+        "difficulty": 2,
+        "type": "multiple",
+        "options": [
+          "拟依赖控制运行有效性以调整实质性程序",
+          "仅实施实质性程序不能获取认定层次充分适当证据",
+          "内部制度写得很详细，因此无需测试其运行",
+          "发现控制偏差后，评价原因及影响并重新考虑信赖程度"
+        ],
+        "answerIndexes": [
+          0,
+          1,
+          3
+        ],
+        "standardAnswer": "A. 拟依赖控制运行有效性以调整实质性程序；B. 仅实施实质性程序不能获取认定层次充分适当证据；D. 发现控制偏差后，评价原因及影响并重新考虑信赖程度",
+        "explanation": "A、B为控制测试的重要情形；D为偏差后的合理处理。制度是设计信息，不能替代运行证据。",
+        "sourceLinks": [
+          {
+            "title": "中注协现行审计准则索引",
+            "url": "https://www.cicpa.org.cn/ztzl1/Professional_standards/xxzztx/zyzz/sjzz/index_1.html"
+          }
+        ]
+      },
+      {
+        "id": "cpa-audit-q-dot2-control-03",
+        "subject": "audit",
+        "chapter": "第8章 风险应对",
+        "topic": "控制测试：设计、执行与运行有效性",
+        "lessonId": "cpa-audit-lesson-dot2-control",
+        "kpId": "aud-kp08-3",
+        "stem": "某店全年有300次日结记录，抽查25次发现3次未见复核签名；经理称系统自动复核但不能提供日志。应否认为控制有效？请提出后续方案。",
+        "difficulty": 3,
+        "type": "comprehensive",
+        "options": [],
+        "answerIndexes": [],
+        "standardAnswer": "不能仅凭口头解释认定有效。调查3次偏差的性质、原因及可能频率，验证系统自动复核是否存在、如何配置、相关权限和日志；根据风险与可容忍偏差决定扩大或调整控制测试，并根据结果重新评估信赖、调整实质性程序。",
+        "explanation": "3/25=12%是样本观察到的偏差率，不是总体确定偏差率；没有给出可容忍偏差率或抽样风险，不能直接做最终接受/拒绝决定。",
+        "sourceLinks": [
+          {
+            "title": "中注协现行审计准则索引",
+            "url": "https://www.cicpa.org.cn/ztzl1/Professional_standards/xxzztx/zyzz/sjzz/index_1.html"
+          }
+        ]
+      },
+      {
+        "id": "cpa-audit-q-dot2-risk-01",
+        "subject": "audit",
+        "chapter": "第7章 风险评估",
+        "topic": "从重大错报风险到审计程序",
+        "lessonId": "cpa-audit-lesson-dot2-risk",
+        "kpId": "aud-kp07-3",
+        "stem": "新开储值业务利润考核压力大，且本期收入大幅增长。审计师此时最恰当的判断是？",
+        "difficulty": 2,
+        "type": "single",
+        "options": [
+          "已经证明管理层舞弊",
+          "只要增长幅度合理就完全无风险",
+          "将压力和业务复杂性作为风险评估线索，识别收入与负债等认定风险并设计程序",
+          "直接发表非无保留意见"
+        ],
+        "answerIndexes": [
+          2
+        ],
+        "standardAnswer": "C. 将压力和业务复杂性作为风险评估线索，识别收入与负债等认定风险并设计程序",
+        "explanation": "风险因素提示可能性，不是已证实的错报或舞弊；评价具体认定及证据后才能得出进一步结论。",
+        "sourceLinks": [
+          {
+            "title": "中注协现行审计准则索引",
+            "url": "https://www.cicpa.org.cn/ztzl1/Professional_standards/xxzztx/zyzz/sjzz/index_1.html"
+          }
+        ]
+      },
+      {
+        "id": "cpa-audit-q-dot2-risk-02",
+        "subject": "audit",
+        "chapter": "第7章 风险评估",
+        "topic": "从重大错报风险到审计程序",
+        "lessonId": "cpa-audit-lesson-dot2-risk",
+        "kpId": "aud-kp07-3",
+        "stem": "针对年末尚未消费的储值款全部确认为收入的风险，哪些程序更直接？",
+        "difficulty": 2,
+        "type": "multiple",
+        "options": [
+          "检查客户合同及退款、履约条款",
+          "将年末未履约余额与储值和消费明细核对",
+          "仅检查办公设备是否存在",
+          "验证收入结转条件与实际消费记录的一致性"
+        ],
+        "answerIndexes": [
+          0,
+          1,
+          3
+        ],
+        "standardAnswer": "A. 检查客户合同及退款、履约条款；B. 将年末未履约余额与储值和消费明细核对；D. 验证收入结转条件与实际消费记录的一致性",
+        "explanation": "核心风险是收入确认及合同负债相关认定，办公设备存在与该风险没有直接关联。",
+        "sourceLinks": [
+          {
+            "title": "中注协现行审计准则索引",
+            "url": "https://www.cicpa.org.cn/ztzl1/Professional_standards/xxzztx/zyzz/sjzz/index_1.html"
+          }
+        ]
+      },
+      {
+        "id": "cpa-audit-q-dot2-risk-03",
+        "subject": "audit",
+        "chapter": "第7章 风险评估",
+        "topic": "从重大错报风险到审计程序",
+        "lessonId": "cpa-audit-lesson-dot2-risk",
+        "kpId": "aud-kp07-3",
+        "stem": "某企业年末新上系统，管理层要求完成利润指标。审计师看到制度设计要求复核收入，但不计划测试该控制的运行有效性。请说明如何评价认定风险和设计应对。",
+        "difficulty": 3,
+        "type": "comprehensive",
+        "options": [],
+        "answerIndexes": [],
+        "standardAnswer": "（1）新系统及管理层压力可能提高收入有关认定的固有风险，不能认定已舞弊。（2）不应以未经运行有效性测试的控制为理由降低重大错报风险评估。（3）针对收入发生、完整性、截止和相关负债设计适当程序，如核验业务记录、账簿、合同条件以及期末前后交易；如仅实质性程序无法获得充分适当证据，应测试相关控制。（4）评价新证据并适时更新风险评估。",
+        "explanation": "从风险到认定再到程序。不要把风险评估与最终证实错报混淆，也不要把控制制度直接当成有效运行。",
+        "sourceLinks": [
+          {
+            "title": "中注协现行审计准则索引",
+            "url": "https://www.cicpa.org.cn/ztzl1/Professional_standards/xxzztx/zyzz/sjzz/index_1.html"
+          }
+        ]
+      }
+    ],
+    "cards": [
+      {
+        "key": "cpa-audit-card-dot2-direction-01",
+        "kpId": "aud-kp03-2",
+        "topic": "第3章 审计证据",
+        "cardType": "compare",
+        "front": "发生与完整性的检查方向分别是什么？",
+        "back": "发生：已记录事项→原始业务证据；完整性：应记录业务证据→账簿。",
+        "detail": [
+          "两种方向是通常有效的设计，不代替总体完整性及证据可靠性评价。",
+          "结合案例理解，不机械记程序名称",
+          "相关练习可由原考点关联",
+          "https://www.cicpa.org.cn/ztzl1/Professional_standards/xxzztx/zyzz/sjzz/index_1.html"
+        ]
+      },
+      {
+        "key": "cpa-audit-card-dot2-direction-02",
+        "kpId": "aud-kp03-2",
+        "topic": "第3章 审计证据",
+        "cardType": "cloze",
+        "front": "测试遗漏收入通常从【___】追查至【___】。",
+        "back": "业务原始记录；销售账簿",
+        "detail": [
+          "不要从账簿中试图找到账簿本身不存在的交易。",
+          "结合案例理解，不机械记程序名称",
+          "相关练习可由原考点关联",
+          "https://www.cicpa.org.cn/ztzl1/Professional_standards/xxzztx/zyzz/sjzz/index_1.html"
+        ]
+      },
+      {
+        "key": "cpa-audit-card-dot2-direction-03",
+        "kpId": "aud-kp03-2",
+        "topic": "第3章 审计证据",
+        "cardType": "case",
+        "front": "年末已开票但交付在次年，合同规定交付转移控制。当前风险？",
+        "back": "收入可能提前确认，重点评估截止与发生，结合合同和实际交付证据。",
+        "detail": [
+          "发票不是控制转移的充分证据。",
+          "结合案例理解，不机械记程序名称",
+          "相关练习可由原考点关联",
+          "https://www.cicpa.org.cn/ztzl1/Professional_standards/xxzztx/zyzz/sjzz/index_1.html"
+        ]
+      },
+      {
+        "key": "cpa-audit-card-dot2-evidence-01",
+        "kpId": "aud-kp03-1",
+        "topic": "第3章 审计证据",
+        "cardType": "cloze",
+        "front": "审计证据的数量衡量【___】，质量衡量【___】。",
+        "back": "充分性；适当性",
+        "detail": [
+          "质量还包含相关性和可靠性。",
+          "结合案例理解，不机械记程序名称",
+          "相关练习可由原考点关联",
+          "https://www.cicpa.org.cn/ztzl1/Professional_standards/xxzztx/zyzz/sjzz/index_1.html"
+        ]
+      },
+      {
+        "key": "cpa-audit-card-dot2-evidence-02",
+        "kpId": "aud-kp03-1",
+        "topic": "第3章 审计证据",
+        "cardType": "compare",
+        "front": "监盘与权属核查为何不是一回事？",
+        "back": "监盘通常支持存在与状况；权属需合同、采购及寄售资料等证据。",
+        "detail": [
+          "同一项程序对不同认定的证明力不同。",
+          "结合案例理解，不机械记程序名称",
+          "相关练习可由原考点关联",
+          "https://www.cicpa.org.cn/ztzl1/Professional_standards/xxzztx/zyzz/sjzz/index_1.html"
+        ]
+      },
+      {
+        "key": "cpa-audit-card-dot2-evidence-03",
+        "kpId": "aud-kp03-1",
+        "topic": "第3章 审计证据",
+        "cardType": "case",
+        "front": "外部回函与账簿发生冲突，应直接以哪一方为准？",
+        "back": "不能简单选一方，核实回函来源、追查差额、追加程序并评价影响。",
+        "detail": [
+          "可靠性判断受具体环境影响。",
+          "结合案例理解，不机械记程序名称",
+          "相关练习可由原考点关联",
+          "https://www.cicpa.org.cn/ztzl1/Professional_standards/xxzztx/zyzz/sjzz/index_1.html"
+        ]
+      },
+      {
+        "key": "cpa-audit-card-dot2-control-01",
+        "kpId": "aud-kp08-3",
+        "topic": "第8章 风险应对",
+        "cardType": "compare",
+        "front": "设计、执行、运行有效性有什么区别？",
+        "back": "能否达到控制目的；是否被实际使用；相关期间是否一贯有效运行。",
+        "detail": [
+          "三个层次分别需要证据。",
+          "结合案例理解，不机械记程序名称",
+          "相关练习可由原考点关联",
+          "https://www.cicpa.org.cn/ztzl1/Professional_standards/xxzztx/zyzz/sjzz/index_1.html"
+        ]
+      },
+      {
+        "key": "cpa-audit-card-dot2-control-02",
+        "kpId": "aud-kp08-3",
+        "topic": "第8章 风险应对",
+        "cardType": "cloze",
+        "front": "仅靠【___】通常不足以证明控制运行有效，应与检查、观察或重新执行等结合。",
+        "back": "询问",
+        "detail": [
+          "询问有价值，但不能机械替代其他程序。",
+          "结合案例理解，不机械记程序名称",
+          "相关练习可由原考点关联",
+          "https://www.cicpa.org.cn/ztzl1/Professional_standards/xxzztx/zyzz/sjzz/index_1.html"
+        ]
+      },
+      {
+        "key": "cpa-audit-card-dot2-control-03",
+        "kpId": "aud-kp08-3",
+        "topic": "第8章 风险应对",
+        "cardType": "case",
+        "front": "抽样发现控制漏签，老板解释说偶然发生。如何处理？",
+        "back": "调查偏差原因、范围和频率，重新评估信赖程度，必要时追加测试及实质性程序。",
+        "detail": [
+          "不能仅凭解释认定有效，也不能机械推断全部无效。",
+          "结合案例理解，不机械记程序名称",
+          "相关练习可由原考点关联",
+          "https://www.cicpa.org.cn/ztzl1/Professional_standards/xxzztx/zyzz/sjzz/index_1.html"
+        ]
+      },
+      {
+        "key": "cpa-audit-card-dot2-risk-01",
+        "kpId": "aud-kp07-3",
+        "topic": "第7章 风险评估",
+        "cardType": "cloze",
+        "front": "不考虑相关控制时，认定易发生重大错报的可能性属于【___】。",
+        "back": "固有风险",
+        "detail": [
+          "还需考虑错报可能造成的严重程度。",
+          "结合案例理解，不机械记程序名称",
+          "相关练习可由原考点关联",
+          "https://www.cicpa.org.cn/ztzl1/Professional_standards/xxzztx/zyzz/sjzz/index_1.html"
+        ]
+      },
+      {
+        "key": "cpa-audit-card-dot2-risk-02",
+        "kpId": "aud-kp07-3",
+        "topic": "第7章 风险评估",
+        "cardType": "compare",
+        "front": "重大错报风险与已经查明的重大错报有什么区别？",
+        "back": "前者是审计前可能性和程度的评估；后者是取得证据后识别出的错报。",
+        "detail": [
+          "风险可以动态修正，不是对管理层的先验定罪。",
+          "结合案例理解，不机械记程序名称",
+          "相关练习可由原考点关联",
+          "https://www.cicpa.org.cn/ztzl1/Professional_standards/xxzztx/zyzz/sjzz/index_1.html"
+        ]
+      },
+      {
+        "key": "cpa-audit-card-dot2-risk-03",
+        "kpId": "aud-kp07-3",
+        "topic": "第7章 风险评估",
+        "cardType": "case",
+        "front": "看到系统有自动校验规则但不测试运行，能据此降低重大错报风险评估吗？",
+        "back": "不能仅凭设计或未经测试的控制运行作降低依据。",
+        "detail": [
+          "若必须信赖控制或单靠实质性程序不足，应实施控制测试。",
+          "结合案例理解，不机械记程序名称",
+          "相关练习可由原考点关联",
+          "https://www.cicpa.org.cn/ztzl1/Professional_standards/xxzztx/zyzz/sjzz/index_1.html"
+        ]
+      }
+    ]
   }
 ];
