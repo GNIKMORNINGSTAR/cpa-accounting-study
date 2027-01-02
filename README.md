@@ -1,3 +1,11 @@
+# 学无止境
+
+当前网页入口为 [GitHub Pages](https://gnikmorningstar.github.io/cpa-accounting-study/)，源码在 `docs/`。请先读 [AGENTS.md](AGENTS.md)、[Pages 同步说明](README-pages-sync.md)和[教学导入规范](content/IMPORT.md)。
+
+[四端候选与核验报告](content/PLATFORM-20270102.md) · [构建与验收方法](clients/README.md)
+
+下文保留旧版历史。Cloudflare Worker、D1 和 Muse 同步已退出当前网页工作流。
+
 # CPA《会计》学习空间（独立版）
 
 - 代码与题库：本 GitHub 仓库（私有）
