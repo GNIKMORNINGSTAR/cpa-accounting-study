@@ -1,7 +1,10 @@
-// Run from the repository root, with the verified v37 commit fetched.
+// Run from the repository root, with the verified v37 or v42 commit fetched.
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const {execFileSync}=require('node:child_process');
-const fromGit=path=>execFileSync('git',['show','eaca49b:'+path],{encoding:'utf8'});
+const version=process.argv[2]||'v37';
+const base={v37:'eaca49b',v42:'278cb07'}[version];
+assert(base,'Pass v37 or v42');
+const fromGit=path=>execFileSync('git',['show',base+':'+path],{encoding:'utf8'});
 const make=read=>{
  const ctx=vm.createContext({crypto,TextEncoder,TextDecoder,atob,btoa,fetch:async()=>{throw Error('network disabled')}});
  for(const name of ['docs/fsrs-day.js','docs/pages-sync.js'])vm.runInContext(read(name),ctx);
@@ -44,5 +47,5 @@ const answer=(client,id)=>{
  assert.equal(origin.get('ls-v2'),raw);assert.equal(Object.keys(roundtrip.events).length,3);
  assert.equal(JSON.stringify(latest.view(scope).cardMemory[key]),memory);
  latest.close();
- console.log('PASS v37 answer -> candidate ACCA review -> v37 answer -> candidate. Bidirectional envelope, three UIDs, original legacy snapshot and FSRS replay preserved. No network.');
+ console.log('PASS '+version+' answer -> candidate ACCA review -> '+version+' answer -> candidate. Bidirectional envelope, three UIDs, original legacy snapshot and FSRS replay preserved. No network.');
 })().catch(e=>{process.exitCode=1;console.error(e.name,e.stack.split('\n').find(s=>s.includes('.cjs:')))});

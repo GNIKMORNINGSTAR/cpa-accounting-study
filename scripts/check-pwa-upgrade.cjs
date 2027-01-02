@@ -62,13 +62,23 @@ async function verify(browser,base,version){
   await click('.opt');await click('.quiz-next');
   assert.equal(await p.evaluate(()=>store.attemptCount),2);
   assert(await p.evaluate(()=>CPABatches.some(x=>x.subject==='audit'&&x.batch===2&&x.questions.length===12)));
+  if(Number(current.slice(1))>=43){
+   await click('.quiz-exit');
+   await p.locator('#bottomNav button').nth(1).click();
+   await click('.tutor-entry');
+   await p.getByRole('button',{name:'长投为什么用权益法',exact:true}).click();
+   assert.match(await p.locator('.tutor-result').first().innerText(),/kp06-3/);
+  }
   assert.deepEqual(errors,[]);
   console.log('PASS Chromium',version,'->',current,'active upgrade blocked, legacy snapshot, UID ledger and device intact, offline resume and 2 counted answers, audit batch 2 loaded');
  }finally{await context.close();server.close()}
 }
 (async()=>{
  const executablePath=process.env.CHROMIUM_PATH||(fs.existsSync('/usr/bin/chromium')?'/usr/bin/chromium':undefined);
+ const bases=[['eaca49b','v37'],['f1a3d88','v38'],['278cb07','v42']];
+ const only=process.argv[2];
+ if(only)assert(bases.some(([,version])=>version===only),'Pass v37, v38 or v42');
  const browser=await chromium.launch({executablePath});
- try{for(const [base,v] of [['eaca49b','v37'],['f1a3d88','v38']])await verify(browser,base,v)}
+ try{for(const [base,v] of bases)if((!only||only===v)&&Number(v.slice(1))<Number(current.slice(1)))await verify(browser,base,v)}
  finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
