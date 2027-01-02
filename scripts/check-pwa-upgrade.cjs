@@ -75,10 +75,10 @@ async function verify(browser,base,version){
 }
 (async()=>{
  const executablePath=process.env.CHROMIUM_PATH||(fs.existsSync('/usr/bin/chromium')?'/usr/bin/chromium':undefined);
- const browser=await chromium.launch({executablePath});
  const bases=[['eaca49b','v37'],['f1a3d88','v38'],['278cb07','v42']];
  const only=process.argv[2];
  if(only)assert(bases.some(([,version])=>version===only),'Pass v37, v38 or v42');
+ const browser=await chromium.launch({executablePath});
  try{for(const [base,v] of bases)if((!only||only===v)&&Number(v.slice(1))<Number(current.slice(1)))await verify(browser,base,v)}
  finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

@@ -26,6 +26,8 @@ v43 候选 · CPA 六科 · 会计与审计优先
 | Knowledge、RAG tool、引用 | 资料用于定位证据，工具流程在服务端执行 | 只搜索当前科目已随包交付的材料。结果指回原文或原题 |
 | Mastery Path 的 Outline、Study、Review | 先确定来源和当前要点。考核与自我声明各有证据，存在到期复习 | 用原考点组织读、练、复习。仅投影现有记录，未新增掌握门槛、自评分或持久会话 |
 
+在对应版本源码中核对了 TurnApplicationService、DeepTutorApp、RAG 工具和 Mastery 路径导航。[应用服务](https://github.com/HKUDS/DeepTutor/blob/17cedeca45733c339b808819eb1f720ad6f00e72/deeptutor/app/service.py) · [SDK 入口](https://github.com/HKUDS/DeepTutor/blob/17cedeca45733c339b808819eb1f720ad6f00e72/deeptutor/app/facade.py) · [RAG 工具](https://github.com/HKUDS/DeepTutor/blob/17cedeca45733c339b808819eb1f720ad6f00e72/deeptutor/tools/rag_tool.py) · [Mastery 导航](https://github.com/HKUDS/DeepTutor/blob/17cedeca45733c339b808819eb1f720ad6f00e72/deeptutor/tools/mastery_nav.py)
+
 上游参考见[架构](https://deeptutor.info/docs/developers/architecture/)、[Mastery Path](https://deeptutor.info/docs/learning-workspace/mastery/)、[README](https://github.com/HKUDS/DeepTutor/blob/17cedeca45733c339b808819eb1f720ad6f00e72/README.md)及[许可证](https://github.com/HKUDS/DeepTutor/blob/17cedeca45733c339b808819eb1f720ad6f00e72/LICENSE)。
 
 ## 后续本机模型接入设计
