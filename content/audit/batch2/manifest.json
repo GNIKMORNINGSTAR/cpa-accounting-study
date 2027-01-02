@@ -1,0 +1,18 @@
+{
+  "subject": "audit",
+  "batch": 2,
+  "chapters": [
+    "第3章 审计证据",
+    "第8章 风险应对",
+    "第7章 风险评估"
+  ],
+  "sources": [
+    "中注协现行审计准则索引 https://www.cicpa.org.cn/ztzl1/Professional_standards/xxzztx/zyzz/sjzz/index_1.html",
+    "财政部修订通知 https://www.cicpa.org.cn/xxfb/tzgg/202301/t20230103_63902.html",
+    "Dot原创商铺、批发与储值业务案例；不摘录商业题库"
+  ],
+  "sections": 4,
+  "knowledgePoints": 0,
+  "questions": 12,
+  "cards": 12
+}
