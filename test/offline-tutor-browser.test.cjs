@@ -105,11 +105,30 @@ isolated('docs',async({url,page})=>{
   await pickHit().getByRole('button',{name:'查看学习步骤'}).click();
   await button('先想一想 ›').click();
   await button('关键条件与原因 ›').click();
-  assert.match(await dialog.locator('.tutor-step').innerText(),/错报方向/);
+  assert.match(await dialog.locator('.tutor-step').last().innerText(),/错报方向/);
   await snap('audit-guide');
   await button('打开原讲义').click();
   assert.match(await p.locator('#view h1').innerText(),/发生、完整性与截止/);
   assert.equal(await backup(),auditLedger);
+  if(width===320){
+   const malicious='<img src=x onerror="document.documentElement.dataset.pwned=1">安全资料';
+   await p.evaluate(title=>{
+    const item={kind:'point',id:'test-escape',key:'point:test-escape',scope:'cpa-audit',
+     chapter:'测试',title,kpIds:[],fields:{rule:[title]}};
+    window.CPAOfflineTutorUI.open({
+     scope:'cpa-audit',subject:'测试',search:q=>q?[item]:[],sourceLabel:()=> '原资料',
+     progress:()=>({questions:[],cards:[]}),guide:()=>({})
+    },document.querySelector('.tutor-entry'));
+   },malicious);
+   await search('安全资料');
+   assert.match(await dialog.locator('.tutor-result h3').innerText(),/onerror/);
+   await pickHit().getByRole('button',{name:'查看学习步骤'}).click();
+   await button('关键条件与原因 ›').click();
+   assert(await dialog.getByText(malicious,{exact:true}).count()>0);
+   assert.equal(await dialog.locator('img').count(),0);
+   assert(await p.evaluate(()=>!document.documentElement.dataset.pwned));
+   await button('关闭').click();
+  }
   await p.close();
   console.log('PASS Chromium '+width+'x'+height+' '+theme+' offline course/search, XSS, keyboard, hint, quiz, wrong practice and audit');
  }

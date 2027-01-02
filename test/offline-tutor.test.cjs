@@ -31,6 +31,13 @@ for(const query of ['', ' ', '如何修理火星直升机', '审计完整性与�
  assert.deepEqual(tutor.search(mixed,'cpa-accounting',query),[],query);
 }
 assert.deepEqual(tutor.search(mixed,'cpa-tax','长投为什么用权益法'),[]);
+for(const code of CPAExtra.order.filter(code=>code!=='audit')){
+ const name=CPAExtra.labels[code],scope='cpa-'+code;
+ const bank=CPAExtra.bank(name,CPATaxData),index=tutor.createIndex({scope,points:bank.knowledgePoints,...bank});
+ const id=bank.knowledgePoints[0].id;
+ assert.equal(tutor.search(index,scope,id)[0].key,'point:'+id);
+ assert(tutor.search(index,scope,id).every(x=>x.scope===scope));
+}
 assert(!tutor.hint('constructor'));
 assert(!tutor.hint('unknown'));
 assert(!/制造费用|管理费用|正确答案/.test(tutor.hint('acc03-q3')));
