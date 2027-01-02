@@ -1,7 +1,7 @@
 /* CPA Pages offline app shell only. No learning records, token or private API caching. */
 'use strict';
 const CACHE_PREFIX='cpa-accounting-study-shell-';
-const CACHE=CACHE_PREFIX+'20270101-pwa-v37-content';
+const CACHE=CACHE_PREFIX+'20270101-pwa-v38-content';
 const CONTENT_SHA='855f272a369f3dcf6909ac40f185cd44c78ef9dfa737d427ca10b522e004ce48';
 const ROOT=new URL(self.registration.scope);
 const FILES=['index.html','data.json','fsrs-day.js','card-details.js','card-visuals.js','study-dock.js','tax-data.js','content-batches.js','audit-muse-batch1.js','cpa-subjects.js','cpa-subject-ui.js','related-practice.js','tax-archive.js','pages-sync.js','question-bank.js','annotate.js',

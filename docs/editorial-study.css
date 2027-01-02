@@ -1,9 +1,9 @@
-/* v36 · Quiet desk.
+/* v38 · 学无止境 / T16A Clean Ink.
    Document surfaces are intentionally neutral. Color marks a domain or state,
-   not every container. Frost is reserved for the thing the learner handles. */
+   not every container. Flat white surfaces, borderless rounded operations and meaningful grouping. */
 :root,body.acca,body[data-exam="lang"]{
- --bg:#f7f7f7;--surface:#ffffff;--surface2:#ebebeb;--ink:#1d1d1d;--muted:#595959;--faint:#707070;--line:#d9d9d9;
- --main:#242424;--main2:#454545;--soft:#e9e9e9;--on-main:#ffffff;--accent:#525252;--accent-soft:#ededed;
+ --bg:#ffffff;--surface:#ffffff;--surface2:#f3f3f3;--ink:#151515;--muted:#565656;--faint:#666666;--line:#dedede;
+ --main:#151515;--main2:#393939;--soft:#ebebeb;--on-main:#ffffff;--accent:#4e4e4e;--accent-soft:#ededed;
  --radius:10px;--shadow:none;
  --glass-base:rgba(255,255,255,.94);--glass-focus:rgba(251,251,251,.82);--glass-tint:rgba(249,249,249,.94);
  --glass-border:rgba(255,255,255,.95);--glass-line:rgba(40,40,40,.14);--glass-edge:rgba(30,30,30,.08);
@@ -157,102 +157,242 @@ body{background-image:none}
  .lg-lang button.btn{min-height:44px}
 }
 
-/* v37 · Silver glass. One shared material throughout the application.
-   Large surfaces use a quiet satin sheen; floating controls use live frost.
-   Never blur every list row or tint answer-state colors. */
+
+/* T16A: tested with the owner's 16 rounds of design comparisons.
+   Plain background, expressive black text, no decorative glass, no rim on
+   clickable pills. Keep correctness, warnings and syllabus priority semantic. */
 :root,body.acca,body[data-exam="lang"]{
- --bg:#ececec;--surface:#fafafa;
- --glass-base:rgba(255,255,255,.78);--glass-focus:rgba(255,255,255,.63);
- --glass-tint:rgba(251,251,251,.86);--glass-line:rgba(30,30,30,.13);
- --glass-border:rgba(255,255,255,.92);--glass-edge:rgba(33,33,33,.10);
- --glass-shine:rgba(255,255,255,.98);--glass-shine-soft:rgba(255,255,255,.47);
- --glass-shadow:rgba(0,0,0,.12);--glass-deep:rgba(0,0,0,.08);
- --glass-sheen:linear-gradient(152deg,var(--glass-shine-soft),transparent 49%,var(--glass-edge) 155%);
- --glass-highlight:linear-gradient(145deg,var(--glass-shine-soft) 0%,transparent 48%,var(--glass-edge) 130%);
- --silver-background:linear-gradient(135deg,#fafafa 0%,#e4e4e4 52%,#f3f3f3 100%);
- --glass-rim:inset 0 1px 0 var(--glass-shine),inset 0 -1px 0 var(--glass-edge),0 0 0 1px var(--glass-line);
- --glass-panel-shadow:var(--glass-rim),0 7px 20px -13px var(--glass-shadow);
+ --radius:14px;--shadow:none;--glass-base:var(--surface);--glass-focus:var(--surface);--glass-tint:var(--surface);
+ --glass-depth:none;--glass-lift:none;--glass-panel-shadow:none;--glass-rim:none;--glass-sheen:none;--glass-highlight:none;
+ --glass-muted:var(--muted);--glass-cloud-1:transparent;--glass-cloud-2:transparent;--glass-cloud-3:transparent;
 }
-@media(prefers-color-scheme:dark){
- :root,body.acca,body[data-exam="lang"]{
-  --bg:#181818;--surface:#242424;--glass-base:rgba(43,43,43,.79);
-  --glass-focus:rgba(50,50,50,.73);--glass-tint:rgba(36,36,36,.88);
-  --glass-border:rgba(245,245,245,.13);--glass-line:rgba(240,240,240,.10);
-  --glass-shine:rgba(245,245,245,.22);--glass-shine-soft:rgba(245,245,245,.09);
-  --glass-edge:rgba(0,0,0,.30);--glass-shadow:rgba(0,0,0,.35);--glass-deep:rgba(0,0,0,.30);
-  --silver-background:linear-gradient(135deg,#303030 0%,#151515 52%,#202020 100%);
- }
-}
-body{background-image:var(--silver-background);background-size:100% max(100vh,870px);background-repeat:no-repeat}
+body{min-height:100dvh;background:var(--bg);background-image:none}
 #view :is(.card:not(.empty),.ch-card,.study-card,.quiz-card,.lesson-overview,.lesson-section,
  .lib-card,.wrong-card,.stat-panel,.qb-question,.qb-controls,.lg-lang,.lg-path-item,.lg-ja-tool,
  .lg-page .lg-flash-entry,.lg-contrast-list .lg-contrast,.lg-culture-list .lg-culture-word,.lg-history-step,
  .lv-stats>div,.ja-atlas-detail,.wa-detail,.hub-tile,.je-listitem,.qitem:not(.hub-next)){
- background-color:var(--glass-base);background-image:var(--glass-sheen);
- border-color:var(--glass-border);box-shadow:var(--glass-panel-shadow)
+ background-image:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none
 }
-#view :is(.card.hub-hero,.card.hub-focus,.card.hub-course-main,.card.hub-resume,
- .hub-fold.card,.lg-grid>.lg-lang,.lg-page .lg-path-item,.hub-tile,.lg-ja-tool){
- background-color:var(--glass-base);background-image:var(--glass-sheen);
- border:1px solid var(--glass-border);border-radius:12px;box-shadow:var(--glass-panel-shadow);
+/* Page hierarchy is a reading surface, not a collection of equally loud cards.
+   A small pale field marks related information (T6B); no decorative rims. */
+#view :is(.card:not(.empty),.quiz-card,.study-card,.lesson-overview,.lib-card,.wrong-card,
+ .qb-question,.qb-controls,.stat-panel,.ja-atlas-detail,.wa-detail){border:0;border-radius:14px;background-color:var(--surface)}
+#view :is(.stat-panel,.qb-controls,.wrong-card,.ch-card,.lv-stats>div,.je-listitem,
+ .card.lesson-full-source,.lesson-section,.lv-example,.card-detail){background-color:var(--surface2);border:0;border-radius:14px}
+#view .lesson-section.key{border-inline-start:3px solid var(--lesson-amber)}
+#view .lesson-section.hard{border-inline-start:3px solid var(--lesson-red)}
+#view .lesson-section:not(.key):not(.hard){border-inline-start:0}
+#view .card.hub-hero,#view .card.hub-focus,#view .card.hub-course-main,#view .card.hub-resume{
+ background:var(--surface);border:0;border-radius:0;padding-inline:0;
+ border-bottom:1px solid var(--line);box-shadow:none
 }
-#view :is(.card.hub-hero,.card.hub-focus,.card.hub-course-main,.card.hub-resume){padding:20px 18px;margin-block:5px}
-#view .hub-hero{background-color:var(--glass-focus);background-image:var(--glass-highlight);box-shadow:var(--glass-lift)}
-#view .hub-fold.card{padding-inline:12px;margin-block:6px}
-#view .hub-tiles{gap:8px 12px}
-#view .hub-tile{padding-inline:12px}
-#view .lg-grid{gap:10px}
-#view .lg-grid>.lg-lang{padding-inline:14px}
-#view .lg-page :is(.lg-path-item,.lg-ja-tool){padding-inline:12px;margin-block:4px}
-#view :is(.lesson-section.key){border-inline-start-color:var(--lesson-amber)}
-#view :is(.lesson-section.hard){border-inline-start-color:var(--lesson-red)}
-#view .lesson-section:not(.key):not(.hard){border-inline-start-color:var(--main)}
-#view .lib-card.red{border-color:var(--red)}
-#view :is(.study-card,.lv-flash){background-color:var(--glass-focus);background-image:var(--glass-highlight);box-shadow:var(--glass-lift)}
-#view .opt:not(.sel):not(.right):not(.wrong),.seg,.topbar .capsule,.sync-pill{
- background-color:var(--glass-tint);background-image:var(--glass-sheen);
- border-color:var(--glass-line);box-shadow:inset 0 1px 0 var(--glass-shine)
+#view .hub-metrics{background:var(--surface2);border:0;border-radius:14px;padding:13px 10px;margin-top:14px}
+#view .hub-next.qitem{border:0;border-bottom:1px solid var(--line);background:transparent;box-shadow:none}
+#view .hub-tile,#view .hub-fold.card,#view .lg-grid>.lg-lang,#view .lg-page .lg-path-item{
+ border:0;border-top:1px solid var(--line);border-radius:0;background:var(--surface);box-shadow:none
 }
-#view .opt:not(.sel):not(.right):not(.wrong):hover{border-color:var(--main)}
-#view :is(.review-hero,.big-next){
- background-color:var(--main);background-image:linear-gradient(145deg,rgba(255,255,255,.10),transparent 55%,rgba(0,0,0,.10));color:var(--on-main);box-shadow:var(--glass-panel-shadow)
+#view .hub-tile:hover,#view .hub-tile:focus-visible{background:var(--surface2)}
+#view :is(.review-hero,.big-next){background:var(--main);color:var(--on-main);border:0;box-shadow:none}
+#view .card.hub-hero .btn.full,.btn,.hub-hero .btn.full,.lg-lang button.btn,.topbar .capsule,.sync-pill,.seg button{
+ border-radius:999px;box-shadow:none
 }
-#view :is(.opt.sel,.opt.right) .letter,#view .qitem.first .no{color:var(--on-main)}
-#view .hub-next.qitem{border-bottom:1px solid var(--line);background:transparent;box-shadow:none}
+.btn,.btn.outline,.btn.ghost,.sync-pill,.topbar .capsule{border:0}
+.btn.outline{background:var(--surface2);color:var(--ink)}
+.btn.ghost{background:var(--surface2);color:var(--ink)}
+.btn.red{background:var(--red);color:white}
+.seg{border:0;border-radius:999px;background:var(--surface2)}
+.seg button.on{background:var(--main);color:var(--on-main);box-shadow:none}
 .topbar,.bottomnav,#studyDock,.menu{
- background-color:var(--glass-tint);background-image:var(--glass-sheen);
- border-color:var(--glass-line);box-shadow:var(--glass-panel-shadow)
+ background:var(--surface);background-image:none;box-shadow:none;border:0;
+ -webkit-backdrop-filter:none;backdrop-filter:none
 }
-.bottomnav{box-shadow:inset 0 1px 0 var(--glass-shine),0 -4px 20px -10px var(--glass-shadow)}
-.menu{background-color:var(--glass-base);box-shadow:var(--glass-lift)}
-@supports ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
- .topbar,.bottomnav,#studyDock,.menu,#view :is(.study-card,.lv-flash,.hub-hero,.wa-detail,.ja-atlas-detail){
-  -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)
- }
+.menu{box-shadow:0 5px 26px #0002}
+.bottomnav button.on .nav-graphic{background:var(--soft);border-radius:999px;stroke-width:2.2}
+.topbar .capsule{background:var(--surface2);min-height:38px}
+.sync-pill{background:var(--surface2)}
+/* Answer options: T8B filled selection, semantic right/wrong preserved. */
+#view .opt,#view .lg-option{border:0;border-radius:12px;box-shadow:none;background-color:var(--surface2)}
+#view .opt.sel,#view .lg-option.lg-selected{background:var(--soft)}
+#view .opt.sel .letter{color:var(--on-main);background:var(--main)}
+#view .opt.right,#view .lg-option.lg-correct{background:var(--success-soft);color:var(--ink)}
+#view .opt.right .letter{background:var(--success);color:var(--surface)}
+#view .opt.wrong,#view .lg-option.lg-wrong{background:var(--red-soft);color:var(--ink)}
+#view .opt.wrong .letter{background:var(--red);color:#fff}
+#view :is(.lesson-rich mark,.lesson-highlight,.anno-highlight){border:0;text-decoration:none;border-radius:4px;background:var(--red-soft);color:var(--red)}
+/* Score controls have no frame, no lower grey separator, no glass.
+   Keep the fixed controls reachable even in long chapter explanations. */
+#studyDock{padding:6px 10px;border:0;border-radius:0;background:var(--bg);box-shadow:none}
+#studyDock:has(.rate,.cloze-rate){bottom:calc(var(--study-dock-bottom,60px) + 18px);width:min(720px,calc(100% - 24px))}
+body:has(#studyDock:not([hidden]) :is(.rate,.cloze-rate)) #view{padding-bottom:calc(110px + var(--study-controls-space,0px) + 18px)}
+#studyDock :is(.rate,.cloze-rate) button,.lv-page .lv-grade{
+ border:0;border-radius:999px;background:var(--main);color:var(--on-main);min-height:48px;box-shadow:none
 }
-@media(min-width:920px){
- #view:has(>.hub-heading):has(>.hub-hero){column-gap:18px}
- #view:has(>.hub-heading):has(>.hub-hero)>.hub-focus{border-left:1px solid var(--glass-border);padding-left:18px}
-}
+#studyDock :is(.rate,.cloze-rate) button small,.lv-page .lv-grade small{color:inherit;opacity:.82}
+#studyDock :is(.rate,.cloze-rate) button:active,.lv-page .lv-grade:active{transform:scale(.97)}
+#view .study-card{min-height:0;padding:18px 4px 12px}
+#view .study-card .card-front{margin:12px 0;line-height:1.65}
+#view .study-card .card-back{background:var(--surface2);padding:13px 15px;margin:12px 0;border-radius:14px}
+#view .card-detail{border:0;background:var(--surface2);border-radius:14px}
+/* T15/T16 actual vocabulary reader: left aligned reading and sound in
+   one block; only meaning/answer is shown when the original flow reveals it. */
+#view .lv-page{max-width:640px;gap:10px;padding-bottom:16px}
+#view .lv-flash{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;row-gap:6px;padding:12px 0 4px;border:0;background:var(--surface);border-radius:0;box-shadow:none}
+#view .lv-flash>.lv-label{grid-column:1;grid-row:1;text-align:left;font-weight:650;color:var(--muted);font-size:12px}
+#view .lv-flash>.lv-word{grid-column:1;grid-row:2;text-align:left;font-weight:800;font-family:-apple-system,"PingFang SC","Microsoft YaHei","Noto Sans CJK JP",sans-serif;letter-spacing:-.025em;font-size:clamp(32px,5vw,44px)}
+#view .lv-flash>.lv-reading{grid-column:1;grid-row:3;text-align:left;font-size:14px}
+#view .lv-flash>.lv-speak{grid-column:2;grid-row:1/4;align-self:center;justify-content:flex-end;display:flex;flex-direction:column;align-items:flex-end;gap:5px}
+#view .lv-speak button{border:0;border-radius:999px;min-height:44px}
+#view .lv-speak [data-vocab-speak=word]{min-width:44px;background:var(--main);color:var(--on-main)}
+#view .lv-speak [data-vocab-speak=word].lg-playing{background:var(--main2);color:var(--on-main)}
+#view .lv-flash>.lv-reveal,#view .lv-flash>.lv-hidden{grid-column:1/-1;margin-top:4px}
+#view .lv-reveal{border:0;padding-top:5px;gap:10px}
+#view .lv-reveal h2{margin:0 0 3px;font-size:22px;font-weight:760}
+#view .lv-flash .lv-example{background:var(--surface2);border:0;border-radius:14px;padding:13px 14px}
+#view .lv-flash .lv-mnemonic{background:transparent;border:0;border-radius:0;padding:6px 2px}
+#view .lv-flash .lv-mnemonic .lv-label{color:var(--ink)}
+#view .lv-hidden{gap:9px;padding:8px 0}
+#view .lv-rate,#view .lv-retry{bottom:calc(76px + env(safe-area-inset-bottom,0px));background:var(--bg);border:0;box-shadow:none;border-radius:0;margin-top:2px;padding:3px 0 6px}
+#view .lv-grade{min-height:50px}
+#view .lv-grade b{font-size:14px}
+#view .lv-grade small{font-size:11px}
+#view .lv-note,#view .lg-audio-status{font-size:11px}
 @media(max-width:600px){
- #view :is(.card.hub-hero,.card.hub-focus,.card.hub-course-main,.card.hub-resume){padding:15px 13px}
- #view .lg-grid>.lg-lang{padding-inline:12px}
+ #view .card{padding:16px}
+ #view .card.hub-hero,#view .card.hub-focus,#view .card.hub-course-main,#view .card.hub-resume{padding:13px 0 15px}
+ #view .lv-flash{padding:11px 0 4px}
+ #view .lv-rate{gap:6px}
+ #view .lv-grade small{font-size:10px}
+ #view .lv-flash>.lv-speak button{padding:6px 9px;font-size:12px}
+ #view .study-card{padding-inline:2px}
+ #studyDock :is(.rate,.cloze-rate) button,.lv-page .lv-grade{border-radius:999px}
 }
-/* Preserve reading contrast and usability for reduced transparency. */
-@media(prefers-contrast:more),(prefers-reduced-transparency:reduce),(forced-colors:active){
- body{background-image:none}
- #view :is(.card:not(.empty),.ch-card,.study-card,.quiz-card,.lesson-overview,.lesson-section,
- .lib-card,.wrong-card,.stat-panel,.qb-question,.qb-controls,.lg-lang,.lg-page .lg-path-item,.lg-ja-tool,
- .lg-grid>.lg-lang,.lg-page .lg-flash-entry,.lg-contrast-list .lg-contrast,.lg-culture-list .lg-culture-word,
- .lg-history-step,.lv-stats>div,.ja-atlas-detail,.wa-detail,.hub-tile,.je-listitem,.qitem:not(.hub-next),
- .card.hub-hero,.card.hub-focus,.card.hub-course-main,.card.hub-resume,.hub-fold.card,.lv-flash),
- #view .opt:not(.sel):not(.right):not(.wrong),.seg,.topbar,.bottomnav,#studyDock,.menu,.topbar .capsule,.sync-pill,
- #view:has(>.hub-heading):has(>.hub-hero)>.hub-focus{
-  background-color:var(--surface);background-image:none;border-color:var(--line);
-  box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none
- }
- #view :is(.lesson-section.key){border-inline-start-color:var(--lesson-amber)}
- #view :is(.lesson-section.hard){border-inline-start-color:var(--lesson-red)}
- #view .lesson-section:not(.key):not(.hard){border-inline-start-color:var(--main)}
- #view :is(.review-hero,.big-next){background-image:none;box-shadow:none}
+@media(prefers-reduced-motion:reduce){.btn,.lv-grade,#studyDock button{transition:none;animation:none;transform:none}}
+@media(forced-colors:active){.btn,.grade,.lv-grade,#studyDock button{border:1px solid ButtonText}.opt{border:1px solid ButtonText}}
+#view{width:100%;min-width:0}
+#view .filters{min-width:0;max-width:100%;flex-wrap:wrap}
+#view .filters>*{min-width:0;max-width:100%}
+#view select,#view input[type=search],#view input[type=text]{max-width:100%;min-width:0}
+#view .row>*{min-width:0;max-width:100%}
+#view .row.study-actions{max-width:100%;min-width:0}
+
+/* CPA cards: keep filter tools discoverable without pushing the actual card
+   below the viewport. Opening is ephemeral UI state, not learning data. */
+#view .card-count-line{margin:7px 0;font-size:12px;line-height:1.45}
+#view .card-filter-panel{padding:0;margin:7px 0;border:0;background:transparent}
+#view .card-filter-panel summary{min-height:40px;display:flex;align-items:center;gap:8px;cursor:pointer;font-size:14px;font-weight:700;list-style:none}
+#view .card-filter-panel summary::-webkit-details-marker{display:none}
+#view .card-filter-panel summary:before{content:'＋';color:var(--muted);font-size:16px;font-weight:600}
+#view .card-filter-panel[open] summary:before{content:'−'}
+#view .card-filter-panel summary span{margin-left:auto;font-weight:400}
+#view .card-filter-panel .filters{background:var(--surface2);border-radius:14px;padding:10px;margin:4px 0 10px}
+#view .card-index-row{gap:6px 10px}
+#view .card-index-row>.btn{padding:9px 12px;min-height:40px}
+@media(max-width:600px){
+ #view .card-filter-panel .filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:7px}
+ #view .card-filter-panel .filters input[type=search]{grid-column:1/-1;width:100%}
+ #view .card-filter-panel .filters select{width:100%;padding:8px 9px;font-size:12px}
+ #view .card-filter-panel .filters button{min-height:44px}
+ #view .card-index-row .muted{font-size:11px}
 }
+/* Reading: one paper surface, emphasis by section title and soft fill.
+   Preserve the existing key/hard labels and semantic symbols. */
+#view .lesson-section{background:var(--surface);border-radius:0;border-left:0!important;border-top:1px solid var(--line);padding-inline:0}
+#view .lesson-overview{padding-inline:0}
+#view .lesson-toc button{border:0;border-radius:12px;box-shadow:none}
+#view .lesson-toc button.selected{background:var(--soft);box-shadow:none}
+#view .lesson-case{background:var(--surface2);border:0;border-radius:14px}
+#view .lesson-answer,#view .lesson-more-why{border:0;background:var(--surface2);border-radius:12px}
+#view .lesson-rich strong{color:var(--lesson-amber);background:var(--amber-soft);border-radius:3px;padding:0 2px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+#view .lesson-trap strong,#view .lesson-trap>b{color:var(--lesson-red);background:var(--red-soft);border-radius:3px;padding:0 2px}
+#view .lesson-section-foot>.btn{min-height:44px}
+
+/* v38 refinement · owner feedback 22:42.
+   A score strip belongs near the lower safe area, not in the middle of a
+   viewport or over learning material. Reserve space in actual flex flow:
+   reading content scrolls within its own bounded pane on short screens.
+   The normal quiz and course flows continue to use the existing fixed dock. */
+body:has(#view .study-card),body:has(#view .lv-page :is(.lv-rate,.lv-retry)){
+ display:flex;flex-direction:column;height:100dvh;min-height:100dvh;overflow:hidden
+}
+body:has(#view .study-card) :is(.topbar,.offline-banner),
+body:has(#view .lv-page :is(.lv-rate,.lv-retry)) :is(.topbar,.offline-banner){flex:none}
+body:has(#view .study-card) #view{
+ flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;
+ margin-bottom:calc(var(--study-controls-space,112px) + 6px);padding-bottom:12px!important;
+ scrollbar-width:thin
+}
+#studyDock:has(.rate,.cloze-rate){bottom:calc(var(--study-dock-bottom,60px) + 6px)}
+#view .study-card .card-back{margin:10px 0 8px}
+#view .study-card .card-detail{background:transparent;padding:0;margin:9px 0 0;border-radius:0}
+#view .study-card .card-visual{background:var(--surface2);border:0;border-radius:14px;margin:7px 0 12px;padding:12px}
+#view .study-card .card-visual figcaption{font-size:13px;margin-bottom:8px}
+#view .study-card .card-visual .cv-node{box-shadow:none}
+#view .study-card .card-visual .cv-node.cv-good,#view .study-card .card-visual .cv-node.cv-warn{border-color:transparent}
+#view .study-card .card-detail details{margin:10px 0;padding:5px 0;border-top:1px solid var(--line)}
+/* Vocabulary reveal: preserve all existing content and scheduling behavior.
+   The word/meaning/example stays in a scrollable region; rating is an actual
+   bottom flex sibling, so it cannot obscure the example or sit far above nav. */
+body:has(#view .lv-page :is(.lv-rate,.lv-retry)) #view{
+ flex:1;display:flex;flex-direction:column;min-height:0;overflow:hidden;
+ padding-bottom:calc(54px + 15px + env(safe-area-inset-bottom,0px))!important;
+}
+#view .lv-page:has(:is(.lv-rate,.lv-retry)){
+ flex:1;min-height:0;width:100%;display:flex;flex-direction:column;gap:8px;padding-bottom:0;overflow:hidden
+}
+#view .lv-page:has(:is(.lv-rate,.lv-retry))>.lv-heading{order:0;flex:none}
+#view .lv-page:has(:is(.lv-rate,.lv-retry))>.bar{order:1;flex:none}
+#view .lv-page:has(:is(.lv-rate,.lv-retry))>.lv-flash{
+ order:2;flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;align-content:start;overscroll-behavior:contain;
+ scrollbar-width:thin;padding-bottom:8px
+}
+#view .lv-page:has(:is(.lv-rate,.lv-retry))>.lg-audio-status{order:3;flex:none;margin:0}
+#view .lv-page:has(:is(.lv-rate,.lv-retry))>.lv-note{order:4;flex:none;margin:0}
+#view .lv-page:has(:is(.lv-rate,.lv-retry))>.lv-warning{order:4;flex:none}
+#view .lv-page:has(:is(.lv-rate,.lv-retry))>:is(.lv-rate,.lv-retry){
+ order:5;flex:none;position:static;bottom:auto;min-height:0;
+ padding:5px 0 0;margin-top:2px;border:0;box-shadow:none;background:var(--bg)
+}
+@media(max-width:360px){
+ #view .lv-page:has(:is(.lv-rate,.lv-retry))>.lg-audio-status,#view .lv-page:has(:is(.lv-rate,.lv-retry))>.lv-note{font-size:10px}
+ #view .card-count-line{font-size:11px}
+}
+
+/* Compact CPA recall heading / controls: the study prompt, not the filter,
+   becomes the visual focus. An expanded filter still has the full width. */
+#view:has(.study-card)>h1{font-size:21px;margin:6px 0 5px;line-height:1.3}
+#view:has(.study-card)>.seg{margin:6px 0 9px;padding:3px}
+#view:has(.study-card)>.seg button{padding:8px 10px;font-size:13px;min-height:39px}
+#view .card-toolbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;margin:4px 0}
+#view .card-toolbar .card-filter-panel{min-width:0;margin:0}
+#view .card-toolbar .card-filter-panel summary{min-height:42px}
+#view .card-toolbar .card-filter-panel summary span{display:none}
+#view .card-toolbar .card-index-row{margin:0;justify-content:end}
+#view .card-toolbar .card-index-row .btn{font-size:12px;min-height:40px;padding-inline:11px}
+#view .card-toolbar:has(.card-filter-panel[open]) .card-filter-panel{grid-column:1/-1}
+#view .card-toolbar:has(.card-filter-panel[open]) .card-index-row{grid-column:1/-1}
+#view .card-filter-count{margin:4px 0 6px;font-size:11px}
+#view .study-card{padding-top:8px}
+#view .study-card .qhead{margin:0 0 8px}
+#view .study-card .card-front{margin:6px 0 10px;font-weight:760}
+/* Breathing room below the vocabulary controls is occupied by useful
+   audio/queue status rather than a blank strip. Approx. 81–84% viewport. */
+#view .lv-page:has(:is(.lv-rate,.lv-retry))>:is(.lv-rate,.lv-retry){order:3}
+#view .lv-page:has(:is(.lv-rate,.lv-retry))>.lg-audio-status{order:4}
+#view .lv-page:has(:is(.lv-rate,.lv-retry))>.lv-note{order:5}
+#view .lv-page:has(:is(.lv-rate,.lv-retry))>.lv-warning{order:4}
+/* Match the chosen T16 visual proportions on real words, not an artificially
+   small single-character label. Keep long English/German words wrapping. */
+#view .lv-flash>.lv-word[lang="ja"]{font-size:clamp(42px,10vw,54px);line-height:1.28}
+#view .lv-flash>.lv-word:not([lang="ja"]){font-size:clamp(34px,7vw,46px)}
+#view .lv-flash>.lv-reading{font-size:15px}
+#view .lv-reveal{gap:13px}
+#view .lv-reveal h2{font-size:24px;font-weight:760;margin:1px 0 5px}
+#view .lv-flash .lv-example{padding:15px}
+#view .lv-example .lv-example-row b{font-size:17px}
+#view .lv-mnemonic p{line-height:1.7}
+#view .study-card .card-front{font-size:clamp(19px,4.8vw,24px)}
+#view .study-card .card-visual .cv-node{background:var(--surface);border:0}
+#view .study-card .card-visual .cv-good strong{color:var(--success)}
+#view .study-card .card-visual .cv-warn strong{color:var(--amber)}
+#view .study-card .card-visual .cv-good .cv-number{background:var(--success-soft);color:var(--success)}
+#view .study-card .card-visual .cv-warn .cv-number{background:var(--amber-soft);color:var(--amber)}

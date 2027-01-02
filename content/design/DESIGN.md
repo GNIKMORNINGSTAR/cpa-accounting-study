@@ -27,3 +27,9 @@ v35 审美复查：整页有色渐变、统一圆角、课程入口同质、每�
 
 ## v37 · 黑白银雾玻璃（用户指定全局部署）
 保留 v36 的黑白灰、字体和清晰信息层级。全站主要面板、章节卡、题库、记忆卡、语言工具、地图详情、统计和菜单统一银雾玻璃；页面仅作微弱中性光泽。导航、固定答题操作栏、重点学习卡采用实时背景模糊，长列表和普通卡片用边缘高光及内阴影而非逐项实时模糊。在无障碍高对比度、减少透明度时恢复实色。状态色、题目答题选中状态和重点边框优先。不改学习记录、同步、题库、交互或授权。
+
+## v38 · 用户实测 T16A 清墨黑白
+经过 G、T4B、T6B、T8B、T9B、T11A、T14A、T15、T16A 对照，用户接受黑白、胶囊圆角、无描边评分、浅色信息分区、选中填充，并明确认为记忆卡上半部尚可，底部灰横线不舒服、评分按钮需上移。v38 启用实色黑白页面、去掉全局玻璃/装饰渐变、评分区域不设横线及框，保留实际背词揭晓、听读、FSRS、题目/图表/同步与原有入口。词卡主词、读音、听读同组，例句单独浅底；四档评分保持可触及并上移。答题对错、重难点、学习图表的语义色独立保留。原玻璃素材文件保留旧版本历史，不再在主入口加载。高对比及键盘焦点不可取消。全站逐页与回归通过后，单独获得用户的上线确认。
+
+### v38 recall refinement (2027-01-01, candidate only)
+Owner rejected the first applied recall layout: rating controls sat too high, and the CPA card dock overlaid explanations. Use a bounded flex reading pane and separate borderless rating strip; preserve touch space, independent scrolling, and existing data/sync. Group CPA filter and catalog into one toolbar row. At 390×844, Japanese ratings y≈668–724 (center 82.5%), CPA dock y716–776 with 12px clearance from the reading pane and 14px from navigation. Tested 320/390/768/1280 widths and light/dark. Not a fixed golden-ratio position; safe-area and content-driven. Await owner feedback and release approval.

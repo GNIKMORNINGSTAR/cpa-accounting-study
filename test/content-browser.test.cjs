@@ -99,6 +99,7 @@ async function run(browser){
   await click('.cloze-rate button:nth-child(3)');
   await click('#bottomNav button:nth-child(3)');
   await click('.seg button[onclick*="cards"]');
+  if(!await page.locator('.card-filter-panel').evaluate(e=>e.open))await page.locator('.card-filter-panel summary').click();
   await page.locator('#card-search').fill(card.front);
   await page.locator('#card-search').press('Enter');
   await visible('.card-front',card.front);
